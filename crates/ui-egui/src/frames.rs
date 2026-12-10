@@ -627,6 +627,7 @@ impl FrameServer {
         (c.bytes, c.budget)
     }
 
+    /// Start exactly `workers` native workers; zero keeps a stalled queue for headless tests.
     pub fn new(pool: Arc<MediaPool>, services: Arc<dyn Services>, previews: Arc<PreviewStore>, workers: usize) -> Self {
         let shared = Arc::new(Shared {
             queue: Mutex::new(VecDeque::new()),
@@ -637,7 +638,7 @@ impl FrameServer {
             profiling: AtomicBool::new(false),
             records: Mutex::new(Vec::new()),
             render_cost: Mutex::new(0.0),
-            workers: workers.max(1),
+            workers,
             stats: Mutex::new(FrameStats::default()),
             raw16: AtomicBool::new(false),
             stop: AtomicBool::new(false),
@@ -645,7 +646,7 @@ impl FrameServer {
         });
         let repaint: Arc<Mutex<Option<Box<dyn Fn() + Send + Sync>>>> = Arc::new(Mutex::new(None));
         #[cfg(not(target_arch = "wasm32"))]
-        for i in 0..workers.max(1) {
+        for i in 0..workers {
             let sh = shared.clone();
             let pool = pool.clone();
             let services = services.clone();
@@ -1333,7 +1334,8 @@ fn plan_job(
         // captions (they are not part of the preview hash), so captions are layered on live.
         let (w, h) = lantern_film_render::output_size(q, job.scale);
         let matrix = lantern_film_geom::Affine::scale(w as f64 / frame.width.max(1) as f64, h as f64 / frame.height.max(1) as f64);
-        let mut layers = vec![lantern_film_render::plan::PlanLayer { frame, matrix, opacity: 1.0, blend: lantern_film_render::Blend::Normal, fx: None, input: None }];
+        let mut layers =
+            vec![lantern_film_render::plan::PlanLayer { frame, matrix, opacity: 1.0, blend: lantern_film_render::Blend::Normal, fx: None, input: None }];
         for o in lantern_film_render::caption_overlays(q, job.time, w, h) {
             layers.push(lantern_film_render::plan::PlanLayer {
                 frame: Arc::new(lantern_film_frame::VideoFrame::rgba_f32(o.w as u32, o.h as u32, o.px)),

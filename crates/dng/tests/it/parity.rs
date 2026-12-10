@@ -144,6 +144,8 @@ fn fixtures() -> Vec<(&'static str, Vec<u8>)> {
             },
         ),
     ));
+    // Pin the original camera metadata: unlike colour(), these fixtures used the
+    // writer's default model, and Info is part of the recorded parity hash.
     out.push((
         "monochrome lossy jpeg",
         write(
@@ -155,14 +157,21 @@ fn fixtures() -> Vec<(&'static str, Vec<u8>)> {
                 cfa: None,
                 compression: Compression::LossyJpeg { quality: 75 },
                 layout: Layout::Strips { rows: 16 },
-                main_tags: vec![],
+                main_tags: vec![(tags::UNIQUE_CAMERA_MODEL, Value::Ascii("FilmCraft Synthetic".into()))],
                 ..base()
             },
         ),
     ));
     out.push((
         "monochrome 16",
-        write(&noise(w * h, 65535, 10), &Options { cfa: None, main_tags: vec![(tags::BASELINE_EXPOSURE, Value::srationals(&[-0.5]))], ..base() }),
+        write(
+            &noise(w * h, 65535, 10),
+            &Options {
+                cfa: None,
+                main_tags: vec![(tags::BASELINE_EXPOSURE, Value::srationals(&[-0.5])), (tags::UNIQUE_CAMERA_MODEL, Value::Ascii("FilmCraft Synthetic".into()))],
+                ..base()
+            },
+        ),
     ));
     out.push((
         "6x6 cfa",
