@@ -22,7 +22,7 @@ lantern-film-isobmff = { workspace = true }
 lantern-film-matroska = { workspace = true }
 lantern-media = { workspace = true, features = ["avi", "mpegts", "mxf", "ogg"] }
 lantern-film-bitstream = { workspace = true }
-lantern-jpeg = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-jpeg = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "0e13e01a9ce7c477eeeaa50517b35de3e9e5b1e4" }
 rayon = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }

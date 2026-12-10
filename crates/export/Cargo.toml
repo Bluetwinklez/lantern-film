@@ -12,9 +12,9 @@ workspace = true
 
 [dependencies]
 lantern-audio = { workspace = true }
-lantern-jpeg = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-jpeg = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "0e13e01a9ce7c477eeeaa50517b35de3e9e5b1e4" }
 lantern-exr = { workspace = true }
-lantern-png = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-png = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "0e13e01a9ce7c477eeeaa50517b35de3e9e5b1e4" }
 lantern-tga = { workspace = true }
 lantern-tiff = { workspace = true, features = ["plain-rgba16"] }
 lantern-dpx = { workspace = true }
