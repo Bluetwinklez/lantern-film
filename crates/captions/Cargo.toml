@@ -1,0 +1,19 @@
+# Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+[package]
+name = "lantern-film-captions"
+description = "Lantern Film captions: SRT, WebVTT, SCC, MCC, EBU STL and TTML/IMSC1/DFXP import/export, caption layout and burn-in rasterisation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+lantern-film-time = { workspace = true }
+lantern-film-color = { workspace = true }
+lantern-film-project = { workspace = true }
+lantern-film-text = { workspace = true }
+lantern-captions = { workspace = true }
+

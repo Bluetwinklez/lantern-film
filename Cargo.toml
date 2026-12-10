@@ -1,0 +1,185 @@
+# Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*", "xtask"]
+default-members = ["crates/*", "apps/*", "xtask"]
+
+[workspace.package]
+version = "0.21.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/Bluetwinklez/lantern-film"
+
+[workspace.dependencies]
+lantern-psd = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# Shared bounded classic TIFF directory traversal.
+lantern-tiff = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# The YCbCr codec for stills; the same lantern-tiff revision that DNG and lantern-raw use.
+lantern-tiff-ycbcr = { package = "lantern-tiff", version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# internal
+lantern-film-time = { path = "crates/time" }
+lantern-film-geom = { path = "crates/geom" }
+lantern-film-color = { path = "crates/color" }
+lantern-film-bitstream = { path = "crates/bitstream" }
+lantern-film-isobmff = { path = "crates/isobmff" }
+lantern-film-matroska = { path = "crates/matroska" }
+lantern-film-cfb = { path = "crates/cfb" }
+lantern-film-dng = { path = "crates/dng" }
+lantern-film-audio-dsp = { path = "crates/audio-dsp" }
+lantern-film-frame = { path = "crates/frame" }
+lantern-film-media = { path = "crates/media" }
+lantern-film-codecs = { path = "crates/codecs" }
+lantern-film-project = { path = "crates/project" }
+lantern-film-edit = { path = "crates/edit" }
+lantern-film-interchange = { path = "crates/interchange" }
+lantern-film-text = { path = "crates/text" }
+lantern-film-captions = { path = "crates/captions" }
+lantern-film-speech = { path = "crates/speech" }
+lantern-film-tts = { path = "crates/tts" }
+lantern-film-tts-text = { path = "crates/tts-text" }
+lantern-film-render = { path = "crates/render" }
+lantern-film-gpu = { path = "crates/gpu" }
+lantern-film-scopes = { path = "crates/scopes" }
+lantern-film-export = { path = "crates/export" }
+lantern-film-format = { path = "crates/format" }
+lantern-film-engine = { path = "crates/engine" }
+lantern-film-ui-egui = { path = "crates/ui-egui" }
+lantern-film-automation = { path = "crates/automation" }
+lantern-film-platform = { path = "crates/platform" }
+lantern-film-testkit = { path = "crates/testkit" }
+
+# foundation
+thiserror = "2"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+url = "2.5.8"
+log = "0.4"
+# All date/time conversion goes through chrono (no hand-rolled calendar code beyond the 400-year range extension; AGENTS.md).
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+rayon = "1"
+proptest = "1"
+roxmltree = "0.21"
+# Shared OpenEXR ZIP chunk compression and inflation.
+lantern-exr = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# DPX still reader, on the same commit as lantern-media.
+lantern-dpx = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# Shared YUV4MPEG2 parser and frame index.
+lantern-jsonrpc = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988", features = ["async-lines"] }
+lantern-fcproj-format = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "8c97fe8e66a2fa90557374c5f02c40757c9bd25a" }
+lantern-font-catalog = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988", default-features = false }
+lantern-control-protocol = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-y4m = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# Shared lossless JPEG decoding for DNG.
+lantern-raw = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988", default-features = false }
+# Shared Radiance HDR reader with bounded direct RGBA output.
+lantern-hdr = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-tga = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-sniff = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# Shared OMF Bento container; its object model stays in Lantern Film.
+lantern-aaf = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-cfb = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-docpath = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# The audio codecs (AAC, AC-3, FLAC, MP1/MP2, Opus) and the containers come from lantern-libs. Both
+# are on one commit, so the types they share (CodecParams, ByteSource) are the same.
+lantern-media = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988", default-features = false }
+lantern-media-source = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-audio = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988", default-features = false, features = ["aac-decode", "aac-encode", "rayon", "ac3-decode", "mpa-decode", "mp3-decode", "decode-native", "symphonia", "opus-decode", "flac-encode", "mp3-encode"] }
+# The video codecs (including H.264 encode, APV encode, ProRes, DNxHD / DNxHR and decoders), on the same commit as lantern-media.
+lantern-video = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988", features = ["h264-decode", "h264-encode", "hevc-decode", "vp9-decode", "av1-decode", "vp8-decode", "mpeg2", "apv", "prores", "dnx"] }
+# Exact time, EDL / ALE and the interchange report; serde for the project file's time fields.
+lantern-timeline = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-time = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-captions = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+
+# ui
+# Shared frontend components; keep this dependency above the engine boundary.
+lantern-ui = { version = "0.1.0", git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-behavior = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# The runtime host (ui-egui `framework`): the app's host services, window services, binding overrides and theme mode.
+lantern-host = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-window = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-keymap = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+lantern-theme = { git = "https://github.com/Bluetwinklez/lantern-libs", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988" }
+# egui 0.37: bundled fonts are opt-in, and the monochrome symbol/emoji faces moved to their own
+# feature. Lantern Film paints ✔ ✓ ✖ ⚡ ⚠ ⚙ ♪ ☑ in panel chrome, so both features are part of the
+# production font policy (system_fonts stays off).
+egui = { version = "0.37", features = ["default_fonts", "monochrome_emoji_fonts"] }
+# Resizable table columns (About ▸ Contributors / Models); no image loaders.
+egui_extras = { version = "0.37", default-features = false }
+eframe = { version = "0.37", default-features = false }
+egui_kittest = "0.37"
+# lantern-update: app-specific pretend versions apply to startup and manual checks.
+lantern-update = { git = "https://github.com/Bluetwinklez/lantern-libs", version = "=0.1.0", rev = "915daa46716dc1e8b3bd63d0c8b668c3da80f988", features = ["ui"] }
+rfd = "0.17"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+needless_range_loop = "allow"
+type_complexity = "allow"
+
+# Line tables keep file and line in panics and backtraces at a fraction of full debug info's size;
+# dependencies need none.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+# Codec hot loops: debug-build tests (RFC/oracle vectors) are minutes slower below opt-level 3.
+[profile.dev.package.lantern-film-dng]
+opt-level = 3
+
+[profile.dev.package.lantern-audio]
+opt-level = 3
+
+[profile.dev.package.lantern-video]
+opt-level = 3
+
+# Audio effects: realtime-factor tests and long convolution / spectral runs.
+[profile.dev.package.lantern-film-audio-dsp]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# Keep the complete egui family and native event bridge on reviewed fork commits.
+[patch.crates-io]
+ecolor = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+emath = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+epaint = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+epaint_default_fonts = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui-winit = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui-wgpu = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui_glow = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui_extras = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui_kittest = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui_system_font_provider = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+eframe = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui_demo_lib = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+egui_inspection = { git = "https://github.com/Bluetwinklez/lantern-egui.git", rev = "8334f217732bd3acee180447353929b433acd938" }
+winit = { git = "https://github.com/Bluetwinklez/lantern-winit.git", rev = "85acb09cff2b7e8cd10d29e7602045a891afedc4" }
+
+# cl's app mode (lantern-libs docs/development.md, "App workspaces"): every command selects these packages,
+# so egui, eframe and the lantern crates resolve to one feature set and build once per target dir.
+[workspace.metadata.cl]
+selection = ["lantern-film", "lantern-film-audio-dsp", "lantern-film-automation", "lantern-film-bitstream", "lantern-film-captions", "lantern-film-cfb", "lantern-film-cli", "lantern-film-codecs", "lantern-film-color", "lantern-film-dng", "lantern-film-edit", "lantern-film-engine", "lantern-film-export", "lantern-film-format", "lantern-film-frame", "lantern-film-geom", "lantern-film-golden", "lantern-film-gpu", "lantern-film-interchange", "lantern-film-isobmff", "lantern-film-matroska", "lantern-film-media", "lantern-film-platform", "lantern-film-project", "lantern-film-render", "lantern-film-scopes", "lantern-film-speech", "lantern-film-testkit", "lantern-film-text", "lantern-film-time", "lantern-film-tts", "lantern-film-tts-text", "lantern-film-ui-egui", "lantern-film-web"]
+tracked = ["egui", "eframe", "lantern-ui", "lantern-update", "lantern-window", "lantern-keymap", "lantern-i18n", "lantern-media", "lantern-audio", "lantern-video", "lantern-timeline"]
+# Build scripts track these (the app's Windows resources, the fonts directory): a value in one command and
+# not the next rebuilds everything above them.
+unset_env = ["LANTERN_FILM_REQUIRE_WINRES", "LANTERN_FONTS_REQUIRED"]
+# cargo test runs each test on a 2 MiB thread; CI runs every test in its own process under nextest,
+# whose main thread has 8 MiB. The UI integration tests need the same.
+set_env = { RUST_MIN_STACK = "8388608" }
+

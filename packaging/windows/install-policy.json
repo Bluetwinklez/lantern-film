@@ -1,0 +1,27 @@
+{
+  "id": "lantern-film",
+  "name": "Lantern Film",
+  "upgradeCode": "84E3CA9A-581A-56EC-A13C-B88C7F0550FB",
+  "sources": [
+    "lantern-film.wxs"
+  ],
+  "icon": "assets/app-icon/lantern-film.ico",
+  "localization": [],
+  "extensions": [
+    "UI"
+  ],
+  "payloads": [
+    "NOTICE",
+    "lantern-film-cli.exe",
+    "lantern-film.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\lantern-film.exe",
+      "",
+      "[#LanternFilmExe]"
+    ]
+  ],
+  "mode": "dualScope"
+}

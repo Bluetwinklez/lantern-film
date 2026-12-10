@@ -1,0 +1,14 @@
+# Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+[package]
+name = "lantern-film-cfb"
+description = "Compatibility facade for the shared lantern-cfb reader and writer used by AAF"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+lantern-cfb = { workspace = true }

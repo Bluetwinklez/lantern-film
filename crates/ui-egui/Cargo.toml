@@ -1,0 +1,76 @@
+# Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+[package]
+name = "lantern-film-ui-egui"
+description = "The Lantern Film egui frontend (swappable): panels, docking, timeline, monitors, control channel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+lantern-ui = { workspace = true }
+lantern-behavior = { workspace = true }
+lantern-host = { workspace = true }
+lantern-window = { workspace = true }
+lantern-keymap = { workspace = true }
+lantern-theme = { workspace = true }
+lantern-film-time = { workspace = true }
+lantern-film-geom = { workspace = true }
+lantern-film-color = { workspace = true }
+lantern-film-frame = { workspace = true }
+lantern-film-media = { workspace = true }
+lantern-film-project = { workspace = true }
+lantern-film-tts = { workspace = true }
+lantern-film-edit = { workspace = true }
+lantern-film-render = { workspace = true }
+lantern-film-text = { workspace = true }
+lantern-film-captions = { workspace = true }
+lantern-film-audio-dsp = { workspace = true }
+lantern-film-engine = { workspace = true }
+lantern-film-export = { workspace = true }
+lantern-film-gpu = { workspace = true }
+lantern-film-scopes = { workspace = true }
+egui = { workspace = true }
+egui_extras = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "clipboard"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+rayon = { workspace = true }
+web-time = "1"
+# Unicode Bidirectional Algorithm for Arabic and Hebrew captions in reading order (MIT OR Apache-2.0).
+unicode-bidi = "0.3.18"
+# Lantern wordmark (PNG) for the About dialog and Home screen.
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# Thread/process CPU clocks for frame-job profiling (safe wrappers; see frames.rs).
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["std", "time"] }
+# the same clocks on Windows (GetThreadTimes / GetProcessTimes behind a safe API; MIT OR Apache-2.0)
+[target.'cfg(windows)'.dependencies]
+cpu-time = "1"
+
+[dev-dependencies]
+pollster = "1"
+lantern-film-audio-dsp = { workspace = true, features = ["test-util"] }
+lantern-film-codecs = { workspace = true }
+# the bench registers OS hardware decoders as the desktop app does (dev-dependency only: ui-egui
+# itself stays OS-independent and web-portable)
+lantern-film-platform = { workspace = true }
+lantern-film-interchange = { workspace = true }
+# A dependency's dev-dependencies do not propagate through egui_kittest: name the fonts this
+# test root needs explicitly so glyph and accessibility assertions run against the bundled faces.
+egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
+egui_kittest = { workspace = true, features = ["eframe", "wgpu"] }
+tempfile = "3"
+
+# build.rs bakes contributors/contributors.json into the binary (About ▸ Contributors).
+[build-dependencies]
+serde_json = { workspace = true }
+toml = "1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+lantern-update = { workspace = true }

@@ -1,0 +1,37 @@
+# Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+[package]
+name = "lantern-film-media"
+description = "Media sources: probing, decoding traits, frame cache, generators, stills"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+lantern-exr = { workspace = true, features = ["zlib-inflate"] }
+lantern-hdr = { workspace = true }
+lantern-psd = { workspace = true }
+lantern-tiff-ycbcr = { workspace = true }
+lantern-tga = { workspace = true }
+lantern-sniff = { workspace = true }
+lantern-film-time = { workspace = true }
+lantern-film-color = { workspace = true }
+lantern-film-frame = { workspace = true }
+lantern-audio = { workspace = true, features = ["pcm-encode"] }
+lantern-media = { workspace = true }
+lantern-media-source = { workspace = true }
+lantern-film-dng = { workspace = true }
+lantern-dpx = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
+
+[dev-dependencies]
+lantern-film-testkit = { workspace = true }
+lantern-film-dng = { workspace = true, features = ["writer"] }
+# APNG fixtures for the animated-image tests (the image crate does not encode APNG)
+png = "0.18"

@@ -1,0 +1,58 @@
+# Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+[package]
+name = "lantern-film-engine"
+description = "Lantern Film engine façade: session, command registry, history, media pool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Speech-to-text with Whisper (candle, CPU). Off by default and in wasm builds.
+whisper = ["lantern-film-speech/whisper"]
+# Speech-model downloads over HTTPS.
+speech-download = ["lantern-film-speech/download"]
+# Natural voices for Text to Speech: Kokoro-82M on candle (CPU) and their download.
+neural-voices = ["lantern-film-tts/kokoro", "speech-download"]
+
+[dependencies]
+lantern-film-time = { workspace = true }
+lantern-film-geom = { workspace = true }
+lantern-film-color = { workspace = true }
+lantern-film-frame = { workspace = true }
+lantern-film-media = { workspace = true }
+lantern-media = { workspace = true, features = ["mxf"] }
+lantern-film-codecs = { workspace = true }
+lantern-film-project = { workspace = true }
+lantern-film-edit = { workspace = true }
+lantern-film-render = { workspace = true }
+lantern-film-scopes = { workspace = true }
+lantern-film-text = { workspace = true }
+lantern-film-audio-dsp = { workspace = true }
+lantern-film-export = { workspace = true }
+lantern-film-format = { workspace = true }
+lantern-film-interchange = { workspace = true }
+lantern-film-captions = { workspace = true }
+lantern-film-speech = { workspace = true }
+lantern-film-tts = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+roxmltree = { workspace = true }
+chrono = { workspace = true }
+lantern-docpath = { workspace = true }
+web-time = "1"
+image = { version = "0.25", default-features = false, features = ["png", "gif"] }
+
+[dev-dependencies]
+lantern-film-testkit = { workspace = true }
+tempfile = "3"
+lantern-film-audio-dsp = { workspace = true, features = ["test-util"] }
+rayon = { workspace = true }
+lantern-film-dng = { workspace = true, features = ["writer"] }
+lantern-film-isobmff = { workspace = true }

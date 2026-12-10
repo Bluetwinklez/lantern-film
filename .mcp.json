@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "lantern-film": {
+      "command": "target/release/lantern-film-cli",
+      "args": ["mcp", "--bridge", "127.0.0.1:9886"]
+    },
+    "lantern-film-headless": {
+      "command": "target/release/lantern-film-cli",
+      "args": ["mcp", "--demo"]
+    }
+  }
+}

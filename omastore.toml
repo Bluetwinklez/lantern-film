@@ -1,0 +1,12 @@
+# Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+kind = "app"
+categories = ["AudioVideo", "Video", "AudioVideoEditing"]
+icon = "assets/app-icon/hicolor/256x256/apps/io.github.bluetwinklez.lantern-film.png"
+
+[linux.x86_64]
+asset = "lantern-film-{version}-linux-x86_64.tar.gz"
+exec = "lantern-film-{version}-linux-x86_64/bin/lantern-film"
+
+[linux.aarch64]
+asset = "lantern-film-{version}-linux-aarch64.tar.gz"
+exec = "lantern-film-{version}-linux-aarch64/bin/lantern-film"
