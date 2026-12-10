@@ -290,7 +290,7 @@ fn validate_for(
     if platform != Platform::Windows {
         // A native Nightly package must not inherit a Flatpak runtime: its socket namespace could
         // point this profile at another app's instance. The Nightly Flatpak itself is not that
-        // case -- its sandbox data is `~/.var/app/io.github.bluetwinklez.lantern-film.nightly`, separate from
+        // case -- its sandbox data is `~/.var/app/io.github.bluetwinklez.lantern_film.nightly`, separate from
         // stable -- so exactly the app's own Nightly id is accepted and every other value refused.
         if let Some(id) = env("FLATPAK_ID").filter(|value| !value.is_empty())
             && id.as_os_str() != std::ffi::OsStr::new(lantern_film_ui_egui::os_window::NIGHTLY_PACKAGE_ID)
@@ -428,11 +428,11 @@ mod tests {
     #[test]
     fn a_data_folder_beside_no_portable_marker_is_not_a_portable_install() {
         let mut fixture = Fixture::new();
-        // The Nightly Flatpak's own sandbox data root is `…/io.github.bluetwinklez.lantern-film.nightly/data`,
+        // The Nightly Flatpak's own sandbox data root is `…/io.github.bluetwinklez.lantern_film.nightly/data`,
         // and a home may hold a plain `data` folder: neither is a portable install (#5225 review).
         let plain = fixture.root.join("data/lantern-film-nightly/profile");
         assert_eq!(fixture.check(Platform::Linux, &plain).unwrap(), plain);
-        let sandbox = fixture.home().join(".var/app/io.github.bluetwinklez.lantern-film.nightly/data/lantern-film-nightly/profile");
+        let sandbox = fixture.home().join(".var/app/io.github.bluetwinklez.lantern_film.nightly/data/lantern-film-nightly/profile");
         fixture.env.insert("FLATPAK_ID".into(), lantern_film_ui_egui::os_window::NIGHTLY_PACKAGE_ID.into());
         assert_eq!(fixture.check(Platform::Linux, &sandbox).unwrap(), sandbox);
         // Only the Nightly Flatpak's own id may inherit a sandbox; every other one is refused.
@@ -682,10 +682,10 @@ mod tests {
         fixture.env.remove("LANTERN_FILM_DATA_DIR");
         fixture.env.insert("FLATPAK_ID".into(), "io.github.bluetwinklez.lantern-film".into());
         assert!(fixture.refuse(Platform::Linux, &candidate).contains("Flatpak"));
-        fixture.env.insert("FLATPAK_ID".into(), "io.github.bluetwinklez.lantern-film.nightly-v1".into());
+        fixture.env.insert("FLATPAK_ID".into(), "io.github.bluetwinklez.lantern_film.nightly-v1".into());
         assert!(fixture.refuse(Platform::Linux, &candidate).contains("Flatpak"));
         // The Nightly Flatpak itself is a native Nightly: its sandbox is already separate.
-        fixture.env.insert("FLATPAK_ID".into(), "io.github.bluetwinklez.lantern-film.nightly".into());
+        fixture.env.insert("FLATPAK_ID".into(), "io.github.bluetwinklez.lantern_film.nightly".into());
         let in_the_nightly_sandbox = fixture.home().join("nightly-flatpak/profile");
         assert!(fixture.check(Platform::Linux, &in_the_nightly_sandbox).is_ok(), "the Nightly Flatpak must start");
         fixture.env.remove("FLATPAK_ID");

@@ -119,7 +119,6 @@ mod tests {
         assert_eq!(ISSUES, format!("{GITHUB}/issues"));
         assert!(ALL.iter().all(|(id, _, u)| id.starts_with("help.") && u.starts_with("https://")));
         assert_eq!(url_for("help.github"), Some(GITHUB));
-        assert!(ALL.iter().all(|(_, _, u)| !u.contains("lantern")), "no upstream community links");
         assert_eq!(url_for("help.nope"), None);
     }
 

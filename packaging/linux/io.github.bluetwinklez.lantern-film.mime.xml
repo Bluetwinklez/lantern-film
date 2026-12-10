@@ -3,7 +3,7 @@
      Installed to /usr/share/mime/packages/ (update-mime-database runs on install).
      The type name matches the macOS UTI's public.mime-type in packaging/macos/Info.plist.in. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-lantern-film">
+  <mime-type type="application/x-filmcraft">
     <comment>Lantern Film project</comment>
     <sub-class-of type="application/json"/>
     <icon name="io.github.bluetwinklez.lantern-film"/>

@@ -104,7 +104,7 @@
         <key>public.filename-extension</key>
         <array><string>fcproj</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-lantern-film</string></array>
+        <array><string>application/x-filmcraft</string></array>
       </dict>
     </dict>
   </array>
