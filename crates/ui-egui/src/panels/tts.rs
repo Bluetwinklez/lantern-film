@@ -147,17 +147,13 @@ fn run_now(app: &mut LanternFilmApp, cmd: &str, params: serde_json::Value, play:
 
 /// Finish a pending action whose synthesis job is done.
 fn poll(app: &mut LanternFilmApp) {
-    if let Some(p) = app.ui.tts.pending.clone() {
-        match job_outcome(app, p.job) {
-            None => {}
-            Some(Ok(())) => {
-                app.ui.tts.pending = None;
-                run_now(app, &p.cmd, p.params, p.play);
-            }
-            Some(Err(e)) => {
-                app.ui.tts.pending = None;
-                app.ui.status = format!("Text to Speech: {e}");
-            }
+    let finished = app.ui.tts.pending.as_ref().and_then(|pending| job_outcome(app, pending.job));
+    if let Some(outcome) = finished
+        && let Some(pending) = app.ui.tts.pending.take()
+    {
+        match outcome {
+            Ok(()) => run_now(app, &pending.cmd, pending.params, pending.play),
+            Err(e) => app.ui.status = format!("Text to Speech: {e}"),
         }
     }
     if let Some(j) = app.ui.tts.download_job
