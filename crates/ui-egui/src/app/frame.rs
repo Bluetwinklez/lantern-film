@@ -83,39 +83,42 @@ impl LanternFilmApp {
         // Status / hint bar
         let sb = egui::Rect::from_min_max(egui::pos2(full.min.x, full.max.y - status_h), full.max);
         ui.painter().rect_filled(sb, 0.0, t.header_bg);
-        let now = ui.input(|i| i.time);
+        let now = self.now();
         if self.ui.status != self.status_seen.0 {
             self.status_seen = (self.ui.status.clone(), now);
-        } else if !self.ui.status.is_empty() {
-            if now - self.status_seen.1 > 8.0 {
+        }
+        if !self.ui.status.is_empty() {
+            let remaining = self.status_seen.1 + 8.0 - now;
+            if remaining <= 0.0 {
                 self.ui.status.clear();
-            } else {
-                ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
+                self.status_seen.0.clear();
+            } else if ui.input(|input| input.viewport().visible() != Some(false)) {
+                ctx.request_repaint_after(std::time::Duration::from_secs_f64(remaining));
             }
         }
         // The control server's startup notice (#3436): a session that asked for `--control` must
         // be able to see that it is not serving, whenever it looks. Any real status replaces it;
         // it comes back once that clears. Each cause translates as a whole sentence, so the
         // status bar reads in the interface language throughout.
-        if self.ui.status.is_empty()
-            && let Some(notice) = &self.control_notice
-        {
-            match notice {
-                crate::ControlNotice::Token => {
-                    self.ui.status =
-                        tl!("The control server is disabled: LANTERN_FILM_CONTROL_TOKEN must contain 64 random hex characters (see docs/control-protocol.md)")
-                            .into()
+        let hint = if !self.ui.status.is_empty() {
+            self.ui.status.clone()
+        } else {
+            match &self.control_notice {
+                Some(crate::ControlNotice::Token) => {
+                    tl!("The control server is disabled: LANTERN_FILM_CONTROL_TOKEN must contain 64 random hex characters (see docs/control-protocol.md)")
+                        .into()
                 }
-                crate::ControlNotice::Bind { port, error } => {
-                    self.ui.status = tlf!("The control server can't listen on 127.0.0.1:{port}: {error}", port = port, error = error)
+                Some(crate::ControlNotice::Bind { port, error }) => {
+                    tlf!("The control server can't listen on 127.0.0.1:{port}: {error}", port = port, error = error)
                 }
+                None => self.hint_text(),
             }
-        }
-        let hint = if !self.ui.status.is_empty() { self.ui.status.clone() } else { self.hint_text() };
+        };
         // the bar goes under the text and the job's controls, so they get their own clicks
         let resp = ui.interact(sb, egui::Id::unique("status-bar"), egui::Sense::click());
         if resp.clicked() {
             self.ui.status.clear();
+            self.status_seen.0.clear();
         }
         let right = self.job_status(ui, sb, &t).unwrap_or(sb.max.x);
         // A label, not painted text, so a path or an error can be selected and copied (#2295);

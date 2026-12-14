@@ -96,12 +96,17 @@ pub(crate) fn tick(app: &mut LanternFilmApp, ctx: &egui::Context) {
         if rt.disabled {
             return;
         }
+        let foreground = ctx.input(|input| input.viewport().visible() != Some(false) && input.viewport().focused.unwrap_or(input.raw.focused));
         if std::mem::take(&mut rt.check_requested) {
             rt.updater.check_now();
-        } else if rt.startup_check {
+        } else if std::mem::take(&mut rt.startup_check) {
             rt.updater.check_at_start();
         }
-        rt.updater.tick(ctx);
+        // A quiet startup check only presents its result in the window. Let the worker finish
+        // without a repaint timer in the background and pick up its result when focus returns.
+        if foreground || rt.manual_window_open || rt.updater.is_installing() {
+            rt.updater.tick(ctx);
+        }
     }
     #[cfg(target_arch = "wasm32")]
     let _ = (app, ctx);

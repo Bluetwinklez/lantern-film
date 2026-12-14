@@ -7,10 +7,12 @@
 use std::sync::mpsc::channel;
 use std::time::{Duration, Instant};
 
-use crate::support::{Drive, build, builder, demo_session, driver, start};
+use crate::support::{AppHarness, Drive, build, builder, demo_session, driver, start};
 use egui_kittest::kittest::Queryable;
-use lantern_film_ui_egui::LanternFilmApp;
+use lantern_film_engine::Session;
+use lantern_film_ui_egui::{ControlNotice, LanternFilmApp};
 use lantern_film_ui_egui::frames::{FrameKey, Target};
+use lantern_film_ui_egui::state::Mode;
 use serde_json::json;
 
 driver!(Driver);
@@ -204,6 +206,45 @@ fn queued_frames_do_not_poll_the_ui() {
     });
     assert!(idle, "the UI kept repainting while frames were queued");
     assert!(d.harness.state().frames.queue_len() > 0, "the idle UI left the backlog queued");
+}
+
+#[test]
+fn unfocused_home_repaints_at_status_expiry_and_then_sleeps() {
+    let mut app = LanternFilmApp::new(Session::default()).with_control_notice(ControlNotice::Token);
+    app.ui.mode = Mode::Import;
+    let mut harness = build(builder().with_step_dt(0.25), app);
+    harness.input_mut().focused = false;
+    for _ in 0..6 {
+        harness.step();
+    }
+    let repaint_delay = |harness: &AppHarness| harness.output().viewport_output[&egui::ViewportId::ROOT].repaint_delay;
+    assert_eq!(repaint_delay(&harness), Duration::MAX, "the persistent control notice must not wake Home");
+
+    harness.state_mut().status("GPU acceleration is unavailable");
+    harness.step();
+    assert!(repaint_delay(&harness) > Duration::from_secs(7));
+    assert_ne!(repaint_delay(&harness), Duration::MAX, "the temporary status must schedule its own expiry");
+    for _ in 0..33 {
+        harness.step();
+    }
+    assert!(harness.state().ui.status.is_empty());
+    assert_eq!(repaint_delay(&harness), Duration::MAX);
+}
+
+#[test]
+fn minimized_home_logic_does_not_schedule_frames() {
+    let ctx = egui::Context::default();
+    lantern_film_ui_egui::framework::install_headless(&ctx);
+    let mut app = LanternFilmApp::new(Session::default());
+    app.ui.mode = Mode::Import;
+    let mut raw = egui::RawInput { focused: false, ..Default::default() };
+    raw.viewports.entry(egui::ViewportId::ROOT).or_default().minimized = Some(true);
+    for _ in 0..4 {
+        eframe::App::raw_input_hook(&mut app, &ctx, &mut raw);
+        let output = ctx.run_logic(&raw, |ctx| app.logic_inner(ctx));
+        assert!(output.viewport_commands.values().flatten().all(|cmd| !matches!(cmd, egui::ViewportCommand::RequestPaintWhileHidden)));
+    }
+    assert!(!ctx.has_requested_repaint(), "the minimized idle app kept requesting frames");
 }
 
 /// #2438 review: when another project's media pool replaces the session's, the frame server is
