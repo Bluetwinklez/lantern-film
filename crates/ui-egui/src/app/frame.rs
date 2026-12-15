@@ -26,16 +26,36 @@ impl LanternFilmApp {
         let focused = self.native_window_focused.unwrap_or(false);
         let was_focused: bool = ctx.data(|d| d.get_temp(focus_key)).unwrap_or(focused);
         ctx.data_mut(|d| d.insert_temp(focus_key, focused));
-        if !on || !lantern_film_engine::media_watch::has_media_files(&self.session.project) {
+        if !on || self.session.media_scan.is_some() {
             return;
         }
-        let last: f64 = ctx.data(|d| d.get_temp(last_key)).unwrap_or(f64::NEG_INFINITY);
-        if now - last >= every || (focused && !was_focused) {
-            ctx.data_mut(|d| d.insert_temp(last_key, now));
-            self.session.start_media_scan();
+        let files_key = egui::Id::unique("mediaWatch.hasFiles");
+        let document = self.session.document_epoch;
+        let version = (document, self.session.revision);
+        let has_files = match ctx.data(|d| d.get_temp::<((u64, u64), bool)>(files_key)) {
+            Some((seen, has_files)) if seen == version => has_files,
+            _ => {
+                let has_files = lantern_film_engine::media_watch::has_media_files(&self.session.project);
+                ctx.data_mut(|d| d.insert_temp(files_key, (version, has_files)));
+                has_files
+            }
+        };
+        if !has_files {
+            return;
         }
-        let wait = if self.session.media_scan.is_some() { 0.1 } else { (every - (now - last)).clamp(0.1, every) };
-        ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait));
+        let mut last = ctx.data(|d| d.get_temp::<(u64, f64)>(last_key))
+            .filter(|(seen, _)| *seen == document)
+            .map_or(f64::NEG_INFINITY, |(_, last)| last);
+        if now - last >= every || (focused && !was_focused) {
+            last = now;
+            ctx.data_mut(|d| d.insert_temp(last_key, (document, now)));
+            let ctx = ctx.clone();
+            self.session.start_media_scan_with_wake(move || ctx.request_repaint());
+        }
+        if self.session.media_scan.is_none() {
+            let wait = (every - (now - last)).clamp(0.1, every);
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait));
+        }
     }
 
     /// Top-level UI pass: set the language, honor the injected panic test hook, lay out header, body and status bar, and dispatch the active mode.
@@ -178,7 +198,13 @@ impl LanternFilmApp {
         let shown = match self.job_text.take().filter(|s| s.job == job.id) {
             Some(s) if (s.at..s.at + panels::JobText::EVERY).contains(&now) => s,
             old => {
-                let verb = if job.label.starts_with("Rendering") { crate::i18n::t(&job.label).to_string() } else { tl!("Exporting").to_string() };
+                let verb = if job.label == "Opening Project" {
+                    tl!("Opening Project").to_string()
+                } else if job.label.starts_with("Rendering") {
+                    crate::i18n::t(&job.label).to_string()
+                } else {
+                    tl!("Exporting").to_string()
+                };
                 let label = format!("{:.0}%{}", f * 100.0, eta.map(panels::left_text).unwrap_or_default());
                 let text = format!("{verb}… {label}");
                 // room from the start for 100 % and the longest time shown (99:59:59), so no estimate

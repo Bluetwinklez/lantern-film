@@ -221,14 +221,17 @@ pub fn run(app: &mut LanternFilmApp, ctx: &egui::Context, cmd: &str, name: &str)
                 app.ui.status = e.to_string();
             }
         }
-        "presets.revealFolder" => match app.session.presets.library_dir() {
-            Some(dir) => {
-                if let Err(e) = crate::panels::menu_dialogs::open_path(app, ctx, &dir.to_string_lossy(), false) {
-                    app.ui.status = e;
+        "presets.revealFolder" => {
+            app.session.ensure_effect_presets();
+            match app.session.presets.library_dir() {
+                Some(dir) => {
+                    if let Err(e) = crate::panels::menu_dialogs::open_path(app, ctx, &dir.to_string_lossy(), false) {
+                        app.ui.status = e;
+                    }
                 }
+                None => app.ui.status = tl!("No presets folder: the app has no data directory").to_string(),
             }
-            None => app.ui.status = tl!("No presets folder: the app has no data directory").to_string(),
-        },
+        }
         "presets.export" => {
             let name = name.to_string();
             app.pick_ui(FileDialog::save_as(tl!("Effect presets"), &["json"], &format!("{name}.json")), move |app, paths| {

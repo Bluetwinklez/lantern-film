@@ -55,6 +55,7 @@ pub fn quick_export(app: &mut LanternFilmApp, ctx: &egui::Context, anchor: egui:
         app.ui.status = tl!("Quick Export: open a sequence first").into();
         return;
     };
+    app.session.ensure_export_presets();
     if app.ui.export.quick_preset.is_empty() {
         app.ui.export.quick_preset = app.session.export_queue.quick_preset.clone().unwrap_or_else(|| DEFAULT_PRESET.to_string());
     }

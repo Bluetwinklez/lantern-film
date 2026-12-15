@@ -100,6 +100,21 @@ fn a_background_look_reads_changed_media_again() {
     assert!(s.media_scan.is_none());
 }
 
+#[test]
+fn a_completed_scan_cannot_update_stamps_for_a_new_revision() {
+    let root = tmp_dir("watch-stale");
+    let file = root.join("a.mov");
+    make_movie(&file, DemoScene::Aurora, W, H, 12);
+    let (mut session, _, _) = session_with(&[&file]);
+    let (wake, ready) = std::sync::mpsc::channel();
+    session.start_media_scan_with_wake(move || { let _ = wake.send(()); });
+    ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+    session.execute("file.newBin", json!({"name": "Changed"})).unwrap();
+    assert_eq!(session.poll_media_scan().unwrap().unwrap(), json!({"refreshed": []}));
+    assert!(session.media_stamps.is_empty());
+    assert!(session.media_scan.is_none());
+}
+
 /// The interface asks on every frame whether there is anything to watch: file media that is not
 /// made offline. Generators are not files.
 #[test]

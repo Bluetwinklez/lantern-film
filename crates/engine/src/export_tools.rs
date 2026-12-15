@@ -613,6 +613,7 @@ fn output_json(out: &mut Value, path: &str, files: Option<(String, String)>) {
 
 /// `file.exportMedia`: export the active (or `sequence`) sequence now.
 pub fn export_media(s: &mut Session, p: &Value) -> Result<Value> {
+    s.ensure_export_presets();
     let cmd = "file.exportMedia";
     let seq = sequence_param(s, p, cmd)?;
     let (preset, mut settings) = settings_from_params(s, p, cmd)?;

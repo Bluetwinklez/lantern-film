@@ -121,6 +121,41 @@ struct Part {
     name: String,
 }
 
+/// Preview filenames and their video index, ready to install without accessing the directory.
+pub(crate) struct PreviewDirectory {
+    dir: Option<PathBuf>,
+    files: HashSet<String>,
+    video: HashMap<String, Vec<Part>>,
+}
+
+impl PreviewDirectory {
+    pub(crate) fn read(dir: Option<PathBuf>) -> Self {
+        let mut files = HashSet::new();
+        if let Some(d) = &dir
+            && let Ok(rd) = std::fs::read_dir(d)
+        {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                if parse_video_name(&name).is_some() || name.strip_suffix(".wav").is_some_and(is_hash) {
+                    files.insert(name);
+                }
+            }
+        }
+        let video = index_video(&files);
+        Self { dir, files, video }
+    }
+}
+
+fn index_video(files: &HashSet<String>) -> HashMap<String, Vec<Part>> {
+    let mut video: HashMap<String, Vec<Part>> = HashMap::new();
+    for name in files {
+        if let Some((hash, off, len)) = parse_video_name(name) {
+            video.entry(hash.to_string()).or_default().push(Part { off, len, name: name.clone() });
+        }
+    }
+    video
+}
+
 const WHOLE: i64 = i64::MAX;
 
 /// File name of the preview of frames `off..off + len` of a segment of `frames` frames.
@@ -220,20 +255,16 @@ impl PreviewStore {
 
     /// Point the store at `dir` and index the previews already there.
     pub fn set_dir(&self, dir: Option<PathBuf>) {
-        let mut files = HashSet::new();
-        if let Some(d) = &dir
-            && let Ok(rd) = std::fs::read_dir(d)
-        {
-            for e in rd.flatten() {
-                let name = e.file_name().to_string_lossy().to_string();
-                if parse_video_name(&name).is_some() || name.strip_suffix(".wav").is_some_and(is_hash) {
-                    files.insert(name);
-                }
-            }
-        }
+        self.install_directory(PreviewDirectory::read(dir));
+    }
+
+    pub(crate) fn install_directory(&self, PreviewDirectory { dir, files, video }: PreviewDirectory) {
         *self.dir.write().unwrap_or_else(|e| e.into_inner()) = dir;
-        *self.files.write().unwrap_or_else(|e| e.into_inner()) = files;
-        self.reindex();
+        {
+            let mut current_files = self.files.write().unwrap_or_else(|e| e.into_inner());
+            *current_files = files;
+            *self.video.write().unwrap_or_else(|e| e.into_inner()) = video;
+        }
         self.sources.lock().unwrap_or_else(|e| e.into_inner()).clear();
         self.audio.lock().unwrap_or_else(|e| e.into_inner()).clear();
         self.bump();
@@ -264,13 +295,8 @@ impl PreviewStore {
 
     /// Rebuild the by-hash index of the video previews from the file names.
     fn reindex(&self) {
-        let mut video: HashMap<String, Vec<Part>> = HashMap::new();
-        for name in self.files.read().unwrap_or_else(|e| e.into_inner()).iter() {
-            if let Some((hash, off, len)) = parse_video_name(name) {
-                video.entry(hash.to_string()).or_default().push(Part { off, len, name: name.clone() });
-            }
-        }
-        *self.video.write().unwrap_or_else(|e| e.into_inner()) = video;
+        let files = self.files.read().unwrap_or_else(|e| e.into_inner());
+        *self.video.write().unwrap_or_else(|e| e.into_inner()) = index_video(&files);
     }
 
     /// The rendered frames of `seg`, counted from its start: sorted, merged, within the segment.

@@ -581,8 +581,10 @@ pub struct Session {
     pub scene_jobs: Vec<scene_detect::PendingScene>,
     /// Effect presets (built-in + the user's, persisted in the data directory).
     pub presets: presets::PresetLibrary,
+    deferred_effect_presets: Option<std::path::PathBuf>,
     /// Export presets (built-in + the user's, persisted in the data directory) and favourites.
     pub export_presets: export_tools::ExportPresetLibrary,
+    deferred_export_presets: Option<std::path::PathBuf>,
     /// The export queue (session state, not saved with the project).
     pub export_queue: export_tools::ExportQueue,
     /// Exports run a batch at a time by [`Session::pump_jobs`] (hosts without threads: web).
@@ -602,7 +604,7 @@ pub struct Session {
     /// Each media file's size and modification time when last seen (Settings ▸ Media ▸
     /// Automatically refresh growing files, [`media_watch`]).
     pub media_stamps: std::collections::HashMap<String, media_watch::Stamp>,
-    /// The stamps being taken on a worker thread ([`Session::start_media_scan`]).
+    /// The pending background scan for changed media ([`Session::start_media_scan`]).
     pub media_scan: Option<media_watch::MediaScan>,
 }
 
@@ -650,6 +652,16 @@ impl Default for Session {
 }
 
 impl Session {
+    fn initial_editor_state() -> EditorState {
+        EditorState {
+            snapping: true,
+            linked_selection: true,
+            default_video_transition: "cross_dissolve".into(),
+            default_audio_transition: "constant_power".into(),
+            ..Default::default()
+        }
+    }
+
     pub fn new(services: Arc<dyn Services>) -> Self {
         Self {
             project: Arc::new(Project::new("Untitled")),
@@ -659,13 +671,7 @@ impl Session {
             document_epoch: 0,
             saved_revision: 1,
             path: None,
-            state: EditorState {
-                snapping: true,
-                linked_selection: true,
-                default_video_transition: "cross_dissolve".into(),
-                default_audio_transition: "constant_power".into(),
-                ..Default::default()
-            },
+            state: Self::initial_editor_state(),
             media: Arc::new(MediaPool::default()),
             services,
             events: Vec::new(),
@@ -689,7 +695,9 @@ impl Session {
             mask_jobs: Vec::new(),
             scene_jobs: Vec::new(),
             presets: Default::default(),
+            deferred_effect_presets: None,
             export_presets: Default::default(),
+            deferred_export_presets: None,
             export_queue: Default::default(),
             stepped: Vec::new(),
             transcriber: None,
@@ -734,6 +742,15 @@ impl Session {
     /// the data directory and finds unsaved changes left by sessions that died
     /// ([`Session::recovery_candidates`]).
     pub fn start_autosave(&mut self, cfg: autosave::AutosaveConfig) -> std::io::Result<()> {
+        self.start_autosave_with_presets(cfg, false)
+    }
+
+    /// Desktop startup can defer the preset libraries until a panel or command needs them.
+    pub fn start_autosave_with_lazy_presets(&mut self, cfg: autosave::AutosaveConfig) -> std::io::Result<()> {
+        self.start_autosave_with_presets(cfg, true)
+    }
+
+    fn start_autosave_with_presets(&mut self, cfg: autosave::AutosaveConfig, defer_presets: bool) -> std::io::Result<()> {
         let prefs_path = cfg.data_dir.join("preferences.json");
         self.prefs = autosave::Preferences::load(&prefs_path);
         // a restart restores the persisted Selection Follows Playhead toggle (#3089)
@@ -741,13 +758,34 @@ impl Session {
         self.prefs.apply_hardware_decoding();
         self.media.set_use_proxies(self.prefs.media.enable_proxies);
         self.shortcuts.set_dir(&cfg.data_dir);
-        self.presets.set_dir(&cfg.data_dir);
-        self.export_presets.set_dir(&cfg.data_dir);
+        if defer_presets {
+            self.deferred_effect_presets = Some(cfg.data_dir.clone());
+            self.deferred_export_presets = Some(cfg.data_dir.clone());
+        } else {
+            self.deferred_effect_presets = None;
+            self.deferred_export_presets = None;
+            self.presets.set_dir(&cfg.data_dir);
+            self.export_presets.set_dir(&cfg.data_dir);
+        }
         self.prefs_path = Some(prefs_path);
         self.apply_media_cache();
         self.persistence = Some(autosave::Persistence::start(&cfg, self.prefs.auto_save.clone())?);
         self.sync_persistence();
         Ok(())
+    }
+
+    /// Load the desktop's deferred effect preset library. Returns whether it was loaded now.
+    pub fn ensure_effect_presets(&mut self) -> bool {
+        let Some(dir) = self.deferred_effect_presets.take() else { return false };
+        self.presets.set_dir(&dir);
+        true
+    }
+
+    /// Load the desktop's deferred export presets and favorites on first use.
+    pub fn ensure_export_presets(&mut self) {
+        if let Some(dir) = self.deferred_export_presets.take() {
+            self.export_presets.set_dir(&dir);
+        }
     }
 
     /// Clean shutdown: flush and stop the worker. Unsaved changes stay in the journal (offered on
@@ -888,7 +926,15 @@ impl Session {
         // Last-resort guard: a panic in a command (a bug that escaped the never-crash rules)
         // becomes an error for the caller (UI, CLI, control channel, MCP) instead of taking the
         // session and its unsaved project down. The panic hook has logged where it happened.
-        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (spec.run)(self, &params)))
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if id.starts_with("presets.") {
+                self.ensure_effect_presets();
+            }
+            if id.starts_with("export.presets.") || matches!(id, "export.resolve" | "export.queue.add" | "export.quick") {
+                self.ensure_export_presets();
+            }
+            (spec.run)(self, &params)
+        }))
             .unwrap_or_else(|_| Err(EngineError::Other(format!("internal error in `{id}` (see the crash log); the command did not complete"))));
         self.exec_depth -= 1;
         if outermost {

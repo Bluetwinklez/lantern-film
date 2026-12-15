@@ -980,55 +980,71 @@ pub fn search_bin_rows(
     actions: &mut Vec<(String, Value)>,
     draw_items: &mut dyn FnMut(&mut LanternFilmApp, &mut egui::Ui, &lantern_film_project::Bin, &mut usize, &mut Vec<(String, Value)>),
 ) {
-    let t = app.tokens;
     for sb in app.session.project.search_bins.clone() {
         let open = app.ui.expanded_bins.contains(&sb.id.0);
         let (r, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 22.0), egui::Sense::click());
-        if *row % 2 == 1 {
-            ui.painter().rect_filled(r, 0.0, t.row_alt);
-        }
-        *row += 1;
-        let x = r.min.x + 6.0;
-        crate::icons::paint(
-            ui.painter(),
-            egui::Rect::from_center_size(egui::pos2(x + 5.0, r.center().y), egui::vec2(10.0, 10.0)),
-            if open { crate::icons::Icon::ChevronDown } else { crate::icons::Icon::ChevronRight },
-            t.text_dim,
-        );
-        crate::icons::paint(
-            ui.painter(),
-            egui::Rect::from_center_size(egui::pos2(x + 20.0, r.center().y), egui::vec2(13.0, 13.0)),
-            crate::icons::Icon::Search,
-            t.icon,
-        );
         let matches = sb.query.find(&app.session.project);
-        ui.painter().text(
-            egui::pos2(x + 32.0, r.center().y),
-            Align2::LEFT_CENTER,
-            format!("{} ({})", sb.name, matches.len()),
-            crate::theme::Tokens::ui(12.0),
-            t.text,
-        );
-        app.auto.add(&format!("project.searchBin.{}", sb.id.0), r.intersect(ui.clip_rect()), &sb.name);
-        if resp.clicked() {
-            if open {
-                app.ui.expanded_bins.retain(|b| *b != sb.id.0);
-            } else {
-                app.ui.expanded_bins.push(sb.id.0);
-            }
-        }
-        resp.context_menu(|ui| {
-            if ui.button(tl!("Delete Search Bin")).clicked() {
-                actions.push(("project.deleteSearchBin".into(), json!({"bin": sb.id.0})));
-                ui.close();
-            }
-        });
+        draw_search_bin_row(app, ui, sb.id.0, &sb.name, open, matches.len(), *row, r, resp, actions);
+        *row += 1;
         if open {
             let bin =
                 lantern_film_project::Bin { id: sb.id, name: sb.name.clone(), children: matches.into_iter().map(lantern_film_project::BinEntry::Item).collect() };
             draw_items(app, ui, &bin, row, actions);
         }
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn draw_search_bin_row(
+    app: &mut LanternFilmApp,
+    ui: &mut egui::Ui,
+    id: u64,
+    name: &str,
+    open: bool,
+    matches: usize,
+    row: usize,
+    r: egui::Rect,
+    resp: egui::Response,
+    actions: &mut Vec<(String, Value)>,
+) {
+    let t = app.tokens;
+    if row % 2 == 1 {
+        ui.painter().rect_filled(r, 0.0, t.row_alt);
+    }
+    let x = r.min.x + 6.0;
+    crate::icons::paint(
+        ui.painter(),
+        egui::Rect::from_center_size(egui::pos2(x + 5.0, r.center().y), egui::vec2(10.0, 10.0)),
+        if open { crate::icons::Icon::ChevronDown } else { crate::icons::Icon::ChevronRight },
+        t.text_dim,
+    );
+    crate::icons::paint(
+        ui.painter(),
+        egui::Rect::from_center_size(egui::pos2(x + 20.0, r.center().y), egui::vec2(13.0, 13.0)),
+        crate::icons::Icon::Search,
+        t.icon,
+    );
+    ui.painter().text(
+        egui::pos2(x + 32.0, r.center().y),
+        Align2::LEFT_CENTER,
+        format!("{name} ({matches})"),
+        crate::theme::Tokens::ui(12.0),
+        t.text,
+    );
+    app.auto.add(&format!("project.searchBin.{}", id), r.intersect(ui.clip_rect()), name);
+    if resp.clicked() {
+        if open {
+            app.ui.expanded_bins.retain(|b| *b != id);
+        } else {
+            app.ui.expanded_bins.push(id);
+        }
+    }
+    resp.context_menu(|ui| {
+        if ui.button(tl!("Delete Search Bin")).clicked() {
+            actions.push(("project.deleteSearchBin".into(), json!({"bin": id})));
+            ui.close();
+        }
+    });
 }
 
 #[cfg(test)]

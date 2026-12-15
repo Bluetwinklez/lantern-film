@@ -819,18 +819,9 @@ fn leave(app: &mut LanternFilmApp, ctx: &egui::Context, prompt: &ClipDialogDraft
     if command == "file.open"
         && let Some(path) = prompt.params["path"].as_str()
     {
-        match app.session.execute("file.open", json!({"path": path})) {
-            Ok(_) => edit_after_open(app, prompt),
-            Err(e) => app.ui.status = e.to_string(),
+        if let Err(error) = app.open_project(path, prompt.info["editAfterOpen"].as_bool() == Some(true)) {
+            app.status(error);
         }
-    }
-}
-
-/// A Recent row on Home asked (`editAfterOpen`): the project it chose is open, so Home switches to
-/// Edit, as it does when no prompt was needed.
-fn edit_after_open(app: &mut LanternFilmApp, prompt: &ClipDialogDraft) {
-    if prompt.info["editAfterOpen"].as_bool() == Some(true) {
-        app.ui.mode = crate::state::Mode::Edit;
     }
 }
 

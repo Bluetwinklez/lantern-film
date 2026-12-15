@@ -42,6 +42,9 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
     let mut bui = ui.new_child(egui::UiBuilder::new().max_rect(body).id_salt("fx-body"));
     bui.set_clip_rect(body);
     let filter = q.trim();
+    if !filter.is_empty() {
+        app.session.ensure_effect_presets();
+    }
     let defs = lantern_film_project::effect_defs();
     // folder tree: top-level categories in Premiere's order
     let tops = lantern_film_project::vtransition::EFFECT_TOP_FOLDERS;
@@ -53,11 +56,12 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
         for &top in tops {
             if top == "Presets" {
                 let was_open = !filter.is_empty() || app.ui.expanded_fx.iter().any(|k| k == top);
-                let any = app.session.presets.all().iter().any(|p| crate::i18n::matches_query(&p.name, filter));
+                let any = filter.is_empty() || app.session.presets.all().iter().any(|p| crate::i18n::matches_query(&p.name, filter));
                 if any && presets_folder_row(app, ui, top, 0, filter, &mut preset_action) {
                     // Opening the bin detects files dropped into `<data dir>/Effect Presets`
                     // while the app was running. Unchanged files are skipped by the scan.
-                    if !was_open {
+                    let loaded = app.session.ensure_effect_presets();
+                    if !was_open && !loaded {
                         match app.session.execute("presets.scan", json!({})) {
                             Ok(v) => {
                                 let imported = v["imported"].as_u64().unwrap_or(0);

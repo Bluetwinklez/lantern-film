@@ -108,15 +108,14 @@ fn recent(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect, y: f32) -> f3
         }
     }
     if let Some(path) = open {
-        let ctx = ui.ctx().clone();
         // unsaved changes: Save / Don't Save / Cancel first, asked over the project they were made in;
         // Home switches to Edit once the chosen project opens, and stays after Cancel
         if crate::panels::clip_dialogs::ask_before_open(app, &path).is_some() {
             if let Some(info) = app.ui.clip_dialog.as_mut().and_then(|d| d.info.as_object_mut()) {
                 info.insert("editAfterOpen".into(), json!(true));
             }
-        } else if crate::menus::invoke(app, &ctx, "file.open", json!({"path": path})).is_ok() {
-            app.ui.mode = crate::state::Mode::Edit;
+        } else if let Err(error) = app.open_project(&path, true) {
+            app.status(error);
         }
     }
     y + 16.0 + paths.len() as f32 * RECENT_ROW_H + 36.0

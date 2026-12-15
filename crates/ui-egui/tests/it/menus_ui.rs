@@ -313,6 +313,7 @@ fn saved_projects_are_listed_in_home_and_open_recent() {
     assert_eq!(recent[0]["id"], "file.openRecent.0");
     // File ▸ Open Recent reopens the older one, which moves to the top
     d.menu("file.openRecent.1");
+    d.wait_until("the recent project to open from File", |d| d.app().session.path.as_deref() == Some(a.as_str()));
     assert_eq!(d.app().session.path.as_deref(), Some(a.as_str()));
     assert_eq!(d.app().session.prefs.general.recent_projects, [a.clone(), b.clone()]);
     // Home lists them too, newest first, and a click opens one
@@ -321,6 +322,7 @@ fn saved_projects_are_listed_in_home_and_open_recent() {
     let rows: Vec<&str> = rows.as_array().unwrap().iter().map(|e| e["label"].as_str().unwrap()).collect();
     assert_eq!(rows, ["first cut.fcproj", "second cut.fcproj"]);
     d.click("import.recent.1");
+    d.wait_until("the recent project to open from Home", |d| d.app().session.path.as_deref() == Some(b.as_str()));
     assert_eq!(d.app().session.path.as_deref(), Some(b.as_str()));
     // Clear Recent Files empties both lists
     d.menu("file.clearRecent");

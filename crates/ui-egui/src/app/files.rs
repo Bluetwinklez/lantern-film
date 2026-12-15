@@ -4,6 +4,40 @@ use super::{EXPORT_SAVE_DIALOGS, FileDialog, LanternFilmApp, Value, json, panels
 impl LanternFilmApp {
     // ---------------------------------------------------------------- files
 
+    /// Open a project after any unsaved-changes prompt has been answered.
+    pub fn open_project(&mut self, path: &str, edit_after_open: bool) -> Result<Value, String> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let wake = self.frames.repaint_on_completion();
+            let pending = lantern_film_engine::commands::start_project_open(&mut self.session, path.to_owned(), wake)
+                .map_err(|e| e.to_string())?;
+            let id = pending.job_id();
+            self.project_open = Some((pending, edit_after_open));
+            Ok(json!({"job": id}))
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let result = self.session.execute("file.open", json!({"path": path})).map_err(|e| e.to_string())?;
+            if edit_after_open {
+                self.ui.mode = crate::state::Mode::Edit;
+            }
+            Ok(result)
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn poll_project_open(&mut self) {
+        let Some((pending, edit_after_open)) = &self.project_open else { return };
+        let Some(result) = pending.poll(&mut self.session) else { return };
+        let edit_after_open = *edit_after_open;
+        self.project_open = None;
+        match result {
+            Ok(_) if edit_after_open => self.ui.mode = crate::state::Mode::Edit,
+            Ok(_) => {}
+            Err(error) => self.status(error.to_string()),
+        }
+    }
+
     /// Destination of imports started from the currently shown Project panel view.
     pub fn import_bin(&self) -> lantern_film_project::BinId {
         panels::project::view_of(self, panels::project::shown_inst(self)).bin
@@ -71,7 +105,7 @@ impl LanternFilmApp {
                 if let Some(asked) = crate::panels::clip_dialogs::ask_before_open(app, &path) {
                     return asked;
                 }
-                app.session.execute("file.open", json!({"path": path})).map_err(|e| e.to_string())
+                app.open_project(&path, false)
             }),
             "graphics.newFromFile" => {
                 let exts: Vec<&str> = lantern_film_media::STILL_EXTENSIONS.iter().chain(lantern_film_media::VIDEO_EXTENSIONS).copied().collect();

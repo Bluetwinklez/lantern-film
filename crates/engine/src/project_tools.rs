@@ -683,9 +683,11 @@ fn new_from_template(s: &mut Session, p: &Value) -> Result<Value> {
     s.project = std::sync::Arc::new(proj);
     s.project_instance = std::sync::Arc::new(());
     s.document_epoch = s.document_epoch.wrapping_add(1);
+    s.media_stamps.clear();
+    s.media_scan = None;
     s.history = Default::default();
     s.history.limit = 200;
-    s.state = Session::default().state;
+    s.state = Session::initial_editor_state();
     s.state.active_sequence = s.project.sequences().next().map(|i| i.id);
     s.state.open_sequences = s.state.active_sequence.into_iter().collect();
     if s.path.take().is_some() {
@@ -1056,22 +1058,23 @@ pub(crate) fn remember_scratch_folders(s: &mut Session, dirs: &[String]) {
     }
 }
 
-/// Log and tell the user once when the project just opened names Scratch Disks folders that
-/// Lantern Film will not write to (see [`trusted_scratch`]).
-pub(crate) fn warn_untrusted_scratch(s: &mut Session) {
-    let sc = &s.project.settings.scratch;
-    let ignored: Vec<String> = [&sc.auto_save, &sc.video_previews, &sc.captured, &sc.audio_previews]
+/// Collect Scratch Disks folders that fail the project's write-location checks.
+pub(crate) fn untrusted_scratch(project: &Project, path: Option<&str>, chosen: &[String]) -> BTreeSet<String> {
+    let sc = &project.settings.scratch;
+    [&sc.auto_save, &sc.video_previews, &sc.captured, &sc.audio_previews]
         .into_iter()
         .filter_map(|d| d.as_deref().filter(|d| !d.is_empty()))
-        .filter(|d| trusted_scratch(Some(d), s.path.as_deref(), &s.prefs.auto_save.scratch_folders).is_none())
+        .filter(|d| trusted_scratch(Some(d), path, chosen).is_none())
         .map(str::to_string)
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
+        .collect()
+}
+
+/// Report the ignored Scratch Disks once after installing a project.
+pub(crate) fn warn_untrusted_scratch(s: &mut Session, ignored: BTreeSet<String>) {
     if ignored.is_empty() {
         return;
     }
-    let list = ignored.join(", ");
+    let list = ignored.into_iter().collect::<Vec<_>>().join(", ");
     log::warn!("project scratch disks outside the project folder not used: {list}");
     s.toast(format!(
         "Scratch Disks: not using {list} (outside the project folder and not chosen on this computer). Auto-saves, previews and captured media go to the default location; choose the folder in Project Settings > Scratch Disks to use it."

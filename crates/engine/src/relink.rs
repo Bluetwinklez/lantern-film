@@ -850,18 +850,45 @@ fn offline_all(s: &mut Session, _: &Value) -> Result<Value> {
 
 /// After a project opens: find missing files and ask for them.
 pub fn on_open(s: &mut Session) -> usize {
-    let list = refresh(s);
-    let refused: Vec<String> =
-        list.iter().filter(|m| m.status == "missing").filter_map(|m| s.media.follow(&m.path).err().map(|why| format!("{} ({why})", m.path))).collect();
+    let scan = scan_on_open(&s.project, &s.media, &*s.services);
+    apply_open_scan(s, scan)
+}
+
+pub(crate) struct OpenScan {
+    offline: Vec<ItemId>,
+    refused: Vec<String>,
+    missing: usize,
+    total: usize,
+}
+
+pub(crate) fn scan_on_open(p: &Project, media: &MediaPool, services: &dyn Services) -> OpenScan {
+    let list = scan(p, media, services);
+    let mut scan = OpenScan { offline: Default::default(), refused: Vec::new(), missing: 0, total: list.len() };
+    for item in list {
+        if item.status != "proxyMissing" {
+            scan.offline.push(ItemId(item.item));
+        }
+        if item.status == "missing" {
+            scan.missing += 1;
+            if let Err(why) = media.follow(&item.path) {
+                scan.refused.push(format!("{} ({why})", item.path));
+            }
+        }
+    }
+    scan
+}
+
+pub(crate) fn apply_open_scan(s: &mut Session, scan: OpenScan) -> usize {
+    let OpenScan { offline, refused, missing, total } = scan;
+    s.offline.missing = offline;
     if !refused.is_empty() {
         log::warn!("media paths stored in the project not opened: {}", refused.join(", "));
         s.toast(format!("Not opening {} media file(s) the project names on another computer or device; File > Link Media… reconnects them", refused.len()));
     }
     // Items made offline on purpose (Make Offline / Offline All) don't ask again.
-    let missing = list.iter().filter(|m| m.status == "missing").count();
     s.offline.prompt = missing > 0;
     if missing > 0 {
         s.toast(format!("{missing} media file(s) are missing; File > Link Media… reconnects them"));
     }
-    list.len()
+    total
 }

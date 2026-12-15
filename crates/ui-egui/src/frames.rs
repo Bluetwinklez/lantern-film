@@ -677,6 +677,16 @@ impl FrameServer {
         self.repaint.lock().unwrap_or_else(|e| e.into_inner()).is_some()
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn repaint_on_completion(&self) -> impl FnOnce() + Send + 'static {
+        let repaint = self.repaint.clone();
+        move || {
+            if let Some(wake) = repaint.lock().unwrap_or_else(PoisonError::into_inner).as_ref() {
+                wake();
+            }
+        }
+    }
+
     /// Whether the GPU compositor showing the plans uploads 16-bit planes as they are
     /// ([`lantern_film_gpu::GpuCompositor::uploads_raw_16bit`]).
     pub fn set_raw_16bit(&self, on: bool) {

@@ -141,6 +141,7 @@ fn settings_json(s: &ExportSettings) -> Value {
 
 /// Apply a preset by name (from the engine's library).
 pub fn apply_preset(app: &mut LanternFilmApp, name: &str) -> bool {
+    app.session.ensure_export_presets();
     match app.session.export_presets.find(name) {
         Some(p) => {
             app.ui.export.settings = p.settings;
@@ -217,6 +218,7 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
         queue_column(app, ui, left);
         return;
     };
+    app.session.ensure_export_presets();
     sync_sequence(app);
     let before = settings_json(&app.ui.export.settings);
     queue_column(app, ui, left);

@@ -281,7 +281,10 @@ fn main() -> eframe::Result {
     lantern_film_ui_egui::crash::install(log_dir);
     // OS hardware video decoders (VideoToolbox on macOS) in front of our own; Settings ▸ Playback ▸
     // Hardware decoding switches them off. Unsupported streams and failures use our decoders.
+    #[cfg(not(target_os = "linux"))]
     register_hardware_decoders();
+    #[cfg(target_os = "linux")]
+    lantern_film_platform::register_linux_decoders_lazy();
     // Which graphics backends and adapter the window starts with: `--graphics`, else the saved
     // mode, which moves on after starts that died before their window painted (a driver crash),
     // see graphics.rs.
@@ -526,33 +529,36 @@ fn app_creator(
         if let Some(dir) = data_dir.clone().or_else(default_data_dir) {
             let mut cfg = AutosaveConfig::new(dir);
             cfg.local_offset = local_offset;
-            if let Err(e) = session.start_autosave(cfg) {
+            if let Err(e) = session.start_autosave_with_lazy_presets(cfg) {
                 log::warn!("auto-save and crash recovery unavailable: {e}");
             }
         }
         // voice-over recording reads the microphone through cpal
         session.voiceover.input = Some(Box::new(audio_in::CpalIn::new(&session.prefs.audio_hardware.device_class)));
         let (project, media) = args::project_and_media(&files);
-        if let Some(p) = project {
-            if let Err(e) = session.execute("file.open", json!({"path": p})) {
-                log::error!("{e}");
-            }
+        let project = if project.is_some() {
+            project
         } else if !startup_flag && session.prefs.general.at_startup == "openMostRecent" {
             // Settings ▸ General ▸ At Startup ▸ Open Most Recent
             let recent = session.prefs.general.recent_projects.iter().find(|p| std::path::Path::new(p).exists()).cloned();
-            match recent {
-                Some(p) => {
-                    if let Err(e) = session.execute("file.open", json!({"path": p})) {
-                        log::error!("{e}");
-                    }
-                }
-                None => {
-                    let _ = session.execute("file.openDemoProject", json!({}));
-                }
+            if recent.is_none() {
+                let _ = session.execute("file.openDemoProject", json!({}));
             }
-        } else if !startup_flag && session.prefs.general.at_startup == "emptyProject" {
-        } else if demo {
-            let _ = session.execute("file.openDemoProject", json!({}));
+            recent
+        } else {
+            if demo && (startup_flag || session.prefs.general.at_startup != "emptyProject") {
+                let _ = session.execute("file.openDemoProject", json!({}));
+            }
+            None
+        };
+        // Startup imports, explicit recovery and command clients depend on the initial document
+        // being installed before they run. A plain interactive launch can open it after startup.
+        let mut startup_open = project;
+        if (!media.is_empty() || recover == Some(true) || control_port.is_some())
+            && let Some(path) = startup_open.take()
+            && let Err(error) = session.execute("file.open", json!({"path": path}))
+        {
+            log::error!("{error}");
         }
         if !media.is_empty() {
             let _ = session.execute("file.import", json!({"paths": media}));
@@ -565,6 +571,12 @@ fn app_creator(
             }
         }
         let mut app = LanternFilmApp::new(session);
+        if let Some(path) = startup_open
+            && let Err(error) = app.open_project(&path, false)
+        {
+            log::error!("{error}");
+            app.status(error);
+        }
         app.set_startup_update_check(session_notice.is_none());
         if let Some(health) = session_notice {
             // Updated by Lantern, never by the stable updater.
@@ -789,6 +801,7 @@ fn register_gpu_frame_renderer() {
 /// Put the OS hardware video decoders in front of our own. Registered in a statement of its own:
 /// a log macro does not evaluate its arguments while no logger takes its level, which left the
 /// hardware decoders out of every run.
+#[cfg(any(test, not(target_os = "linux")))]
 fn register_hardware_decoders() -> lantern_film_platform::Availability {
     let hardware = lantern_film_platform::register();
     log::info!("hardware decoding: {hardware:?}");

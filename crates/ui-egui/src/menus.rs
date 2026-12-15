@@ -788,6 +788,15 @@ pub fn invoke_command(app: &mut LanternFilmApp, ctx: &egui::Context, id: &str, m
     {
         return app.file_dialog(id, &params);
     }
+    if menu && id == "file.open"
+        && let Some(path) = params.get("path").and_then(Value::as_str)
+    {
+        let result = app.open_project(path, false);
+        if let Err(error) = &result {
+            app.status(error.clone());
+        }
+        return result;
+    }
     // Stepping a frame or jumping to an edit point parks the playhead: playback stops, then the
     // step lands on its frame, as in Premiere Pro (#4655). Left running, the playback clock would
     // carry the playhead on from its anchor on the next pass and overwrite the step. Stopping

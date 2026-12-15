@@ -1620,9 +1620,11 @@ fn build() -> Vec<CommandSpec> {
             s.project = std::sync::Arc::new(lantern_film_project::Project::new(&name));
             s.project_instance = std::sync::Arc::new(());
             s.document_epoch = s.document_epoch.wrapping_add(1);
+            s.media_stamps.clear();
+            s.media_scan = None;
             s.history = Default::default();
             s.history.limit = 200;
-            s.state = crate::Session::default().state;
+            s.state = Session::initial_editor_state();
             if s.path.take().is_some() {
                 s.previews.reset_temp();
             }
@@ -1637,9 +1639,11 @@ fn build() -> Vec<CommandSpec> {
             s.project = std::sync::Arc::new(p);
             s.project_instance = std::sync::Arc::new(());
             s.document_epoch = s.document_epoch.wrapping_add(1);
+            s.media_stamps.clear();
+            s.media_scan = None;
             s.history = Default::default();
             s.history.limit = 200;
-            s.state = crate::Session::default().state;
+            s.state = Session::initial_editor_state();
             s.state.active_sequence = Some(seq);
             s.state.open_sequences = vec![seq];
             s.state.playheads.insert(seq, FrameRate::FPS_23_976.tick_of(4 * 24 + 6));
@@ -5466,31 +5470,75 @@ fn schema_backup_path(path: &str, schema: u32) -> String {
 
 /// Make `proj` the session's project (fresh history, media pool and editor state).
 pub(crate) fn install_project(s: &mut Session, mut proj: lantern_film_project::Project, path: Option<String>, clean: bool) {
+    let media = prepare_project(&mut proj, path.as_deref(), crate::doc_path::FindMedia::of(s), &*s.services);
+    let scratch = prepare_project_scratch(&proj, path.as_deref(), &s.prefs.auto_save.scratch_folders, &*s.services);
+    install_prepared_project(s, proj, media, scratch, path, clean);
+}
+
+fn prepare_project(
+    proj: &mut lantern_film_project::Project,
+    path: Option<&str>,
+    find_media: crate::doc_path::FindMedia,
+    services: &dyn crate::Services,
+) -> crate::MediaPool {
     // Stored paths become the files they name at load; what cannot be followed keeps its stored
     // path and the pool refuses it (#3067).
-    crate::doc_path::absolutize(&mut proj, path.as_deref(), crate::doc_path::FindMedia::of(s));
-    let proxies = s.media.use_proxies();
-    s.media = std::sync::Arc::new(crate::MediaPool::default());
-    s.media.set_use_proxies(proxies);
-    s.offline = Default::default();
-    let first = proj.sequences().next().map(|i| i.id);
-    s.media.add_stored(&proj, path.as_deref());
+    crate::doc_path::absolutize(proj, path, find_media);
+    let media = crate::MediaPool::default();
+    media.add_stored(proj, path);
     // Projects saved before stills applied EXIF Orientation keep a portrait still's
     // unturned size and the anchors baked from it (#4613).
-    crate::still_migration::migrate_legacy_still_sizes(&mut proj, &s.media, &*s.services);
+    crate::still_migration::migrate_legacy_still_sizes(proj, &media, services);
+    media
+}
+
+#[derive(Default)]
+struct ProjectScratch {
+    previews: Option<crate::previews::PreviewDirectory>,
+    untrusted: std::collections::BTreeSet<String>,
+}
+
+fn prepare_project_scratch(
+    project: &lantern_film_project::Project,
+    path: Option<&str>,
+    chosen: &[String],
+    services: &dyn crate::Services,
+) -> ProjectScratch {
+    if !services.native_project_io() {
+        return ProjectScratch::default();
+    }
+    let previews = path.filter(|_| !cfg!(target_arch = "wasm32")).map(|path| {
+        let dir = crate::project_tools::previews_dir_for(project, path, chosen);
+        crate::previews::PreviewDirectory::read(Some(dir))
+    });
+    let untrusted = crate::project_tools::untrusted_scratch(project, path, chosen);
+    ProjectScratch { previews, untrusted }
+}
+
+fn install_prepared_project(
+    s: &mut Session,
+    proj: lantern_film_project::Project,
+    media: crate::MediaPool,
+    scratch: ProjectScratch,
+    path: Option<String>,
+    clean: bool,
+) {
+    media.set_use_proxies(s.media.use_proxies());
+    s.media = std::sync::Arc::new(media);
+    s.media_stamps.clear();
+    s.media_scan = None;
+    s.offline = Default::default();
+    let first = proj.sequences().next().map(|i| i.id);
     s.project = std::sync::Arc::new(proj);
     s.project_instance = std::sync::Arc::new(());
     s.document_epoch = s.document_epoch.wrapping_add(1);
     s.history = Default::default();
     s.history.limit = 200;
-    s.state = crate::Session::default().state;
+    s.state = Session::initial_editor_state();
     s.state.active_sequence = first;
     s.state.open_sequences = first.into_iter().collect();
-    if let Some(p) = &path
-        && s.services.native_project_io()
-        && !cfg!(target_arch = "wasm32")
-    {
-        s.previews.set_dir(Some(crate::project_tools::previews_dir_for(&s.project, p, &s.prefs.auto_save.scratch_folders)));
+    if let Some(previews) = scratch.previews {
+        s.previews.install_directory(previews);
     }
     s.path = path;
     s.revision += 1;
@@ -5498,17 +5546,46 @@ pub(crate) fn install_project(s: &mut Session, mut proj: lantern_film_project::P
     s.saved_revision = if clean { s.revision } else { 0 };
     s.loaded_schema = lantern_film_format::SCHEMA_VERSION;
     s.events.push(crate::Event::ProjectChanged { revision: s.revision });
-    if s.services.native_project_io() {
-        crate::project_tools::warn_untrusted_scratch(s);
-    }
+    crate::project_tools::warn_untrusted_scratch(s, scratch.untrusted);
 }
 
 fn open_project(s: &mut Session, path: &str) -> Result<Value> {
-    let bytes = s.services.read_file_bounded(path, lantern_film_format::MAX_PROJECT_BYTES).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
-    let loaded = lantern_film_format::decode(&bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    let prepared = read_project(&*s.services, path, crate::doc_path::FindMedia::of(s), &s.prefs.auto_save.scratch_folders, |_| Ok(()))?;
+    Ok(finish_open_project(s, path, prepared))
+}
+
+struct PreparedProject {
+    loaded: lantern_film_format::Loaded,
+    media: crate::MediaPool,
+    missing: crate::relink::OpenScan,
+    scratch: ProjectScratch,
+}
+
+fn read_project(
+    services: &dyn crate::Services,
+    path: &str,
+    find_media: crate::doc_path::FindMedia,
+    scratch_folders: &[String],
+    stage: impl Fn(u64) -> Result<()>,
+) -> Result<PreparedProject> {
+    let bytes = services.read_file_bounded(path, lantern_film_format::MAX_PROJECT_BYTES).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    stage(1)?;
+    let mut loaded = lantern_film_format::decode(&bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    drop(bytes);
+    stage(2)?;
+    let media = prepare_project(&mut loaded.project, Some(path), find_media, services);
+    let missing = crate::relink::scan_on_open(&loaded.project, &media, services);
+    stage(3)?;
+    let scratch = prepare_project_scratch(&loaded.project, Some(path), scratch_folders, services);
+    stage(4)?;
+    Ok(PreparedProject { loaded, media, missing, scratch })
+}
+
+fn finish_open_project(s: &mut Session, path: &str, prepared: PreparedProject) -> Value {
+    let PreparedProject { loaded, media, missing, scratch } = prepared;
     let (from, migrated) = (loaded.schema_version, loaded.migrated());
     crate::masks::discard_jobs(s);
-    install_project(s, loaded.project, Some(path.to_string()), true);
+    install_prepared_project(s, loaded.project, media, scratch, Some(path.to_string()), true);
     if let Some(view) = loaded.view.filter(|_| s.prefs.timeline.restore_open_sequences) {
         s.restore_project_view(view);
     }
@@ -5521,8 +5598,166 @@ fn open_project(s: &mut Session, path: &str) -> Result<Value> {
     if migrated {
         s.toast(format!("Upgraded project from schema v{from} to v{}; the original is kept as a backup when you save", lantern_film_format::SCHEMA_VERSION));
     }
-    let missing = crate::relink::on_open(s);
-    Ok(json!({"path": path, "schemaVersion": from, "migrated": migrated, "missingMedia": missing}))
+    let missing = crate::relink::apply_open_scan(s, missing);
+    json!({"path": path, "schemaVersion": from, "migrated": migrated, "missingMedia": missing})
+}
+
+/// A native project read started by the editor. The headless command remains synchronous.
+#[cfg(not(target_arch = "wasm32"))]
+pub struct PendingProjectOpen {
+    path: String,
+    document_epoch: u64,
+    revision: u64,
+    previous_path: Option<String>,
+    find_media: crate::doc_path::FindMedia,
+    scratch_folders: Vec<String>,
+    job: crate::Job,
+    result: std::sync::mpsc::Receiver<Result<PreparedProject>>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn start_project_open(s: &mut Session, path: String, wake: impl FnOnce() + Send + 'static) -> Result<PendingProjectOpen> {
+    use std::sync::atomic::Ordering::Relaxed;
+
+    crate::masks::poll(s);
+    if s.trim_play.active() {
+        s.settle_trim_playback("file.open");
+        s.sync_persistence();
+        s.previews.live.publish_project(s.project.clone());
+    }
+    let job = crate::Job {
+        id: s.jobs.iter().map(|j| j.id).max().unwrap_or(0) + 1,
+        label: "Opening Project".into(),
+        progress: Default::default(),
+        result: Default::default(),
+    };
+    job.progress.total.store(4, Relaxed);
+    let services = s.services.clone();
+    let find_media = crate::doc_path::FindMedia::of(s);
+    let scratch_folders = s.prefs.auto_save.scratch_folders.clone();
+    let chosen = scratch_folders.clone();
+    let (send, result) = std::sync::mpsc::channel();
+    let (file, progress) = (path.clone(), job.progress.clone());
+    std::thread::Builder::new().name("project-open".into()).spawn(move || {
+        let stage = |done| {
+            if progress.cancel.load(Relaxed) {
+                return Err(EngineError::Other("Project open cancelled".into()));
+            }
+            progress.done.store(done, Relaxed);
+            Ok(())
+        };
+        let loaded = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            stage(0)?;
+            read_project(&*services, &file, find_media, &chosen, stage)
+        }))
+        .unwrap_or_else(|_| Err(EngineError::Other("Internal error opening project (see the crash log)".into())));
+        let _ = send.send(loaded);
+        wake();
+    }).map_err(|e| EngineError::Other(format!("Could not start project open: {e}")))?;
+    s.jobs.push(job.clone());
+    Ok(PendingProjectOpen {
+        path,
+        document_epoch: s.document_epoch,
+        revision: s.revision,
+        previous_path: s.path.clone(),
+        find_media,
+        scratch_folders,
+        job,
+        result,
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl PendingProjectOpen {
+    pub fn job_id(&self) -> u64 {
+        self.job.id
+    }
+
+    /// Install only if the document and the media path policy still match the request.
+    pub fn poll(&self, s: &mut Session) -> Option<Result<Value>> {
+        use std::sync::{atomic::Ordering::Relaxed, mpsc::TryRecvError};
+
+        if self.job.progress.finished.load(Relaxed) {
+            return None;
+        }
+        let loaded = match self.result.try_recv() {
+            Ok(loaded) => loaded,
+            Err(TryRecvError::Empty) => return None,
+            Err(TryRecvError::Disconnected) => Err(EngineError::Other("Project open worker stopped".into())),
+        };
+        let result = if self.job.progress.cancel.load(Relaxed) {
+            Err(EngineError::Other("Project open cancelled".into()))
+        } else if self.document_epoch != s.document_epoch
+            || self.revision != s.revision
+            || self.previous_path != s.path
+            || self.find_media != crate::doc_path::FindMedia::of(s)
+            || self.scratch_folders != s.prefs.auto_save.scratch_folders
+        {
+            Err(EngineError::Other("Project open discarded because the current project or media settings changed".into()))
+        } else {
+            loaded.map(|prepared| {
+                let result = finish_open_project(s, &self.path, prepared);
+                crate::source_monitor::track_history(s);
+                s.sync_persistence();
+                s.previews.live.publish_project(s.project.clone());
+                s.journal.push(("file.open".into(), json!({"path": self.path})));
+                if s.journal.len() > 10_000 {
+                    s.journal.drain(..1000);
+                }
+                result
+            })
+        };
+        self.finish(result.as_ref().map(|_| ()).map_err(ToString::to_string));
+        Some(result)
+    }
+
+    fn finish(&self, result: std::result::Result<(), String>) {
+        let report = result.map(|()| lantern_film_export::Report { path: self.path.clone(), ..Default::default() });
+        *self.job.result.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(report);
+        self.job.progress.finished.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Drop for PendingProjectOpen {
+    fn drop(&mut self) {
+        use std::sync::atomic::Ordering::Relaxed;
+        if !self.job.progress.finished.load(Relaxed) {
+            self.job.progress.cancel.store(true, Relaxed);
+            self.finish(Err("Project open cancelled".into()));
+        }
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod project_open_tests {
+    use super::start_project_open;
+    use crate::Session;
+    use serde_json::json;
+
+    #[test]
+    fn background_open_applies_only_to_the_requesting_revision() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("other.fcproj").to_string_lossy().into_owned();
+        let mut other = Session::default();
+        other.execute("file.saveAs", json!({"path": path})).unwrap();
+
+        let mut session = Session::default();
+        let (wake, ready) = std::sync::mpsc::channel();
+        let pending = start_project_open(&mut session, path.clone(), move || { let _ = wake.send(()); }).unwrap();
+        ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+        session.execute("file.newBin", json!({"name": "An edit while opening"})).unwrap();
+        assert!(pending.poll(&mut session).unwrap().is_err());
+        assert!(session.path.is_none());
+        assert!(session.is_dirty());
+
+        let (wake, ready) = std::sync::mpsc::channel();
+        let pending = start_project_open(&mut session, path.clone(), move || { let _ = wake.send(()); }).unwrap();
+        ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+        assert_eq!(pending.poll(&mut session).unwrap().unwrap()["path"], json!(path));
+        assert_eq!(session.path.as_deref(), Some(path.as_str()));
+        assert!(!session.is_dirty());
+    }
 }
 
 /// Load a recovery candidate (newest when `id` is None) as the current, unsaved project.

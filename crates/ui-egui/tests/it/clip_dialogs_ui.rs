@@ -805,6 +805,7 @@ fn a_dropped_project_file_opens_and_asks_about_unsaved_changes() {
     fresh.edit();
     fresh.drop_files(&[&b]);
     fresh.click("openProject.save");
+    fresh.wait_until("the dropped project to open", |d| d.path().is_some_and(|p| p.ends_with("B.FCPROJ")));
     assert!(saved.exists(), "saved to the chosen file");
     assert!(fresh.path().is_some_and(|p| p.ends_with("B.FCPROJ")), "opened {:?}", fresh.path());
     assert!(!fresh.app().session.is_dirty());
@@ -820,14 +821,16 @@ fn a_dropped_project_file_opens_and_asks_about_unsaved_changes() {
     // Don't Save: the dropped project opens; nothing was imported into either project
     d.drop_files(&[&b]);
     d.click("openProject.dontSave");
+    d.wait_until("the dropped project to open", |d| d.path().is_some_and(|p| p.ends_with("B.FCPROJ")));
     assert!(d.path().is_some_and(|p| p.ends_with("B.FCPROJ")), "opened {:?}", d.path());
     assert!(!d.app().session.is_dirty());
     assert_eq!(d.app().session.project.items.len(), items, "the project file was not imported as media");
 
-    // nothing unsaved: the dropped project opens at once; media dropped with it is not imported
+    // nothing unsaved: the dropped project opens without a prompt; media dropped with it is not imported
     let media = dir.join("note.txt");
     std::fs::write(&media, "not a project").unwrap();
     d.drop_files(&[&media, &a]);
+    d.wait_until("the first project to reopen", |d| d.path().as_deref() == Some(a_path.as_str()));
     assert!(d.app().ui.clip_dialog.is_none(), "no prompt without unsaved changes");
     assert_eq!(d.path().as_deref(), Some(a_path.as_str()));
     assert_eq!(d.app().session.project.items.len(), items);
@@ -838,6 +841,7 @@ fn a_dropped_project_file_opens_and_asks_about_unsaved_changes() {
     d.edit();
     d.drop_files(&[&broken]);
     d.click("openProject.dontSave");
+    d.wait_until("the open error", |d| d.app().ui.status.contains("broken.fcproj"));
     assert_eq!(d.path().as_deref(), Some(a_path.as_str()), "still the open project");
     assert!(d.app().session.is_dirty(), "its changes are kept");
     assert!(d.app().ui.status.contains("broken.fcproj"), "the reason is shown: {}", d.app().ui.status);
@@ -851,5 +855,6 @@ fn a_dropped_project_file_opens_and_asks_about_unsaved_changes() {
     d.menu("file.open");
     assert!(d.has("openProject.dontSave"), "File ▸ Open asks too");
     d.click("openProject.dontSave");
+    d.wait_until("the picked project to open", |d| d.path().is_some_and(|p| p.ends_with("B.FCPROJ")));
     assert!(d.path().is_some_and(|p| p.ends_with("B.FCPROJ")));
 }

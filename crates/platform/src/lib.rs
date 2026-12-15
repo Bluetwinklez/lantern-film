@@ -72,8 +72,6 @@ pub enum Availability {
 /// harmless). Streams they do not take, and every stream while hardware decoding is Off, keep
 /// using Lantern Film's own decoders.
 pub fn register() -> Availability {
-    #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-    lantern_film_export::register_encoder(nvenc::export::factory);
     #[cfg(target_os = "macos")]
     {
         lantern_film_codecs::register_video_decoder(videotoolbox_factory);
@@ -114,38 +112,110 @@ pub fn register() -> Availability {
     }
     #[cfg(target_os = "linux")]
     {
-        static ONCE: std::sync::Once = std::sync::Once::new();
-        let mut available = match vaapi::va::probe() {
-            Ok(driver) => {
-                ONCE.call_once(|| log::info!("hardware decoding through VA-API: {driver}"));
-                lantern_film_codecs::register_video_decoder(vaapi_factory);
-                lantern_film_codecs::hw::set_hw_backend("VA-API");
-                Availability::Available("VA-API")
-            }
-            Err(why) => {
-                log::info!("no VA-API hardware decoding: {why}");
-                Availability::Unavailable("no VA-API driver (libva and a DRM render node) and no NVIDIA driver (NVDEC)")
-            }
-        };
-        // NVIDIA's proprietary driver has no VA-API of its own: NVDEC goes in front, and what it
-        // declines still reaches VA-API (a second GPU) and then the software decoders
         #[cfg(target_pointer_width = "64")]
-        match nvdec::cuvid::probe() {
-            Ok(driver) => {
-                static NVDEC: std::sync::Once = std::sync::Once::new();
-                NVDEC.call_once(|| log::info!("hardware decoding through NVDEC: {driver}"));
-                lantern_film_codecs::register_video_decoder(nvdec_factory);
-                lantern_film_codecs::hw::set_hw_backend("NVDEC");
-                available = Availability::Available("NVDEC");
-            }
-            Err(why) => log::info!("no NVDEC hardware decoding: {why}"),
+        lantern_film_export::register_encoder(nvenc::export::factory);
+        let drivers = linux_drivers();
+        if drivers.vaapi {
+            lantern_film_codecs::register_video_decoder(vaapi_factory);
         }
-        available
+        #[cfg(target_pointer_width = "64")]
+        if drivers.nvdec {
+            lantern_film_codecs::register_video_decoder(nvdec_factory);
+        }
+        drivers.availability()
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
     {
         Availability::Unavailable("no hardware video decoder for this system yet")
     }
+}
+
+#[cfg(target_os = "linux")]
+struct LinuxDrivers {
+    vaapi: bool,
+    #[cfg(target_pointer_width = "64")]
+    nvdec: bool,
+}
+
+#[cfg(target_os = "linux")]
+impl LinuxDrivers {
+    fn availability(&self) -> Availability {
+        #[cfg(target_pointer_width = "64")]
+        if self.nvdec {
+            return Availability::Available("NVDEC");
+        }
+        if self.vaapi {
+            Availability::Available("VA-API")
+        } else {
+            Availability::Unavailable("no VA-API driver (libva and a DRM render node) and no NVIDIA driver (NVDEC)")
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+static LINUX_DRIVERS: std::sync::OnceLock<LinuxDrivers> = std::sync::OnceLock::new();
+
+#[cfg(target_os = "linux")]
+fn linux_drivers() -> &'static LinuxDrivers {
+    LINUX_DRIVERS.get_or_init(|| {
+        let vaapi = match vaapi::va::probe() {
+            Ok(driver) => {
+                log::info!("hardware decoding through VA-API: {driver}");
+                true
+            }
+            Err(why) => {
+                log::info!("no VA-API hardware decoding: {why}");
+                false
+            }
+        };
+        #[cfg(target_pointer_width = "64")]
+        let nvdec = match nvdec::cuvid::probe() {
+            Ok(driver) => {
+                log::info!("hardware decoding through NVDEC: {driver}");
+                true
+            }
+            Err(why) => {
+                log::info!("no NVDEC hardware decoding: {why}");
+                false
+            }
+        };
+        let drivers = LinuxDrivers {
+            vaapi,
+            #[cfg(target_pointer_width = "64")]
+            nvdec,
+        };
+        if let Availability::Available(backend) = drivers.availability() {
+            lantern_film_codecs::hw::set_hw_backend(backend);
+        }
+        drivers
+    })
+}
+
+/// Install the Linux desktop factories without opening the video drivers. The first hardware
+/// H.264/HEVC decoder requested by the media pipeline probes them on the calling worker.
+#[cfg(target_os = "linux")]
+pub fn register_linux_decoders_lazy() {
+    #[cfg(target_pointer_width = "64")]
+    lantern_film_export::register_encoder(nvenc::export::factory);
+    lantern_film_codecs::register_video_decoder(linux_lazy_factory);
+}
+
+#[cfg(target_os = "linux")]
+fn linux_lazy_factory(entry: &lantern_film_isobmff::SampleEntry) -> Option<lantern_film_codecs::Result<Box<dyn lantern_film_codecs::VideoDecoder>>> {
+    if !lantern_film_codecs::hw::hardware_decoding() {
+        return None;
+    }
+    let info = lantern_film_codecs::hw::NalStreamInfo::from_entry(entry)?.ok()?;
+    let drivers = linux_drivers();
+    // Try NVDEC ahead of VA-API, as in eager registration. The last hardware factory that
+    // declines counts the fallback to the software decoder.
+    #[cfg(target_pointer_width = "64")]
+    if drivers.nvdec
+        && let Some(decoder) = nvdec_decoder(entry, info.clone(), !drivers.vaapi)
+    {
+        return Some(decoder);
+    }
+    if drivers.vaapi { vaapi_decoder(entry, info) } else { None }
 }
 
 /// Whether [`register`] has put a hardware decoder factory in front of our decoders.
@@ -165,6 +235,8 @@ pub fn registered() -> bool {
             return true;
         }
         lantern_film_codecs::video_decoder_registered(vaapi_factory)
+            || (lantern_film_codecs::video_decoder_registered(linux_lazy_factory)
+                && LINUX_DRIVERS.get().is_some_and(|drivers| matches!(drivers.availability(), Availability::Available(_))))
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
     {
@@ -246,6 +318,13 @@ pub fn vaapi_factory(entry: &lantern_film_isobmff::SampleEntry) -> Option<lanter
         return None;
     }
     let info = lantern_film_codecs::hw::NalStreamInfo::from_entry(entry)?.ok()?;
+    vaapi_decoder(entry, info)
+}
+
+#[cfg(target_os = "linux")]
+fn vaapi_decoder(entry: &lantern_film_isobmff::SampleEntry, info: lantern_film_codecs::hw::NalStreamInfo)
+    -> Option<lantern_film_codecs::Result<Box<dyn lantern_film_codecs::VideoDecoder>>>
+{
     match vaapi::VaDecoder::new(info.clone()) {
         Ok(va) => Some(Ok(Box::new(HybridDecoder::new(Box::new(va), entry.clone(), info)))),
         Err(why) => {
@@ -264,12 +343,19 @@ pub fn nvdec_factory(entry: &lantern_film_isobmff::SampleEntry) -> Option<lanter
         return None;
     }
     let info = lantern_film_codecs::hw::NalStreamInfo::from_entry(entry)?.ok()?;
+    nvdec_decoder(entry, info, !lantern_film_codecs::video_decoder_registered(vaapi_factory))
+}
+
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+fn nvdec_decoder(entry: &lantern_film_isobmff::SampleEntry, info: lantern_film_codecs::hw::NalStreamInfo, count_decline: bool)
+    -> Option<lantern_film_codecs::Result<Box<dyn lantern_film_codecs::VideoDecoder>>>
+{
     match nvdec::NvDecoder::new(info.clone()) {
         Ok(nv) => Some(Ok(Box::new(HybridDecoder::new(Box::new(nv), entry.clone(), info)))),
         Err(why) => {
             log::info!("NVDEC declined {} video: {why}", entry.codec.name());
             // with VA-API behind this factory, that one counts the decline (or takes the stream)
-            if !lantern_film_codecs::video_decoder_registered(vaapi_factory) {
+            if count_decline {
                 lantern_film_codecs::hw::note_hw_declined();
             }
             None

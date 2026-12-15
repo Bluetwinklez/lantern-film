@@ -9,6 +9,7 @@ use super::{Align2, Color32, FileDialog, LanternFilmApp, Rect, Reg, Sense, Value
 
 pub(super) fn preset_manager(app: &mut LanternFilmApp, ctx: &egui::Context) {
     let Some(mut m) = app.ui.export.manager.clone() else { return };
+    app.session.ensure_export_presets();
     let t = app.tokens;
     let mut reg = Reg::default();
     let mut open = true;

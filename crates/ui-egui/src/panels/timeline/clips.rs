@@ -2,7 +2,7 @@
 use super::layout::Layout;
 use super::waveforms::draw_waveform;
 use super::{
-    Align2, Arc, ClipId, Color32, DuplicateFrames, LanternFilmApp, FrameRate, HashMap, ItemId, Pos2, Rect, Sequence, Stroke, StrokeKind, ThumbnailMode, Tick,
+    Align2, Arc, ClipId, Color32, DuplicateFrames, FrameRate, HashMap, ItemId, LanternFilmApp, Pos2, Rect, Stroke, StrokeKind, ThumbnailMode, Tick,
     TimeRange, Tokens, TrackItem, TrackKind, duplicate_frames, label_color, pos2, vec2,
 };
 
@@ -12,39 +12,41 @@ pub(super) type DuplicatesKey = (u64, ItemId, usize);
 pub(super) type DuplicateMarkers = Arc<HashMap<ClipId, DuplicateFrames>>;
 
 /// The duplicate frame markers of sequence `seq_id`, worked out again on a background thread
-/// after the project changes: a long sequence takes too long for a frame. Until the new markers
-/// are ready, the last ones of the same sequence are shown.
-pub(super) fn duplicate_markers(app: &mut LanternFilmApp, ctx: &egui::Context, seq_id: ItemId, seq: &Sequence) -> DuplicateMarkers {
+/// after the project changes: a long sequence takes too long for a frame.
+pub(super) fn duplicate_markers(app: &mut LanternFilmApp, ctx: &egui::Context, seq_id: ItemId) -> DuplicateMarkers {
     let key = (app.session.revision, seq_id, Arc::as_ptr(&app.session.project) as usize);
     let done = app.tl.duplicates_done.lock().unwrap_or_else(|e| e.into_inner()).take();
-    // a job that finishes after a newer one leaves the newer markers in place
-    if let Some((k, d)) = done
-        && app.tl.duplicates.as_ref().is_none_or(|(have, _)| *have != key)
-    {
-        app.tl.duplicates = Some((k, d));
+    if let Some((finished_key, markers)) = done {
+        app.tl.duplicates_pending = None;
+        if finished_key == key {
+            app.tl.duplicates = Some((finished_key, markers));
+        }
     }
     match &app.tl.duplicates {
         Some((k, d)) if *k == key => return d.clone(),
         _ => {}
     }
-    if app.tl.duplicates_pending != Some(key) {
+    if app.tl.duplicates_pending.is_none() {
         app.tl.duplicates_pending = Some(key);
-        let (project, seq, slot, ctx) = (app.session.project.clone(), seq.clone(), app.tl.duplicates_done.clone(), ctx.clone());
+        let (project, slot, ctx) = (app.session.project.clone(), app.tl.duplicates_done.clone(), ctx.clone());
         let run = move || {
             // a panic in the comparison must not take the app down: it leaves no markers
-            let d = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| duplicate_frames(&project, &seq))).unwrap_or_default();
+            let d = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                project.sequence(seq_id).map(|seq| duplicate_frames(&project, seq)).unwrap_or_default()
+            })).unwrap_or_default();
             *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some((key, Arc::new(d.into_iter().map(|d| (d.clip, d)).collect())));
             ctx.request_repaint();
         };
         #[cfg(not(target_arch = "wasm32"))]
-        std::thread::spawn(run);
+        if let Err(error) = std::thread::Builder::new().name("timeline-duplicate-frames".into()).spawn(run) {
+            log::error!("Could not start duplicate frame marker calculation: {error}");
+            app.tl.duplicates = Some((key, Arc::default()));
+            app.tl.duplicates_pending = None;
+        }
         #[cfg(target_arch = "wasm32")]
         run();
     }
-    match &app.tl.duplicates {
-        Some(((_, s, _), d)) if *s == seq_id => d.clone(),
-        _ => Arc::default(),
-    }
+    Arc::default()
 }
 
 /// The through-edit mark: two small triangles pointing at the cut, centred on the track, with a

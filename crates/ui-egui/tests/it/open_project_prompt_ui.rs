@@ -23,6 +23,10 @@ impl Driver {
         self.app().session.path.clone()
     }
 
+    fn wait_for_project(&mut self, path: &str) {
+        self.wait_until(path, |d| d.path().as_deref() == Some(path));
+    }
+
     /// Make an unsaved change: the first clip turns yellow. Returns the clip.
     fn edit(&mut self) -> ClipId {
         let c = self.app().session.active_sequence().unwrap().video_tracks[0].items[0].id;
@@ -72,6 +76,7 @@ fn open_project_save_saves_the_changes_then_opens_the_chosen_project() {
     let clip = d.edit();
     d.open_project(&other);
     d.click("openProject.save");
+    d.wait_for_project(&other);
     assert!(d.app().ui.clip_dialog.is_none());
     assert_eq!(d.path(), Some(other));
     assert!(!d.app().session.is_dirty());
@@ -155,6 +160,7 @@ fn home_recent_with_unsaved_changes_asks_first() {
     d.click(&format!("import.recent.{i}"));
     assert!(d.has("openProject.dontSave"));
     d.click("openProject.dontSave");
+    d.wait_for_project(&other);
     assert!(d.app().ui.clip_dialog.is_none());
     assert_eq!(d.path(), Some(other));
     assert_eq!(d.app().ui.mode, Mode::Edit);
@@ -178,6 +184,7 @@ fn home_recent_save_on_a_never_saved_project_switches_to_edit_once_it_opens() {
     d.click(&format!("import.recent.{i}"));
     assert_eq!(d.app().ui.mode, Mode::Import);
     d.click("openProject.save");
+    d.wait_for_project(&other);
     assert!(d.app().ui.clip_dialog.is_none());
     assert_eq!(d.path(), Some(other));
     assert_eq!(d.app().ui.mode, Mode::Edit);
@@ -203,6 +210,7 @@ fn open_project_asks_when_the_open_dialog_answers_in_a_later_frame() {
     assert!(d.has("openProject.dontSave"));
     assert_eq!(d.path(), Some(current));
     d.click("openProject.dontSave");
+    d.wait_for_project(&other);
     assert_eq!(d.path(), Some(other));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -249,6 +257,7 @@ fn open_project_save_waits_for_a_save_dialog_answered_later() {
     d.frames(3);
     assert_eq!(d.path(), None, "nothing opens before the answer");
     answer(&mut d, vec![saved.clone()]);
+    d.wait_for_project(&other);
     assert!(d.app().ui.clip_dialog.is_none());
     assert_eq!(d.path(), Some(other.clone()));
     assert!(!d.app().session.is_dirty());

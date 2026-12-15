@@ -235,6 +235,8 @@ pub struct LanternFilmApp {
     pub file_dialogs: panels::file_dialogs::FileDialogState,
     /// The native file dialog the host is showing ([`Self::pick`]).
     native_dialog: Option<native_dialogs::PendingDialog>,
+    #[cfg(not(target_arch = "wasm32"))]
+    project_open: Option<(lantern_film_engine::commands::PendingProjectOpen, bool)>,
     /// A save dialog's answer waiting for Replace or Cancel ([`native_dialogs`]).
     overwrite_prompt: Option<native_dialogs::PendingOverwrite>,
     pub auto: automation::Registry,

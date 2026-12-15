@@ -48,6 +48,8 @@ impl LanternFilmApp {
             updates_rt: Default::default(),
             file_dialogs: Default::default(),
             native_dialog: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            project_open: None,
             overwrite_prompt: None,
             auto: Default::default(),
             ime_replacement_epoch: 0,
@@ -271,6 +273,8 @@ impl LanternFilmApp {
         self.frames.pump(std::time::Duration::from_millis(if self.playback.playing { 24 } else { 40 }));
         self.session.poll_persistence();
         panels::trim_monitor::advance_at(self, now);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.poll_project_open();
         if self.session.trim_play.active() {
             ctx.request_repaint();
         }

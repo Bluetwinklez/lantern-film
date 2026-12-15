@@ -4,9 +4,12 @@
 //! scrub, In/Out bar, poster frames, Sort Icons) and Freeform (clip cards placed freely, stacks,
 //! grid).
 
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, Weak};
+
 use egui::{Align2, Color32, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
 use lantern_film_engine::project_panel::{self as pp, Card, SortSpec, ViewMode};
-use lantern_film_project::{Bin, BinEntry, BinId, ItemId, ItemKind};
+use lantern_film_project::{Bin, BinEntry, BinId, ItemId, ItemKind, Project};
 use lantern_film_time::Tick;
 use serde_json::json;
 
@@ -143,21 +146,13 @@ pub fn items_in_view(app: &LanternFilmApp, v: &View, filter: &str) -> Vec<ItemId
     let Some(bin) = p.root.find_bin(v.bin) else { return Vec::new() };
     match v.mode {
         ViewMode::List => {
-            let sort = &app.session.prefs.project_panel.view.sort;
-            let mut out = Vec::new();
-            fn walk(app: &LanternFilmApp, b: &Bin, sort: &SortSpec, filter: &str, out: &mut Vec<ItemId>) {
-                let (bins, items) = pp::bin_children(&app.session.project, b, sort);
-                for bid in bins {
-                    if (app.ui.expanded_bins.contains(&bid.0) || !filter.is_empty())
-                        && let Some(sub) = app.session.project.root.find_bin(bid)
-                    {
-                        walk(app, sub, sort, filter, out);
-                    }
-                }
-                out.extend(items.into_iter().filter(|i| matches_filter(app, *i, filter)));
-            }
-            walk(app, bin, sort, filter, &mut out);
-            out
+            let mut rows = Vec::new();
+            let expanded = app.ui.expanded_bins.iter().copied().collect();
+            flatten_list(p, bin, sort_of(app), &expanded, filter, 0, &mut rows);
+            rows.into_iter().filter_map(|row| match row.kind {
+                ListRowKind::Item(id) => Some(id),
+                ListRowKind::Bin { .. } | ListRowKind::SearchBin { .. } => None,
+            }).collect()
         }
         ViewMode::Icon => icon_order(app, bin, filter),
         ViewMode::Freeform => {
@@ -611,18 +606,11 @@ pub fn list_view(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect, v: &Vi
     let body = Rect::from_min_max(pos2(rect.min.x, rect.min.y + header_h), rect.max);
     let mut bui = ui.new_child(egui::UiBuilder::new().max_rect(body).id_salt((&v.prefix, "list-body")));
     bui.set_clip_rect(body.intersect(ui.clip_rect()));
-    let root = app.session.project.root.find_bin(v.bin).cloned().unwrap_or_default();
+    let rows = cached_list_rows(app, ui.ctx(), v, filter);
     let out = egui::ScrollArea::both().id_salt((&v.prefix, "list-scroll")).auto_shrink([false, false]).show(&mut bui, |ui| {
         ui.set_min_width(lc.width);
         let bg = background(ui, v);
-        let mut row = 0usize;
-        list_bin(app, ui, &root, 0, filter, &mut row, actions, v, &lc);
-        if v.inst == Inst::Main && v.bin == app.session.project.root.id {
-            let mut draw = |app: &mut LanternFilmApp, ui: &mut egui::Ui, bin: &Bin, row: &mut usize, actions: &mut Actions| {
-                list_bin(app, ui, bin, 1, "", row, actions, v, &lc);
-            };
-            crate::panels::menu_dialogs::search_bin_rows(app, ui, &mut row, actions, &mut draw);
-        }
+        draw_list_rows(app, ui, v, &lc, &rows, &bg, actions);
         empty_space(app, ui, v, &bg, actions);
     });
     // pinned header, scrolled horizontally with the rows
@@ -804,133 +792,307 @@ fn background_menu(app: &mut LanternFilmApp, ui: &mut egui::Ui, v: &View, bin: O
     ui.menu_button(tl!("New Item"), |ui| crate::panels::project::new_item_menu(app, ui, &v.prefix, new_bin, actions));
 }
 
-#[allow(clippy::too_many_arguments)]
-fn list_bin(app: &mut LanternFilmApp, ui: &mut egui::Ui, bin: &Bin, depth: usize, filter: &str, row: &mut usize, actions: &mut Actions, v: &View, lc: &ListCtx) {
-    let t = app.tokens;
-    let (bins, items) = pp::bin_children(&app.session.project, bin, &app.session.prefs.project_panel.view.sort);
-    for bid in bins {
-        let Some(b) = app.session.project.root.find_bin(bid).cloned() else { continue };
-        let open = app.ui.expanded_bins.contains(&b.id.0) || !filter.is_empty();
-        let (r, resp) = ui.allocate_exact_size(vec2(lc.width, lc.row_h), Sense::click_and_drag());
-        let selected = app.ui.project_panel.selected_bin == Some(b.id.0);
-        if selected {
-            ui.painter().rect_filled(r, 0.0, t.row_selected);
-        } else if *row % 2 == 1 {
-            ui.painter().rect_filled(r, 0.0, t.row_alt);
-        }
-        *row += 1;
-        let x = r.min.x + LEAD + depth as f32 * 14.0;
-        let tri = Rect::from_center_size(pos2(x + 5.0, r.center().y), vec2(14.0, 14.0));
-        icons::paint(ui.painter(), tri.shrink(2.0), if open { Icon::ChevronDown } else { Icon::ChevronRight }, t.text_dim);
-        icons::paint(ui.painter(), Rect::from_center_size(pos2(x + 20.0, r.center().y), vec2(14.0, 14.0)), Icon::Folder, BIN_COLOR);
-        let name_r = Rect::from_min_max(pos2(x + 30.0, r.min.y + 2.0), pos2((r.min.x + LEAD + lc.cols[0].width - 4.0).max(x + 80.0), r.max.y - 2.0));
-        if !rename_field(app, ui, name_r, None, Some(b.id.0), &v.prefix) {
-            ui.painter().with_clip_rect(name_r).text(pos2(name_r.min.x + 2.0, r.center().y), Align2::LEFT_CENTER, &b.name, Tokens::ui(lc.font), t.text);
-        }
-        app.auto.add(&format!("{}.bin.{}", v.prefix, b.id.0), r.intersect(ui.clip_rect()), &b.name);
-        app.auto.add(&format!("{}.bin.{}.toggle", v.prefix, b.id.0), tri, "Expand");
-        accept_bin_drop(app, ui, r, b.id.0, actions);
-        if resp.drag_started_by(egui::PointerButton::Primary) {
-            crate::panels::start_drag_bin(ui, b.id.0);
-        }
-        if resp.clicked() {
-            let on_tri = resp.interact_pointer_pos().is_some_and(|p| p.x < x + 12.0);
-            if on_tri || app.ui.project_panel.selected_bin == Some(b.id.0) && !resp.double_clicked() {
-                if open {
-                    app.ui.expanded_bins.retain(|x| *x != b.id.0);
-                } else {
-                    app.ui.expanded_bins.push(b.id.0);
-                }
-            }
-            app.ui.project_panel.selected_bin = Some(b.id.0);
-            actions.push(("project.select".into(), json!({"items": []})));
-        }
-        if resp.double_clicked() {
-            let mods = click_modifiers(ui);
-            if let Err(e) = open_bin(app, v.inst, b.id.0, None, mods) {
-                app.ui.status = e;
-            }
-        }
-        resp.context_menu(|ui| bin_menu(app, ui, v, b.id.0, actions));
+enum ListRowKind {
+    Bin { id: BinId, name: String, open: bool },
+    SearchBin { id: BinId, name: String, open: bool, matches: usize },
+    Item(ItemId),
+}
+
+struct ListRow {
+    depth: usize,
+    kind: ListRowKind,
+}
+
+fn sort_of(app: &LanternFilmApp) -> &SortSpec {
+    &app.session.prefs.project_panel.view.sort
+}
+
+fn flatten_list(p: &Project, bin: &Bin, sort: &SortSpec, expanded: &HashSet<u64>, filter: &str, depth: usize, out: &mut Vec<ListRow>) {
+    let (bins, items) = pp::sorted_bin_entries(p, bin, sort);
+    for b in bins {
+        let open = !filter.is_empty() || expanded.contains(&b.id.0);
+        out.push(ListRow { depth, kind: ListRowKind::Bin { id: b.id, name: b.name.clone(), open } });
         if open {
-            list_bin(app, ui, &b, depth + 1, filter, row, actions, v, lc);
+            flatten_list(p, b, sort, expanded, filter, depth + 1, out);
         }
     }
-    for id in items {
-        if !matches_filter(app, id, filter) {
+    out.extend(items.into_iter().filter(|id| filter.is_empty() || p.item(*id).is_some_and(|it| name_matches(&it.name, filter)))
+        .map(|id| ListRow { depth, kind: ListRowKind::Item(id) }));
+}
+
+struct ListRows {
+    project: Weak<Project>,
+    revision: u64,
+    bin: BinId,
+    inst: Inst,
+    sort: SortSpec,
+    expanded: Vec<u64>,
+    filter: String,
+    rows: Vec<ListRow>,
+    item_rows: HashMap<ItemId, usize>,
+    bin_rows: HashMap<BinId, usize>,
+    // How many of the preceding rows have the fixed search-bin header height.
+    search_headers: Vec<usize>,
+}
+
+impl ListRows {
+    fn matches(&self, app: &LanternFilmApp, v: &View, filter: &str) -> bool {
+        self.project.as_ptr() == Arc::as_ptr(&app.session.project)
+            && self.revision == app.session.revision
+            && self.bin == v.bin
+            && self.inst == v.inst
+            && self.sort == *sort_of(app)
+            && self.expanded == app.ui.expanded_bins
+            && self.filter == filter
+    }
+}
+
+fn cached_list_rows(app: &LanternFilmApp, ctx: &egui::Context, v: &View, filter: &str) -> Arc<ListRows> {
+    let key = egui::Id::unique((&v.prefix, "list-rows"));
+    if let Some(cache) = ctx.data(|d| d.get_temp::<Arc<ListRows>>(key))
+        && cache.matches(app, v, filter)
+    {
+        return cache;
+    }
+    let project = &app.session.project;
+    let expanded: HashSet<_> = app.ui.expanded_bins.iter().copied().collect();
+    let mut rows = Vec::new();
+    if let Some(bin) = project.root.find_bin(v.bin) {
+        flatten_list(project, bin, sort_of(app), &expanded, filter, 0, &mut rows);
+    }
+    if v.inst == Inst::Main && v.bin == project.root.id {
+        for bin in &project.search_bins {
+            let open = expanded.contains(&bin.id.0);
+            let mut items = bin.query.find(project);
+            let matches = items.len();
+            rows.push(ListRow { depth: 0, kind: ListRowKind::SearchBin { id: bin.id, name: bin.name.clone(), open, matches } });
+            if open {
+                items.retain(|id| project.item(*id).is_some_and(|it| pp::listed(project, it)));
+                pp::sort_items(project, &mut items, sort_of(app));
+                rows.extend(items.into_iter().map(|id| ListRow { depth: 1, kind: ListRowKind::Item(id) }));
+            }
+        }
+    }
+    let mut item_rows = HashMap::new();
+    let mut bin_rows = HashMap::new();
+    let mut search_headers = Vec::with_capacity(rows.len() + 1);
+    let mut headers = 0;
+    for (n, row) in rows.iter().enumerate() {
+        search_headers.push(headers);
+        match row.kind {
+            ListRowKind::Item(id) => { item_rows.entry(id).or_insert(n); }
+            ListRowKind::SearchBin { .. } => headers += 1,
+            ListRowKind::Bin { id, .. } => { bin_rows.entry(id).or_insert(n); }
+        }
+    }
+    search_headers.push(headers);
+    let cache = Arc::new(ListRows {
+        project: Arc::downgrade(project),
+        revision: app.session.revision,
+        bin: v.bin,
+        inst: v.inst,
+        sort: sort_of(app).clone(),
+        expanded: app.ui.expanded_bins.clone(),
+        filter: filter.to_owned(),
+        rows,
+        item_rows,
+        bin_rows,
+        search_headers,
+    });
+    ctx.data_mut(|d| d.insert_temp(key, cache.clone()));
+    cache
+}
+
+fn draw_list_rows(app: &mut LanternFilmApp, ui: &mut egui::Ui, v: &View, lc: &ListCtx, rows: &ListRows, bg: &egui::Response, actions: &mut Actions) {
+    if rows.rows.is_empty() {
+        return;
+    }
+    let gap = ui.spacing().item_spacing.y;
+    let top = |n: usize| {
+        let headers = rows.search_headers[n];
+        (n - headers) as f32 * (lc.row_h + gap) + headers as f32 * (22.0 + gap)
+    };
+    let (_, origin) = ui.allocate_space(vec2(lc.width, top(rows.rows.len()) - gap));
+    let row_rect = |n: usize| {
+        let height = if matches!(rows.rows[n].kind, ListRowKind::SearchBin { .. }) { 22.0 } else { lc.row_h };
+        Rect::from_min_size(origin.min + vec2(0.0, top(n)), vec2(lc.width, height))
+    };
+    if v.inst == Inst::Main
+        && let Some(id) = app.ui.project_panel.reveal.map(ItemId)
+        && let Some(&n) = rows.item_rows.get(&id)
+    {
+        let r = row_rect(n);
+        let name_w = lc.cols.first().map(|c| c.width).unwrap_or(200.0);
+        scroll_to_revealed(app, ui, v, id, Rect::from_min_max(r.min, pos2(r.min.x + LEAD + name_w, r.max.y)));
+    }
+    let clip = ui.clip_rect();
+    let visible_bound = |max_y: f32| {
+        let mut low = 0;
+        let mut high = rows.rows.len();
+        while low < high {
+            let mid = low + (high - low) / 2;
+            if origin.min.y + top(mid) <= max_y {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
+        }
+        low
+    };
+    let first = visible_bound(clip.min.y).saturating_sub(1);
+    let last = visible_bound(clip.max.y);
+    let visible = first..last;
+    // Keep the focused text field alive if scrolling takes it out of view mid-rename.
+    let rename = app.ui.project_panel.rename.as_ref().filter(|r| r.panel.is_empty() || r.panel == v.prefix).and_then(|r| {
+        r.item.and_then(|id| rows.item_rows.get(&ItemId(id)))
+            .or_else(|| r.bin.and_then(|id| rows.bin_rows.get(&BinId(id))))
+            .copied()
+    });
+    // A marquee can span rows scrolled above the pointer. Register their geometry without
+    // building widgets or thumbnails, and keep hit order independent of the viewport.
+    let marquee = bg.dragged_by(egui::PointerButton::Primary) || bg.drag_stopped_by(egui::PointerButton::Primary);
+    let range = if marquee { 0..rows.rows.len() } else { visible.clone() };
+    let offscreen_rename = rename.filter(|n| !range.contains(n));
+    for n in range.chain(offscreen_rename) {
+        let row = &rows.rows[n];
+        let rect = row_rect(n);
+        if marquee && let ListRowKind::Item(id) = row.kind {
+            note_hit(ui, v, id, rect);
+        }
+        if !visible.contains(&n) && rename != Some(n) {
             continue;
         }
-        let Some(it) = app.session.project.item(id).cloned() else { continue };
-        let (r, resp) = ui.allocate_exact_size(vec2(lc.width, lc.row_h), Sense::click_and_drag());
-        note_hit(ui, v, id, r);
-        let name_w = lc.cols.first().map(|c| c.width).unwrap_or(200.0);
-        // The Name cell, not the whole row: a row as wide as the view would leave the list scrolled
-        // sideways past the name.
-        scroll_to_revealed(app, ui, v, id, Rect::from_min_max(r.min, pos2(r.min.x + LEAD + name_w, r.max.y)));
-        let selected = app.session.state.project_selection.contains(&id);
-        if selected {
-            ui.painter().rect_filled(r, 0.0, t.row_selected);
-            ui.painter().rect_stroke(r, 0.0, Stroke::new(1.0, t.accent), StrokeKind::Inside);
-        } else if *row % 2 == 1 {
-            ui.painter().rect_filled(r, 0.0, t.row_alt);
-        }
-        *row += 1;
-        // label chip
-        let chip = Rect::from_center_size(pos2(r.min.x + 13.0, r.center().y), vec2(12.0, 12.0));
-        ui.painter().rect_filled(chip, 2.5, label_color(app, it.label, it.custom_label_color));
-        app.auto.add(&format!("{}.item.{}.label", v.prefix, id.0), chip, &it.label_value());
-        let mut x = r.min.x + LEAD;
-        let nx = x + depth as f32 * 14.0 + 14.0;
-        let mut icon_x = nx;
-        if lc.thumbs {
-            let th = Rect::from_min_size(pos2(nx, r.min.y + 3.0), vec2((lc.row_h - 6.0) * 16.0 / 9.0, lc.row_h - 6.0));
-            thumb(app, ui, th, &it, None);
-            icon_x = th.max.x + 4.0;
-        }
-        icons::paint(ui.painter(), Rect::from_center_size(pos2(icon_x + 7.0, r.center().y), vec2(14.0, 14.0)), item_icon(&it.kind), t.icon);
-        let name_r = Rect::from_min_max(pos2(icon_x + 18.0, r.min.y + 2.0), pos2(x + name_w - 4.0, r.max.y - 2.0));
-        let badge = media_badge(app, &it);
-        if !rename_field(app, ui, name_r, Some(id.0), None, &v.prefix) {
-            let (text_r, badges) = name_room(&badge, name_r);
-            // a name cut short ends in "…" and shows in full on hover, as on the cards
-            let color = if badge.offline { OFFLINE } else { t.text };
-            let g = elided_name(ui, &it.name, Tokens::ui(lc.font), color, text_r.max.x - name_r.min.x - 2.0);
-            let elided = g.elided;
-            let at = pos2(name_r.min.x + 2.0, r.center().y - g.size().y / 2.0);
-            let end = at.x + g.size().x;
-            ui.painter().with_clip_rect(text_r).galley(at, g, color);
-            if elided && ui.rect_contains_pointer(text_r) {
-                resp.clone().on_hover_text(&it.name);
+        match &row.kind {
+            ListRowKind::Bin { id, name, open } => {
+                let response = ui.interact(rect, egui::Id::unique((&v.prefix, "list-bin-row", id.0)), Sense::click_and_drag());
+                list_bin_row(app, ui, *id, name, *open, row.depth, n, rect, response, actions, v, lc);
             }
-            if badges {
-                paint_badges(app, ui, &badge, pos2(end.min(text_r.max.x) + 6.0, r.center().y), &v.prefix, id);
+            ListRowKind::SearchBin { id, name, open, matches } => {
+                let response = ui.interact(rect, egui::Id::unique((&v.prefix, "list-search-row", id.0)), Sense::click());
+                crate::panels::menu_dialogs::draw_search_bin_row(app, ui, id.0, name, *open, *matches, n, rect, response, actions);
+            }
+            ListRowKind::Item(id) => {
+                let response = ui.interact(rect, egui::Id::unique((&v.prefix, "list-item-row", id.0, n)), Sense::click_and_drag());
+                list_item_row(app, ui, *id, row.depth, n, rect, response, actions, v, lc);
             }
         }
-        x += name_w;
-        for c in lc.cols.iter().skip(1) {
-            let cr = Rect::from_min_size(pos2(x, r.min.y), vec2(c.width, r.height()));
-            let p = ui.painter().with_clip_rect(cr.shrink2(vec2(2.0, 0.0)).intersect(ui.clip_rect()));
-            if c.name == "Label" {
-                p.rect_filled(
-                    Rect::from_center_size(pos2(cr.min.x + 12.0, cr.center().y), vec2(10.0, 10.0)),
-                    2.0,
-                    label_color(app, it.label, it.custom_label_color),
-                );
-                p.text(pos2(cr.min.x + 22.0, cr.center().y), Align2::LEFT_CENTER, crate::i18n::t(&it.label_value()), Tokens::ui(lc.font - 0.5), t.text_dim);
-            } else {
-                let (text, _) = pp::cell(&app.session.project, &it, &c.name);
-                let text = if c.name == "Media Type" { crate::i18n::t(&text).to_string() } else { text };
-                p.text(pos2(cr.min.x + 6.0, cr.center().y), Align2::LEFT_CENTER, text, Tokens::ui(lc.font - 0.5), t.text_dim);
-            }
-            x += c.width;
-        }
-        app.auto.add(&format!("{}.item.{}", v.prefix, id.0), r.intersect(ui.clip_rect()), &it.name);
-        if selected {
-            app.auto.add(&format!("{}.item.{}.selected", v.prefix, id.0), r.intersect(ui.clip_rect()), "Selected");
-        }
-        slow_click_rename(app, ui, &resp, name_r, id, selected);
-        item_interactions(app, ui, actions, ItemInteraction { view: v, response: &resp, item: id, kind: &it.kind, allow_drag: true, allow_menu: true });
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn list_bin_row(app: &mut LanternFilmApp, ui: &mut egui::Ui, id: BinId, name: &str, open: bool, depth: usize, row: usize,
+    r: Rect, resp: egui::Response, actions: &mut Actions, v: &View, lc: &ListCtx) {
+    let t = app.tokens;
+    let selected = app.ui.project_panel.selected_bin == Some(id.0);
+    if selected {
+        ui.painter().rect_filled(r, 0.0, t.row_selected);
+    } else if row % 2 == 1 {
+        ui.painter().rect_filled(r, 0.0, t.row_alt);
+    }
+    let x = r.min.x + LEAD + depth as f32 * 14.0;
+    let tri = Rect::from_center_size(pos2(x + 5.0, r.center().y), vec2(14.0, 14.0));
+    icons::paint(ui.painter(), tri.shrink(2.0), if open { Icon::ChevronDown } else { Icon::ChevronRight }, t.text_dim);
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(x + 20.0, r.center().y), vec2(14.0, 14.0)), Icon::Folder, BIN_COLOR);
+    let name_w = lc.cols.first().map(|c| c.width).unwrap_or(200.0);
+    let name_r = Rect::from_min_max(pos2(x + 30.0, r.min.y + 2.0), pos2((r.min.x + LEAD + name_w - 4.0).max(x + 80.0), r.max.y - 2.0));
+    if !rename_field(app, ui, name_r, None, Some(id.0), &v.prefix) {
+        ui.painter().with_clip_rect(name_r).text(pos2(name_r.min.x + 2.0, r.center().y), Align2::LEFT_CENTER, name, Tokens::ui(lc.font), t.text);
+    }
+    app.auto.add(&format!("{}.bin.{}", v.prefix, id.0), r.intersect(ui.clip_rect()), name);
+    app.auto.add(&format!("{}.bin.{}.toggle", v.prefix, id.0), tri, "Expand");
+    accept_bin_drop(app, ui, r, id.0, actions);
+    if resp.drag_started_by(egui::PointerButton::Primary) {
+        crate::panels::start_drag_bin(ui, id.0);
+    }
+    if resp.clicked() {
+        let on_tri = resp.interact_pointer_pos().is_some_and(|p| p.x < x + 12.0);
+        if on_tri || app.ui.project_panel.selected_bin == Some(id.0) && !resp.double_clicked() {
+            if open {
+                app.ui.expanded_bins.retain(|x| *x != id.0);
+            } else {
+                app.ui.expanded_bins.push(id.0);
+            }
+        }
+        app.ui.project_panel.selected_bin = Some(id.0);
+        actions.push(("project.select".into(), json!({"items": []})));
+    }
+    if resp.double_clicked() {
+        let mods = click_modifiers(ui);
+        if let Err(e) = open_bin(app, v.inst, id.0, None, mods) {
+            app.ui.status = e;
+        }
+    }
+    resp.context_menu(|ui| bin_menu(app, ui, v, id.0, actions));
+}
+
+#[allow(clippy::too_many_arguments)]
+fn list_item_row(app: &mut LanternFilmApp, ui: &mut egui::Ui, id: ItemId, depth: usize, row: usize,
+    r: Rect, resp: egui::Response, actions: &mut Actions, v: &View, lc: &ListCtx) {
+    let t = app.tokens;
+    let Some(it) = app.session.project.item(id).cloned() else { return };
+    let name_w = lc.cols.first().map(|c| c.width).unwrap_or(200.0);
+    let selected = app.session.state.project_selection.contains(&id);
+    if selected {
+        ui.painter().rect_filled(r, 0.0, t.row_selected);
+        ui.painter().rect_stroke(r, 0.0, Stroke::new(1.0, t.accent), StrokeKind::Inside);
+    } else if row % 2 == 1 {
+        ui.painter().rect_filled(r, 0.0, t.row_alt);
+    }
+    // label chip
+    let chip = Rect::from_center_size(pos2(r.min.x + 13.0, r.center().y), vec2(12.0, 12.0));
+    ui.painter().rect_filled(chip, 2.5, label_color(app, it.label, it.custom_label_color));
+    app.auto.add(&format!("{}.item.{}.label", v.prefix, id.0), chip, &it.label_value());
+    let mut x = r.min.x + LEAD;
+    let nx = x + depth as f32 * 14.0 + 14.0;
+    let mut icon_x = nx;
+    if lc.thumbs {
+        let th = Rect::from_min_size(pos2(nx, r.min.y + 3.0), vec2((lc.row_h - 6.0) * 16.0 / 9.0, lc.row_h - 6.0));
+        thumb(app, ui, th, &it, None);
+        icon_x = th.max.x + 4.0;
+    }
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(icon_x + 7.0, r.center().y), vec2(14.0, 14.0)), item_icon(&it.kind), t.icon);
+    let name_r = Rect::from_min_max(pos2(icon_x + 18.0, r.min.y + 2.0), pos2(x + name_w - 4.0, r.max.y - 2.0));
+    let badge = media_badge(app, &it);
+    if !rename_field(app, ui, name_r, Some(id.0), None, &v.prefix) {
+        let (text_r, badges) = name_room(&badge, name_r);
+        // a name cut short ends in "…" and shows in full on hover, as on the cards
+        let color = if badge.offline { OFFLINE } else { t.text };
+        let g = elided_name(ui, &it.name, Tokens::ui(lc.font), color, text_r.max.x - name_r.min.x - 2.0);
+        let elided = g.elided;
+        let at = pos2(name_r.min.x + 2.0, r.center().y - g.size().y / 2.0);
+        let end = at.x + g.size().x;
+        ui.painter().with_clip_rect(text_r).galley(at, g, color);
+        if elided && ui.rect_contains_pointer(text_r) {
+            resp.clone().on_hover_text(&it.name);
+        }
+        if badges {
+            paint_badges(app, ui, &badge, pos2(end.min(text_r.max.x) + 6.0, r.center().y), &v.prefix, id);
+        }
+    }
+    x += name_w;
+    for c in lc.cols.iter().skip(1) {
+        let cr = Rect::from_min_size(pos2(x, r.min.y), vec2(c.width, r.height()));
+        let p = ui.painter().with_clip_rect(cr.shrink2(vec2(2.0, 0.0)).intersect(ui.clip_rect()));
+        if c.name == "Label" {
+            p.rect_filled(
+                Rect::from_center_size(pos2(cr.min.x + 12.0, cr.center().y), vec2(10.0, 10.0)),
+                2.0,
+                label_color(app, it.label, it.custom_label_color),
+            );
+            p.text(pos2(cr.min.x + 22.0, cr.center().y), Align2::LEFT_CENTER, crate::i18n::t(&it.label_value()), Tokens::ui(lc.font - 0.5), t.text_dim);
+        } else {
+            let (text, _) = pp::cell(&app.session.project, &it, &c.name);
+            let text = if c.name == "Media Type" { crate::i18n::t(&text).to_string() } else { text };
+            p.text(pos2(cr.min.x + 6.0, cr.center().y), Align2::LEFT_CENTER, text, Tokens::ui(lc.font - 0.5), t.text_dim);
+        }
+        x += c.width;
+    }
+    app.auto.add(&format!("{}.item.{}", v.prefix, id.0), r.intersect(ui.clip_rect()), &it.name);
+    if selected {
+        app.auto.add(&format!("{}.item.{}.selected", v.prefix, id.0), r.intersect(ui.clip_rect()), "Selected");
+    }
+    slow_click_rename(app, ui, &resp, name_r, id, selected);
+    item_interactions(app, ui, actions, ItemInteraction { view: v, response: &resp, item: id, kind: &it.kind, allow_drag: true, allow_menu: true });
 }
 
 /// An item's thumbnail at `t` (None: the poster frame or a third in) fitted into `r`.
@@ -1478,7 +1640,45 @@ mod clear_tests {
 
 #[cfg(test)]
 mod search_tests {
-    use super::name_matches;
+    use super::{Arc, Inst, LanternFilmApp, cached_list_rows, name_matches};
+    use lantern_film_engine::Session;
+    use lantern_film_project::SequenceSettings;
+
+    #[test]
+    fn list_rows_reuse_the_cache_until_its_inputs_change() {
+        let mut session = Session::default();
+        let project = Arc::make_mut(&mut session.project);
+        let bin = project.add_bin("Rushes", None);
+        let interview = project.new_sequence("Interview", SequenceSettings::default(), 1, 1, Some(bin));
+        let mut app = LanternFilmApp::new(session);
+        let ctx = egui::Context::default();
+        let mut view = crate::panels::project::view_of(&app, Inst::Main);
+        let closed = cached_list_rows(&app, &ctx, &view, "");
+        assert!(Arc::ptr_eq(&closed, &cached_list_rows(&app, &ctx, &view, "")));
+        assert!(!closed.item_rows.contains_key(&interview));
+
+        app.ui.expanded_bins.push(bin.0);
+        let expanded = cached_list_rows(&app, &ctx, &view, "");
+        assert!(expanded.item_rows.contains_key(&interview));
+        let filtered = cached_list_rows(&app, &ctx, &view, "missing");
+        assert!(!filtered.item_rows.contains_key(&interview));
+
+        app.session.prefs.project_panel.view.sort.descending ^= true;
+        let sorted = cached_list_rows(&app, &ctx, &view, "missing");
+        assert!(!Arc::ptr_eq(&filtered, &sorted));
+        app.session.revision += 1;
+        let revised = cached_list_rows(&app, &ctx, &view, "missing");
+        assert!(!Arc::ptr_eq(&sorted, &revised));
+
+        view.bin = bin;
+        let nested = cached_list_rows(&app, &ctx, &view, "");
+        assert_eq!(nested.item_rows.get(&interview), Some(&0));
+
+        // A replacement project can come from a caller with the same revision number.
+        Arc::make_mut(&mut app.session.project).item_mut(interview).unwrap().name = "New name".into();
+        let replaced = cached_list_rows(&app, &ctx, &view, "");
+        assert!(!Arc::ptr_eq(&nested, &replaced));
+    }
 
     #[test]
     fn every_typed_word_must_appear_in_any_order() {

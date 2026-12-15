@@ -476,11 +476,17 @@ pub fn sort_items(p: &Project, ids: &mut [ItemId], sort: &SortSpec) {
 /// A bin's direct sub-bins and items (items sorted by `sort`; bins by name, following the
 /// direction when the panel sorts by Name).
 pub fn bin_children(p: &Project, bin: &Bin, sort: &SortSpec) -> (Vec<BinId>, Vec<ItemId>) {
-    let mut bins: Vec<(String, BinId)> = Vec::new();
+    let (bins, items) = sorted_bin_entries(p, bin, sort);
+    (bins.into_iter().map(|b| b.id).collect(), items)
+}
+
+/// As in `bin_children`, with references to the direct sub-bins for callers walking the tree.
+pub fn sorted_bin_entries<'a>(p: &Project, bin: &'a Bin, sort: &SortSpec) -> (Vec<&'a Bin>, Vec<ItemId>) {
+    let mut bins = Vec::new();
     let mut items = Vec::new();
     for e in &bin.children {
         match e {
-            BinEntry::Bin(b) => bins.push((b.name.to_lowercase(), b.id)),
+            BinEntry::Bin(b) => bins.push(b),
             BinEntry::Item(i) => {
                 if p.item(*i).is_some_and(|it| listed(p, it)) {
                     items.push(*i)
@@ -489,13 +495,13 @@ pub fn bin_children(p: &Project, bin: &Bin, sort: &SortSpec) -> (Vec<BinId>, Vec
         }
     }
     if !sort.column.is_empty() {
-        bins.sort();
+        bins.sort_by_cached_key(|b| (b.name.to_lowercase(), b.id));
         if sort.column == "Name" && sort.descending {
             bins.reverse();
         }
     }
     sort_items(p, &mut items, sort);
-    (bins.into_iter().map(|b| b.1).collect(), items)
+    (bins, items)
 }
 
 // ------------------------------------------------------------------------------------ freeform

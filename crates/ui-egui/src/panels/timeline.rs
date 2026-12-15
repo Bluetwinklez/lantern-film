@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 
 use egui::{Align2, Color32, CursorIcon, Pos2, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
 use lantern_film_engine::sequence_tools::{DuplicateFrames, duplicate_frames};
-use lantern_film_project::{ClipId, ItemId, MarkerId, Sequence, TrackId, TrackItem, TrackKind};
+use lantern_film_project::{ClipId, ItemId, ItemKind, MarkerId, Sequence, TrackId, TrackItem, TrackKind};
 use lantern_film_time::{FrameRate, TICKS_PER_SECOND, Tick, TimeRange, format_time};
 use serde_json::{Value, json};
 
@@ -34,6 +34,7 @@ mod headers;
 mod interact;
 mod layout;
 mod menus;
+mod paint_index;
 mod ruler;
 mod scrollbars;
 mod snap;
@@ -50,6 +51,7 @@ use interact::{interact, move_transition_preview, preview_drag};
 use layout::new_track_at;
 pub(crate) use layout::reveal_playhead;
 use layout::video_row_tops;
+use paint_index::{PaintIndex, TrackPaintIndex};
 pub use layout::{Layout, Row, max_scroll, min_pps, scroll_to_reveal, timeline_extent, zoom_about};
 #[cfg(test)]
 pub(crate) use menus::{CLIP_MENU, EDIT_POINT_TYPES};
@@ -119,6 +121,7 @@ pub struct TlState {
     /// The markers being worked out on a background thread, and where the thread leaves them.
     duplicates_pending: Option<DuplicatesKey>,
     duplicates_done: Arc<Mutex<Option<(DuplicatesKey, DuplicateMarkers)>>>,
+    paint_index: PaintIndex,
 }
 
 impl TlState {
@@ -134,6 +137,7 @@ impl TlState {
         self.duplicates = None;
         self.duplicates_pending = None;
         self.duplicates_done = Default::default();
+        self.paint_index = Default::default();
     }
 }
 
@@ -300,10 +304,12 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
     // Keep the immutable project snapshot alive while UI commands mutate the session.
     // Cloning a sequence here copies every clip and effect on every redraw.
     let project = app.session.project.clone();
-    let Some(seq) = app.session.state.active_sequence.and_then(|id| project.sequence(id)) else {
+    let Some(ItemKind::Sequence(seq)) = project.item(seq_id).map(|item| &item.kind) else {
         empty_state(app, ui, rect);
         return;
     };
+    let paint = app.tl.paint_index.get(seq);
+    let duration = paint.duration;
     let rate = seq.settings.frame_rate;
     let header_w = app.ui.timeline.header_w;
     let content = Rect::from_min_max(pos2(rect.min.x + header_w, rect.min.y + TOP_H), pos2(rect.max.x - SCROLLBAR_H, rect.max.y - SCROLLBAR_H));
@@ -314,7 +320,7 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
 
     // ---- sequence tabs strip (top-left header block)
     // ---- animated zoom / scroll
-    animate_view(app, &ctx, content, seq_id, seq);
+    animate_view(app, &ctx, content, seq_id, duration.seconds());
     let pps = app.ui.timeline.pps;
     let scroll = app.ui.timeline.scroll;
 
@@ -373,14 +379,14 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
     // in/out shading across tracks
     if seq.mark_in.is_some() || seq.mark_out.is_some() {
         let a = layout.x_of(seq.mark_in.unwrap_or(Tick::ZERO)).max(content.min.x);
-        let b = layout.x_of(seq.mark_out.map(|o| o + rate.frame_duration()).unwrap_or(seq.duration())).min(content.max.x);
+        let b = layout.x_of(seq.mark_out.map(|o| o + rate.frame_duration()).unwrap_or(duration)).min(content.max.x);
         if b > a {
             painter.rect_filled(Rect::from_min_max(pos2(a, content.min.y), pos2(b, content.max.y)), 0.0, t.in_out_shade);
         }
     }
 
     // ---- clips
-    draw_clips(app, &ctx, &painter, seq, seq_id, &rows, &layout, content, vclip, aclip, rate, t);
+    draw_clips(app, &ctx, &painter, seq, seq_id, &rows, &layout, content, vclip, aclip, rate, t, &paint.tracks);
 
     // An existing clip dragged past the outer row previews its new destination (#1187).
     if let Some(Drag::Move { clips, offset, new_track: Some((kind, band)), .. }) = app.tl.drag.clone() {
@@ -455,7 +461,7 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
         app,
         ui,
         Rect::from_min_max(pos2(content.min.x, rect.max.y - SCROLLBAR_H + 2.0), pos2(content.max.x, rect.max.y - 2.0)),
-        seq.duration().seconds(),
+        duration.seconds(),
         &t,
     );
     vertical_scrollbar(
@@ -491,10 +497,10 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
 /// The timeline view's animated state: eases zoom and scroll toward their targets (or jumps
 /// with animations off, #2325), follows the playhead while playing, brings it into view after a
 /// jump while stopped, and keeps the view inside the sequence's extent.
-fn animate_view(app: &mut LanternFilmApp, ctx: &egui::Context, content: Rect, seq_id: ItemId, seq: &Sequence) {
+fn animate_view(app: &mut LanternFilmApp, ctx: &egui::Context, content: Rect, seq_id: ItemId, seconds: f64) {
     let dt = ctx.input(|i| i.stable_dt).min(0.05) as f64;
-    let empty = seq.duration().seconds() <= 0.0;
-    let dur_s = seq.duration().seconds().max(1.0);
+    let empty = seconds <= 0.0;
+    let dur_s = seconds.max(1.0);
     {
         let v = &mut app.ui.timeline;
         if let Some(p) = v.fit_empty
@@ -504,13 +510,13 @@ fn animate_view(app: &mut LanternFilmApp, ctx: &egui::Context, content: Rect, se
             v.fit_empty = None;
         }
         if v.fit_pending && content.width() > 50.0 {
-            v.target_pps = (content.width() as f64 * 0.94 / dur_s).clamp(min_pps(seq.duration().seconds(), content.width()), 24_000.0);
+            v.target_pps = (content.width() as f64 * 0.94 / dur_s).clamp(min_pps(seconds, content.width()), 24_000.0);
             v.target_scroll = 0.0;
             v.fit_pending = false;
             v.fit_empty = empty.then_some(v.target_pps);
         }
         // however the zoom was set (wheel, keys, the bar, a script), zooming out stops at the extent
-        let floor = min_pps(seq.duration().seconds(), content.width());
+        let floor = min_pps(seconds, content.width());
         v.target_pps = v.target_pps.max(floor);
         v.pps = v.pps.max(floor);
         // eased, or in one step with Settings ▸ Appearance ▸ animations off (#2325)
@@ -578,7 +584,6 @@ fn animate_view(app: &mut LanternFilmApp, ctx: &egui::Context, content: Rect, se
     // a script): scrolled past it, nothing is in view and the scroll bar has nowhere to show it.
     {
         let v = &mut app.ui.timeline;
-        let seconds = seq.duration().seconds();
         if !v.scroll.is_finite() || !v.target_scroll.is_finite() {
             (v.scroll, v.target_scroll) = (0.0, 0.0);
         }
@@ -604,6 +609,7 @@ fn draw_clips(
     aclip: Rect,
     rate: lantern_film_time::FrameRate,
     t: Tokens,
+    track_indices: &HashMap<TrackId, TrackPaintIndex>,
 ) {
     // ---- clips
     let visible = (layout.tick_at(content.min.x - 2.0), layout.tick_at(content.max.x + 2.0));
@@ -619,9 +625,10 @@ fn draw_clips(
     if copying {
         ctx.set_cursor_icon(CursorIcon::Copy);
     }
-    let duplicates = if app.session.state.show_duplicate_frame_markers { duplicate_markers(app, ctx, seq_id, seq) } else { Arc::default() };
+    let duplicates = if app.session.state.show_duplicate_frame_markers { duplicate_markers(app, ctx, seq_id) } else { Arc::default() };
     for r in rows {
         let Some(tr) = seq.track(r.track) else { continue };
+        let Some(index) = track_indices.get(&r.track) else { continue };
         let clip_rect = if r.kind == TrackKind::Video { vclip } else { aclip };
         let row = r.rect.intersect(clip_rect);
         if row.height() <= 0.0 {
@@ -639,7 +646,8 @@ fn draw_clips(
                 app.auto.add("timeline.gap", gap.intersect(content), "Selected gap");
             }
         }
-        for it in &tr.items {
+        for position in index.visible(visible, previews.keys().copied()) {
+            let it = &tr.items[position];
             let it = edited.get(&it.id).unwrap_or(it);
             let (start, dur, moved_track) = previews.get(&it.id).copied().unwrap_or((it.start, it.duration, None));
             if moved_track.is_some_and(|m| m != r.track) {
@@ -679,7 +687,7 @@ fn draw_clips(
         // items dragged onto this track from another
         for (cid, (start, dur, mt)) in &previews {
             if *mt == Some(r.track)
-                && tr.item(*cid).is_none()
+                && index.position(*cid).is_none()
                 && let Some((_, it)) = seq.find_item(*cid)
             {
                 let body = Rect::from_min_max(pos2(layout.x_of(*start), r.rect.min.y + 1.0), pos2(layout.x_of(*start + *dur), r.rect.max.y - 1.0));
@@ -699,8 +707,8 @@ fn draw_clips(
                 app.auto.add(&format!("timeline.clip.{}.copy", cid.0), body.intersect(content), &it.name);
             }
         }
-        paint_track_edits(app, painter, seq, rows, layout, content, vclip, aclip, t, copying);
     }
+    paint_track_edits(app, painter, seq, rows, layout, content, vclip, aclip, t, copying, track_indices);
 }
 
 /// Per-track details over the clips: through-edit bow-ties, the selected edit points, the
@@ -717,6 +725,7 @@ fn paint_track_edits(
     aclip: Rect,
     t: Tokens,
     copying: bool,
+    track_indices: &HashMap<TrackId, TrackPaintIndex>,
 ) {
     // transitions a clip drag carries, keyed by the row they land on: a carried transition draws
     // where the drop leaves it — also when that is another track, so a fade dragged from V1 to V2
@@ -739,12 +748,11 @@ fn paint_track_edits(
         }
         let p = painter.with_clip_rect(Rect::from_min_max(pos2(content.min.x, row.min.y), pos2(content.max.x, row.max.y)));
         // Show Through Edits: a small bow-tie on cuts between continuous pieces of one clip
-        if app.session.state.show_through_edits {
-            for te in lantern_film_edit::through::track_through_edits(tr) {
+        if app.session.state.show_through_edits
+            && let Some(index) = track_indices.get(&tr.id)
+        {
+            for te in index.through(tr, |time| layout.x_of(time), content.min.x - 6.0, content.max.x + 6.0) {
                 let x = layout.x_of(te.time);
-                if x < content.min.x - 6.0 || x > content.max.x + 6.0 {
-                    continue;
-                }
                 let r = paint_through_edit(&p, x, r.rect);
                 app.auto.add(&format!("timeline.throughEdit.{}", te.right.0), r, "Through edit");
             }
