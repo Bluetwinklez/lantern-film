@@ -13,7 +13,7 @@
 //! const {data} = await lantern-film.screenshot()            // the canvas as PNG (base64; also `pngBase64`)
 //! await lantern-film.importUrl("/clip.mp4")                   // fetch + import (tests)
 //! await lantern-film.importFiles(input.files)                 // File / FileList / File[]
-//! await lantern-film.openProject(file)                        // .fcproj File or URL
+//! await lantern-film.openProject(file)                        // .lfilm or .fcproj File or URL
 //! lantern-film.files(); await lantern-film.readFile("/exports/a.mp4"); lantern-film.info()
 //! ```
 //!

@@ -5,11 +5,7 @@
 
 /// The file name used when an open request carries no usable one: an untitled project — what
 /// a host that never names a file still opens (Lantern Film's document is its project file).
-pub const DEFAULT_OPEN_NAME: &str = "Untitled.fcproj";
-
-/// The extension that makes a host's file open like File › Open; anything else imports like a
-/// file dropped on the page.
-pub const PROJECT_EXT: &str = ".fcproj";
+pub const DEFAULT_OPEN_NAME: &str = "Untitled.lfilm";
 
 /// The name `lantern-web-host` gives an open request that carries no usable one (it cleans a host's
 /// name and falls back to this).
@@ -27,7 +23,7 @@ pub fn open_name(name: &str) -> String {
 /// Is this host file a project (open like File › Open) rather than media to import (like a
 /// drop)? The app's own drop rule: the name's extension, case-insensitive.
 pub fn is_project(name: &str) -> bool {
-    name.to_ascii_lowercase().ends_with(PROJECT_EXT)
+    lantern_film_format::is_project_path(std::path::Path::new(name))
 }
 
 /// The largest `lantern-film:open` payload, refused before any byte is copied. Lantern Film has no
@@ -40,7 +36,7 @@ pub fn open_size_ok(len: u64) -> bool {
     len <= MAX_OPEN_BYTES
 }
 
-/// The largest project read whole, the same bound as `fs::WHOLE_FILE_MAX`. A larger `.fcproj`
+/// The largest project read whole, the same bound as `fs::WHOLE_FILE_MAX`. A larger project
 /// is refused before its bytes are copied; media up to [`MAX_OPEN_BYTES`] stays a `Blob`.
 pub const PROJECT_OPEN_MAX: u64 = 256 << 20;
 

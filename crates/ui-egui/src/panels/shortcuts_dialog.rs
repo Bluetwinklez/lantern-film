@@ -256,7 +256,7 @@ fn header(app: &mut LanternFilmApp, ui: &mut egui::Ui, t: &Tokens) {
             app.shortcut_editor.message = tlf!("Deleted preset “{active}”", active);
         }
         if small_button(app, ui, "shortcuts.export", tl!("Export…"), true) {
-            app.pick_ui(FileDialog::save_as(tl!("Keyboard Shortcuts"), &["json"], &format!("{active}.json")), |app, paths| match paths.into_iter().next() {
+            app.pick_ui(FileDialog::save_as(tl!("Keyboard Shortcuts"), &[lantern_film_engine::shortcuts::PRESET_EXTENSION], &format!("{active}.lfilmkeys")), |app, paths| match paths.into_iter().next() {
                 Some(path) => {
                     if exec(app, "shortcuts.export", json!({"path": path})).is_some() {
                         app.shortcut_editor.message = tlf!("Exported to {path}", path);
@@ -267,7 +267,7 @@ fn header(app: &mut LanternFilmApp, ui: &mut egui::Ui, t: &Tokens) {
         }
         if small_button(app, ui, "shortcuts.import", tl!("Import…"), true) {
             // .kys (Premiere's) too, so choosing one says why it can't be read (#2489)
-            app.pick_ui(FileDialog::open_file(tl!("Keyboard Shortcuts"), &["json", "kys"]), |app, paths| match paths.into_iter().next() {
+            app.pick_ui(FileDialog::open_file(tl!("Keyboard Shortcuts"), lantern_film_engine::shortcuts::PRESET_IMPORT_EXTENSIONS), |app, paths| match paths.into_iter().next() {
                 Some(path) => {
                     if let Some(r) = exec(app, "shortcuts.import", json!({"path": path})) {
                         app.shortcut_editor.message = tlf!("Imported “{name}”", name = r["name"].as_str().unwrap_or(""));

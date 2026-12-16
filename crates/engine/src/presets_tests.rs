@@ -137,11 +137,15 @@ fn presets_with_masks_and_intrinsics_round_trip_through_files() {
     s.execute("presets.save", json!({"name": "masked bw", "effects": [bw, op], "description": "test"})).unwrap();
     let dir = std::env::temp_dir().join(format!("lantern-film-presets-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("p.json").to_string_lossy().to_string();
+    let path = dir.join("p.lfilmefx").to_string_lossy().to_string();
     let r = s.execute("presets.export", json!({"path": path, "names": ["masked bw", "Fade In"]})).unwrap();
     assert_eq!(r["count"], 2);
     let text = std::fs::read_to_string(&path).unwrap();
-    assert!(text.contains("filmcraft.effect-presets"));
+    assert!(text.contains("lantern-film.effect-presets"));
+    let old_path = dir.join("legacy.json");
+    std::fs::write(&old_path, text.replace("lantern-film.effect-presets", "filmcraft.effect-presets")).unwrap();
+    let (mut legacy, _) = demo();
+    legacy.execute("presets.import", json!({"path": old_path})).unwrap();
     // a fresh session imports and applies it
     let (mut s2, clips2) = demo();
     s2.execute("presets.import", json!({"path": path})).unwrap();
@@ -250,7 +254,7 @@ fn export_and_import_go_through_host_services() {
     let r = s.execute("presets.export", json!({"path": path, "names": ["Fade In"]})).unwrap();
     assert_eq!(r["count"], 1);
     let bytes = fs.read_file(path).unwrap();
-    assert!(String::from_utf8_lossy(&bytes).contains("filmcraft.effect-presets"));
+    assert!(String::from_utf8_lossy(&bytes).contains("lantern-film.effect-presets"));
     // a second session on the same host imports it from there
     let mut s2 = Session::new(fs);
     let r = s2.execute("presets.import", json!({"path": path})).unwrap();

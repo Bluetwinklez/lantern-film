@@ -21,7 +21,12 @@
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\lantern-film.exe",
       "",
       "[#LanternFilmExe]"
-    ]
+    ],
+    ["-1", "Software\\Classes\\.lfilm", "", "LanternFilm.Project"],
+    ["-1", "Software\\Classes\\.lfilm", "Content Type", "application/x-lantern-film"],
+    ["-1", "Software\\Classes\\.fcproj", "", "LanternFilm.Project"],
+    ["-1", "Software\\Classes\\.fcproj", "Content Type", "application/x-filmcraft"],
+    ["-1", "Software\\Classes\\LanternFilm.Project\\shell\\open\\command", "", "\"[#LanternFilmExe]\" -- \"%1\""]
   ],
   "mode": "dualScope"
 }

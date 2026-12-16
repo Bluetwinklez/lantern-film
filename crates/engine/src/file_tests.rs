@@ -1,5 +1,5 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
-//! `.fcproj` save/open through the command interface: schema envelope, legacy upgrade, Save a Copy,
+//! Project save/open through the command interface: schema envelope, legacy upgrade, Save a Copy,
 //! Revert.
 
 use super::*;
@@ -21,15 +21,15 @@ fn temp_dir(tag: &str) -> std::path::PathBuf {
 #[test]
 fn saved_file_is_versioned_and_save_copy_keeps_state() {
     let d = temp_dir("schema");
-    let path = d.join("p.fcproj").to_string_lossy().to_string();
+    let path = d.join("p.lfilm").to_string_lossy().to_string();
     let mut s = demo();
     s.execute("file.saveAs", json!({"path": path})).unwrap();
     let v: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(v["schema_version"], lantern_film_format::SCHEMA_VERSION);
-    assert_eq!(v["format"], "filmcraft.project");
+    assert_eq!(v["format"], "lantern-film.project");
     s.execute("sequence.addEdit", json!({"seconds": 1.0})).unwrap();
     assert!(s.is_dirty());
-    let copy = d.join("copy.fcproj").to_string_lossy().to_string();
+    let copy = d.join("copy.lfilm").to_string_lossy().to_string();
     s.execute("file.saveCopy", json!({"path": copy})).unwrap();
     assert!(s.is_dirty(), "Save a Copy leaves the project unsaved");
     assert_eq!(s.path.as_deref(), Some(path.as_str()));
@@ -75,6 +75,38 @@ fn legacy_project_opens_and_first_save_keeps_a_backup() {
     let e = Session::default().execute("file.open", json!({"path": p})).unwrap_err().to_string();
     assert!(e.contains("newer version of Lantern Film"), "{e}");
     let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn legacy_tag_saves_to_a_lantern_project_and_round_trips() {
+    let dir = temp_dir("legacy-format-tag");
+    let legacy = dir.join("cut.FCPROJ");
+    let current = dir.join("cut.lfilm");
+    let mut document: Value = serde_json::from_slice(&lantern_film_format::encode(&demo().project, false)).unwrap();
+    document["format"] = json!("filmcraft.project");
+    let original = serde_json::to_vec(&document).unwrap();
+    std::fs::write(&legacy, &original).unwrap();
+
+    let mut session = Session::default();
+    session.execute("file.open", json!({"path": legacy.to_str().unwrap()})).unwrap();
+    session.execute("file.saveAs", json!({"path": current.to_str().unwrap()})).unwrap();
+    assert_eq!(std::fs::read(&legacy).unwrap(), original);
+    let saved: Value = serde_json::from_slice(&std::fs::read(&current).unwrap()).unwrap();
+    assert_eq!(saved["format"], "lantern-film.project");
+    assert_eq!(lantern_film_format::detect_version(&saved).unwrap(), lantern_film_format::SCHEMA_VERSION);
+
+    let mut reopened = Session::default();
+    reopened.execute("file.open", json!({"path": current.to_str().unwrap()})).unwrap();
+    assert_eq!(reopened.project, session.project);
+
+    session.execute("file.open", json!({"path": legacy.to_str().unwrap()})).unwrap();
+    let saved = session.execute("file.save", json!({})).unwrap();
+    assert_eq!(saved["path"], legacy.to_str().unwrap());
+    let saved: Value = serde_json::from_slice(&std::fs::read(&legacy).unwrap()).unwrap();
+    assert_eq!(saved["format"], "lantern-film.project");
+    reopened.execute("file.open", json!({"path": legacy.to_str().unwrap()})).unwrap();
+    assert_eq!(reopened.project, session.project);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

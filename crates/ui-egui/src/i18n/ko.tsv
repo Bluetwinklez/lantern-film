@@ -1549,7 +1549,7 @@
 	Inset	인셋
 	Inside	내부
 	Inside Color	내부 색상
-	Install Motion Graphics Template (.fcgt)	모션 그래픽 템플릿 설치(.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	모션 그래픽 템플릿 설치(.lfilmgt)
 	Install Motion Graphics Template…	모션 그래픽 템플릿 설치…
 	Install…	설치…
 	Intensity	강도
@@ -2657,7 +2657,7 @@
 	Save preset as:	사전 설정 저장 이름:
 	Save Preset…	사전 설정 저장…
 	Save Project	프로젝트 저장
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	템플릿 폴더에 Lantern Film 그래픽 템플릿(.fcgt)으로 저장했습니다.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	템플릿 폴더에 Lantern Film 그래픽 템플릿(.lfilmgt)으로 저장했습니다.
 	Saved preset “{name}”	사전 설정 “{name}” 저장됨
 	Saved template {path}	템플릿 저장됨: {path}
 	Saves the view, columns, sort, thumbnail and font size.	보기, 열, 정렬, 썸네일, 글꼴 크기를 저장합니다.
@@ -3560,7 +3560,7 @@
 	{name} (Simplified)	{name}(단순화)
 	{name} (user)	{name}(사용자)
 	{name} - Edited	{name} - 편집됨
-	{name} Selection.fcproj	{name} 선택.fcproj
+	{name} Selection.lfilm	{name} 선택.lfilm
 	{n} clip(s) can't find their media. Locate them, search a folder, or leave them offline.	클립 {n}개의 미디어를 찾을 수 없습니다. 찾기, 폴더 검색 또는 오프라인 유지를 선택하세요.
 	{n} clip(s) selected.	클립 {n}개 선택됨.
 	{n} clip(s) selected; the clip on the reference track stays put.	클립 {n}개 선택됨. 기준 트랙의 클립은 고정됩니다.

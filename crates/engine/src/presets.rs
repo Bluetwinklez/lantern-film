@@ -13,7 +13,7 @@
 //!   standard effects are added at the end of the clip's effects, like `effects.apply`.
 //! - **Library.** Built-in presets are authored in code ([`builtin_presets`]); user presets persist
 //!   in `<data dir>/effect-presets.json`. Preset files (export/import) are JSON:
-//!   `{"format": "filmcraft.effect-presets", "version": 1, "presets": [EffectPreset…]}`.
+//!   `{"format": "lantern-film.effect-presets", "version": 1, "presets": [EffectPreset…]}`.
 //!
 //! Commands: `presets.list`, `presets.save`, `presets.apply` (undoable), `presets.delete`,
 //! `presets.rename`, `presets.export`, `presets.import`.
@@ -30,9 +30,12 @@ use serde_json::{Value, json};
 use crate::commands::{CommandSpec, always, bad, clip_p, has_seq, str_p};
 use crate::{EngineError, Result, Session};
 
-pub const FILE_FORMAT: &str = "filmcraft.effect-presets";
+pub const FILE_FORMAT: &str = "lantern-film.effect-presets";
+const LEGACY_FILE_FORMAT: &str = "filmcraft.effect-presets";
+pub const PRESET_EXTENSION: &str = "lfilmefx";
+pub const PRESET_IMPORT_EXTENSIONS: &[&str] = &[PRESET_EXTENSION, "json", "prfpset"];
 const LIBRARY_FILE: &str = "effect-presets.json";
-/// Premiere `.prfpset` (and Lantern Film `.json`) files dropped in this folder are detected and
+/// Preset files dropped in this folder are detected and
 /// loaded automatically on start-up (and by `presets.scan`).
 pub const LIBRARY_DIR: &str = "Effect Presets";
 const LIBRARY_INDEX: &str = "effect-preset-library.json";
@@ -112,7 +115,8 @@ struct LibraryIndexFile {
     files: BTreeMap<String, LibraryFile>,
 }
 
-const LIBRARY_INDEX_FORMAT: &str = "filmcraft.effect-preset-library";
+const LIBRARY_INDEX_FORMAT: &str = "lantern-film.effect-preset-library";
+const LEGACY_LIBRARY_INDEX_FORMAT: &str = "filmcraft.effect-preset-library";
 
 /// What one library scan did.
 #[derive(Clone, Debug, Default)]
@@ -157,7 +161,7 @@ pub struct PresetLibrary {
 
 impl PresetLibrary {
     /// Persist user presets in `data_dir`, load them, and detect the preset library
-    /// (`<data dir>/Effect Presets`, scanned recursively for `.prfpset` and Lantern Film `.json`).
+    /// (`<data dir>/Effect Presets`, scanned recursively for preset files).
     pub fn set_dir(&mut self, data_dir: &Path) {
         self.dir = Some(data_dir.to_path_buf());
         let path = data_dir.join(LIBRARY_FILE);
@@ -182,7 +186,7 @@ impl PresetLibrary {
         let index_path = data_dir.join(LIBRARY_INDEX);
         if let Ok(bytes) = std::fs::read(&index_path) {
             match serde_json::from_slice::<LibraryIndexFile>(&bytes) {
-                Ok(f) if f.format == LIBRARY_INDEX_FORMAT && f.version <= 1 => self.library = f.files,
+                Ok(f) if matches!(f.format.as_str(), LIBRARY_INDEX_FORMAT | LEGACY_LIBRARY_INDEX_FORMAT) && f.version <= 1 => self.library = f.files,
                 Ok(_) => log::warn!("{}: unsupported preset library index", index_path.display()),
                 Err(e) => log::warn!("{}: {e}", index_path.display()),
             }
@@ -495,11 +499,15 @@ fn collect_preset_files(dir: &Path, depth: usize, out: &mut Vec<PathBuf>, unread
         if !kind.is_file() {
             continue;
         }
-        let supported = path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("prfpset") || e.eq_ignore_ascii_case("json"));
+        let supported = has_preset_extension(&path);
         if supported {
             out.push(path);
         }
     }
+}
+
+fn has_preset_extension(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| PRESET_IMPORT_EXTENSIONS.iter().any(|&accepted| ext.eq_ignore_ascii_case(accepted)))
 }
 
 /// Serialize a slice of effect presets into formatted JSON bytes.
@@ -525,7 +533,7 @@ pub fn is_preset_file(path: &Path, bytes: &[u8]) -> bool {
     if s.starts_with('<') && s.contains("<PremiereData") {
         return true;
     }
-    if s.starts_with('{') && s.contains(FILE_FORMAT) {
+    if s.starts_with('{') && (s.contains(FILE_FORMAT) || s.contains(LEGACY_FILE_FORMAT)) {
         return true;
     }
     false
@@ -551,7 +559,7 @@ pub fn parse_file_detailed(bytes: &[u8]) -> std::result::Result<crate::prfpset::
         return Err("not an effect preset file (expected Premiere XML or Lantern Film JSON)".into());
     }
     let f: PresetFile = serde_json::from_str(text).map_err(|e| format!("not an effect preset file: {e}"))?;
-    if f.format != FILE_FORMAT {
+    if !matches!(f.format.as_str(), FILE_FORMAT | LEGACY_FILE_FORMAT) {
         return Err(format!("not an effect preset file (format `{}`)", f.format));
     }
     if f.version > 1 {
@@ -1111,8 +1119,7 @@ fn import(s: &mut Session, p: &Value) -> Result<Value> {
     let bytes = s.services.read_file(path).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
 
     let parsed = parse_file_detailed(&bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
-    let indexable =
-        std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("prfpset") || e.eq_ignore_ascii_case("json"));
+    let indexable = has_preset_extension(Path::new(path));
     if indexable
         && !parsed.presets.is_empty()
         && let Some(lib_dir) = s.presets.library_dir()

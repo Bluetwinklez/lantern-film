@@ -1063,7 +1063,7 @@
 	Search templates	Cerca modelli
 	All Categories	Tutte le categorie
 	Install…	Installa…
-	Install Motion Graphics Template (.fcgt)	Installa modello di grafica animata (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Installa modello di grafica animata (.lfilmgt)
 	No templates match.	Nessun modello corrispondente.
 	{category} · My Template	{category} · Il mio modello
 	Apply	Applica
@@ -1090,7 +1090,7 @@
 	Export As Motion Graphics Template	Esporta come modello di grafica animata
 	Category:	Categoria:
 	Editable properties:	Proprietà modificabili:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Salvato come modello grafico Lantern Film (.fcgt) nella cartella dei modelli.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Salvato come modello grafico Lantern Film (.lfilmgt) nella cartella dei modelli.
 	Exported graphics template to {path}	Modello grafico esportato in {path}
 	Replace Fonts in Projects	Sostituisci font nei progetti
 	Fonts used in the project:	Font usati nel progetto:
@@ -2751,7 +2751,7 @@
 	no GPU adapter: the CPU compositor is used	nessun adattatore GPU: viene usato il compositore su CPU
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Progetto Lantern Film
-	{name} Selection.fcproj	{name} Selezione.fcproj
+	{name} Selection.lfilm	{name} Selezione.lfilm
 	{name} (Simplified)	{name} (semplificata)
 	Find in:	Trova in:
 	Find:	Trova:

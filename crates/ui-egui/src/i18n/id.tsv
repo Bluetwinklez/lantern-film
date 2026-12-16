@@ -1071,7 +1071,7 @@
 	Search templates	Cari templat
 	All Categories	Semua Kategori
 	Install…	Pasang…
-	Install Motion Graphics Template (.fcgt)	Pasang Templat Grafis Gerak (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Pasang Templat Grafis Gerak (.lfilmgt)
 	No templates match.	Tidak ada templat yang cocok.
 	{category} · My Template	{category} · Templat Saya
 	Apply	Terapkan
@@ -1098,7 +1098,7 @@
 	Export As Motion Graphics Template	Ekspor sebagai Templat Grafis Gerak
 	Category:	Kategori:
 	Editable properties:	Properti yang dapat diedit:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Disimpan sebagai templat grafis Lantern Film (.fcgt) di folder templat Anda.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Disimpan sebagai templat grafis Lantern Film (.lfilmgt) di folder templat Anda.
 	Exported graphics template to {path}	Templat grafis diekspor ke {path}
 	Replace Fonts in Projects	Ganti Font di Proyek
 	Fonts used in the project:	Font yang dipakai di proyek:
@@ -2759,7 +2759,7 @@
 	no GPU adapter: the CPU compositor is used	tidak ada adaptor GPU: kompositor CPU digunakan
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Proyek Lantern Film
-	{name} Selection.fcproj	{name} Pilihan.fcproj
+	{name} Selection.lfilm	{name} Pilihan.lfilm
 	{name} (Simplified)	{name} (Disederhanakan)
 	Find in:	Cari di:
 	Find:	Cari:

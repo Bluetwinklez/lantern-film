@@ -4,7 +4,7 @@
 //!
 //! - **Presets.** Built-ins come from [`lantern_film_export::presets`]; user presets and favourites
 //!   persist in `<data dir>/export-presets.json`
-//!   (`{"format": "filmcraft.export-presets", "version": 1, "presets": […], "favorites": […]}`); the
+//!   (`{"format": "lantern-film.export-presets", "version": 1, "presets": […], "favorites": […]}`); the
 //!   same format is used to import / export preset files. A user preset shadows a built-in of the
 //!   same name. Names compare case- and punctuation-insensitively.
 //! - **Settings.** Every export command takes `preset` (a name), `settings` (an
@@ -36,7 +36,10 @@ use serde_json::{Value, json};
 use crate::commands::{CommandSpec, always, bad, bool_p, f64_p, has_seq, str_p, time_p, u64_p};
 use crate::{EngineError, Event, Result, Session};
 
-pub const FILE_FORMAT: &str = "filmcraft.export-presets";
+pub const FILE_FORMAT: &str = "lantern-film.export-presets";
+const LEGACY_FILE_FORMAT: &str = "filmcraft.export-presets";
+pub const PRESET_EXTENSION: &str = "lfilmexp";
+pub const PRESET_IMPORT_EXTENSIONS: &[&str] = &[PRESET_EXTENSION, "json"];
 const LIBRARY_FILE: &str = "export-presets.json";
 
 // ---------------------------------------------------------------------------------------------
@@ -114,7 +117,7 @@ fn file_bytes(presets: &[ExportPreset], favorites: &[String]) -> Vec<u8> {
 
 fn parse_file(bytes: &[u8]) -> std::result::Result<PresetFile, String> {
     let f: PresetFile = serde_json::from_slice(bytes).map_err(|e| format!("not an export preset file: {e}"))?;
-    if f.format != FILE_FORMAT {
+    if !matches!(f.format.as_str(), FILE_FORMAT | LEGACY_FILE_FORMAT) {
         return Err(format!("not an export preset file (format `{}`)", f.format));
     }
     if f.version > 1 {
@@ -1272,6 +1275,16 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
 #[cfg(test)]
 mod guard_tests {
     use super::*;
+
+    #[test]
+    fn export_preset_files_read_both_format_tags() {
+        let old = br#"{"format":"filmcraft.export-presets","version":1,"presets":[],"favorites":[]}"#;
+        let parsed = parse_file(old).unwrap();
+        let bytes = file_bytes(&parsed.presets, &parsed.favorites);
+        let saved: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(saved["format"], "lantern-film.export-presets");
+        assert!(parse_file(&bytes).unwrap().presets.is_empty());
+    }
 
     /// A panicking job body must leave the job finished with an error, not "running" forever.
     #[test]

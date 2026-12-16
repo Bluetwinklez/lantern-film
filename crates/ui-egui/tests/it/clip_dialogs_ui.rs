@@ -426,7 +426,7 @@ fn native_menu_quit_with_unsaved_changes_asks_to_save() {
 
 #[test]
 fn quit_save_on_a_new_project_uses_the_save_dialog_and_scripted_quit_does_not_ask() {
-    let path = std::env::temp_dir().join(format!("fc-quit-save-{}.fcproj", std::process::id()));
+    let path = std::env::temp_dir().join(format!("fc-quit-save-{}.lfilm", std::process::id()));
     let _ = std::fs::remove_file(&path);
     let mut d = Driver::demo();
     d.app().session.path = None;
@@ -634,7 +634,7 @@ fn close_all_projects_asks_to_save() {
     assert!(d.app().ui.clip_dialog.is_none());
     // nothing unsaved: no question
     d.exec("file.openDemoProject", json!({}));
-    let path = std::env::temp_dir().join(format!("fc-close-all-{}.fcproj", std::process::id()));
+    let path = std::env::temp_dir().join(format!("fc-close-all-{}.lfilm", std::process::id()));
     d.exec("file.saveAs", json!({"path": path.to_string_lossy()}));
     assert!(!d.app().session.is_dirty());
     d.menu("file.closeAllProjects");
@@ -797,7 +797,7 @@ fn a_dropped_project_file_opens_and_asks_about_unsaved_changes() {
     let items = d.app().session.project.items.len();
 
     // Save on a never-saved project: Save As first, then the dropped project opens
-    let saved = dir.join("saved-from-prompt.fcproj");
+    let saved = dir.join("saved-from-prompt.lfilm");
     let saved_path = saved.to_string_lossy().into_owned();
     let mut fresh = Driver::demo();
     fresh.app().session.path = None;

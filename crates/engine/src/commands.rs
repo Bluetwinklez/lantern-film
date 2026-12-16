@@ -5454,8 +5454,8 @@ pub fn secs(s: f64) -> Tick {
 /// Serialize the project in the current schema and write it (atomically) to `path`. `adopt` =
 /// Save / Save As (the file becomes the project's path and the project is clean); otherwise Save a
 /// Copy. The first save over a file upgraded from an older schema keeps the original as
-/// `<name> (schema vN backup).fcproj`.
-/// A project is named after its file (as in Premiere): `/a/b/Trailer v2.fcproj` → `Trailer v2`.
+/// `<name> (schema vN backup).<extension>`.
+/// A project takes its name from the file stem.
 fn project_name_for(path: &str) -> Option<String> {
     let stem = std::path::Path::new(path).file_stem()?.to_string_lossy().to_string();
     (!stem.is_empty()).then_some(stem)
@@ -5503,8 +5503,14 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
 }
 
 fn schema_backup_path(path: &str, schema: u32) -> String {
-    let stem = path.strip_suffix(".fcproj").unwrap_or(path);
-    format!("{stem} (schema v{schema} backup).fcproj")
+    let original = std::path::Path::new(path);
+    let ext = if lantern_film_format::is_project_path(original) {
+        original.extension().and_then(|ext| ext.to_str()).unwrap_or(lantern_film_format::PROJECT_EXTENSION)
+    } else {
+        lantern_film_format::PROJECT_EXTENSION
+    };
+    let name = original.file_stem().and_then(|name| name.to_str()).unwrap_or(path);
+    original.with_file_name(format!("{name} (schema v{schema} backup).{ext}")).to_string_lossy().into_owned()
 }
 
 /// Make `proj` the session's project (fresh history, media pool and editor state).

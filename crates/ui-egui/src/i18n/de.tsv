@@ -1094,7 +1094,7 @@
 	Search templates	Vorlagen suchen
 	All Categories	Alle Kategorien
 	Install…	Installieren…
-	Install Motion Graphics Template (.fcgt)	Motion-Graphics-Vorlage installieren (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Motion-Graphics-Vorlage installieren (.lfilmgt)
 	No templates match.	Keine passenden Vorlagen.
 	{category} · My Template	{category} · Meine Vorlage
 	Apply	Anwenden
@@ -1121,7 +1121,7 @@
 	Export As Motion Graphics Template	Als Motion-Graphics-Vorlage exportieren
 	Category:	Kategorie:
 	Editable properties:	Bearbeitbare Eigenschaften:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Wird als Lantern Film-Grafikvorlage (.fcgt) in deinem Vorlagenordner gespeichert.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Wird als Lantern Film-Grafikvorlage (.lfilmgt) in deinem Vorlagenordner gespeichert.
 	Exported graphics template to {path}	Grafikvorlage nach {path} exportiert
 	Replace Fonts in Projects	Schriften in Projekten ersetzen
 	Fonts used in the project:	Im Projekt verwendete Schriften:
@@ -2762,7 +2762,7 @@
 	no GPU adapter: the CPU compositor is used	kein GPU-Adapter: der CPU-Compositor wird verwendet
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Lantern Film-Projekt
-	{name} Selection.fcproj	{name} Auswahl.fcproj
+	{name} Selection.lfilm	{name} Auswahl.lfilm
 	{name} (Simplified)	{name} (vereinfacht)
 	Find in:	Suchen in:
 	Find:	Suchen:

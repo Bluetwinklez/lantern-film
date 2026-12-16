@@ -1,7 +1,7 @@
 # Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 [package]
 name = "lantern-film-format"
-description = "Lantern Film .fcproj files: schema versions + migrations, atomic saves, auto-save naming and rotation"
+description = "Lantern Film .lfilm files: schema versions + migrations, atomic saves, auto-save naming and rotation"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,6 +15,7 @@ lantern-fcproj-format = { workspace = true }
 lantern-film-project = { workspace = true }
 lantern-film-media = { workspace = true }
 log = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
 

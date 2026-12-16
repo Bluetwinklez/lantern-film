@@ -1062,7 +1062,7 @@
 	Search templates	搜索模板
 	All Categories	全部分类
 	Install…	安装…
-	Install Motion Graphics Template (.fcgt)	安装动态图形模板（.fcgt）
+	Install Motion Graphics Template (.lfilmgt)	安装动态图形模板（.lfilmgt）
 	No templates match.	无匹配的模板。
 	{category} · My Template	{category} · 我的模板
 	Apply	应用
@@ -1089,7 +1089,7 @@
 	Export As Motion Graphics Template	导出为动态图形模板
 	Category:	分类：
 	Editable properties:	可编辑属性：
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	已作为 Lantern Film 图形模板（.fcgt）保存到你的模板文件夹。
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	已作为 Lantern Film 图形模板（.lfilmgt）保存到你的模板文件夹。
 	Exported graphics template to {path}	已将图形模板导出到 {path}
 	Replace Fonts in Projects	替换项目中的字体
 	Fonts used in the project:	项目中使用的字体：
@@ -2745,7 +2745,7 @@
 	no GPU adapter: the CPU compositor is used	无 GPU 适配器：使用 CPU 合成器
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Lantern Film 项目
-	{name} Selection.fcproj	{name} Selection.fcproj
+	{name} Selection.lfilm	{name} Selection.lfilm
 	{name} (Simplified)	{name}（简化）
 	Find in:	查找位置：
 	Find:	查找：

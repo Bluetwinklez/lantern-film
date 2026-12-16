@@ -2,10 +2,10 @@
 //! Graphics templates, responsive design, per-character styles, source graphics and font
 //! replacement (M10.7).
 //!
-//! - **Templates** (`graphics.template.*`): Lantern Film's own `.fcgt` format
+//! - **Templates** (`graphics.template.*`): Lantern Film's own `.lfilmgt` format
 //!   ([`lantern_film_project::gtemplate`]). Built-in templates are original designs in code; user
-//!   templates live in `<data dir>/Graphics Templates/*.fcgt`. Export As Motion Graphics Template
-//!   makes one from a graphic clip with chosen editable properties; Install copies a `.fcgt` into
+//!   templates live in `<data dir>/Graphics Templates/*.lfilmgt`. Export As Motion Graphics Template
+//!   makes one from a graphic clip with chosen editable properties; Install copies a Lantern Film graphics template into
 //!   the user folder (Adobe `.mogrt` files are refused without being opened); Apply places a new
 //!   graphic clip; `graphics.template.set` edits a placed template's properties.
 //! - **Responsive design:** `graphics.setRoll` (roll / crawl options), `graphics.setResponsiveTime`
@@ -82,7 +82,7 @@ pub fn library(s: &Session) -> Vec<LibraryEntry> {
         && let Some(Ok(mut names)) = s.services.list_dir(&dir.to_string_lossy())
     {
         names.sort();
-        for n in names.into_iter().filter(|n| n.to_ascii_lowercase().ends_with(&format!(".{TEMPLATE_EXTENSION}"))) {
+        for n in names.into_iter().filter(|n| is_template_path(n)) {
             let path = dir.join(&n).to_string_lossy().to_string();
             if let Ok(b) = s.services.read_file(&path)
                 && let Ok(t) = GraphicsTemplate::from_bytes(&b)
@@ -98,14 +98,18 @@ fn is_mogrt(path: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".mogrt")
 }
 
-const MOGRT: &str = "Lantern Film does not open Adobe .mogrt files (or other applications' template packages); it reads only its own .fcgt graphics templates";
+fn is_template_path(path: &str) -> bool {
+    std::path::Path::new(path).extension().is_some_and(|ext| gtemplate::TEMPLATE_EXTENSIONS.iter().any(|&accepted| ext.eq_ignore_ascii_case(accepted)))
+}
 
-/// Find a template by id, name (case-insensitive) or `.fcgt` path.
+const MOGRT: &str = "Choose a Lantern Film graphics template (.lfilmgt or .fcgt). The .mogrt format is unsupported.";
+
+/// Find a template by id, name (case-insensitive) or a graphics template path.
 pub fn find_template(s: &Session, key: &str) -> Result<LibraryEntry> {
     if is_mogrt(key) {
         return Err(EngineError::Other(MOGRT.into()));
     }
-    if key.to_ascii_lowercase().ends_with(&format!(".{TEMPLATE_EXTENSION}")) || key.contains('/') || key.contains('\\') {
+    if is_template_path(key) || key.contains('/') || key.contains('\\') {
         let b = s.services.read_file(key).map_err(|e| EngineError::Other(format!("{key}: {e}")))?;
         let t = GraphicsTemplate::from_bytes(&b).map_err(|e| EngineError::Other(format!("{key}: {e}")))?;
         return Ok(LibraryEntry { template: t, path: Some(key.to_string()) });
@@ -517,7 +521,7 @@ fn export_template(s: &mut Session, p: &Value) -> Result<Value> {
     let path = match str_p(p, "path") {
         Some(x) => {
             if is_mogrt(x) {
-                return Err(bad("graphics.template.export", "graphics templates are saved as .fcgt"));
+                return Err(bad("graphics.template.export", "graphics templates are saved as .lfilmgt"));
             }
             x.to_string()
         }
@@ -1224,7 +1228,7 @@ pub fn commands() -> Vec<CommandSpec> {
             "graphics.template.install",
             "Install Motion Graphics Template…",
             G,
-            r#"{"path":str (a .fcgt file; Adobe .mogrt files are refused)}"#,
+            r#"{"path":str (a .lfilmgt or .fcgt file)}"#,
             always,
             install_template,
         ),

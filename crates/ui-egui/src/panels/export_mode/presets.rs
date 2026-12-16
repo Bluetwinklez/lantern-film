@@ -127,7 +127,7 @@ pub(super) fn preset_manager(app: &mut LanternFilmApp, ctx: &egui::Context) {
         app.ui.status = e.to_string();
     }
     match pick {
-        Some("import") => app.pick_ui(FileDialog::open_file(tl!("Export presets"), &["json"]), |app, paths| match paths.into_iter().next() {
+        Some("import") => app.pick_ui(FileDialog::open_file(tl!("Export presets"), lantern_film_engine::export_tools::PRESET_IMPORT_EXTENSIONS), |app, paths| match paths.into_iter().next() {
             Some(path) => {
                 if let Err(e) = app.session.execute("export.presets.import", json!({"path": path})) {
                     app.ui.status = e.to_string();
@@ -137,7 +137,7 @@ pub(super) fn preset_manager(app: &mut LanternFilmApp, ctx: &egui::Context) {
         }),
         Some(_) => {
             let selected = m.selected.clone();
-            app.pick_ui(FileDialog::save_as(tl!("Export presets"), &["json"], &format!("{selected}.json")), move |app, paths| match paths.into_iter().next() {
+            app.pick_ui(FileDialog::save_as(tl!("Export presets"), &[lantern_film_engine::export_tools::PRESET_EXTENSION], &format!("{selected}.lfilmexp")), move |app, paths| match paths.into_iter().next() {
                 Some(path) => {
                     if let Err(e) = app.session.execute("export.presets.export", json!({"path": path, "names": [selected]})) {
                         app.ui.status = e.to_string();

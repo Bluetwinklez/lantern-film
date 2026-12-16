@@ -1049,7 +1049,7 @@
 	Search templates	Поиск шаблонов
 	All Categories	Все категории
 	Install…	Установить…
-	Install Motion Graphics Template (.fcgt)	Установить шаблон анимационной графики (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Установить шаблон анимационной графики (.lfilmgt)
 	No templates match.	Нет подходящих шаблонов.
 	{category} · My Template	{category} · Мой шаблон
 	Apply	Применить
@@ -1076,7 +1076,7 @@
 	Export As Motion Graphics Template	Экспортировать как шаблон анимированной графики
 	Category:	Категория:
 	Editable properties:	Редактируемые свойства:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Сохранено как шаблон графики Lantern Film (.fcgt) в папке шаблонов.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Сохранено как шаблон графики Lantern Film (.lfilmgt) в папке шаблонов.
 	Exported graphics template to {path}	Шаблон графики экспортирован в {path}
 	Replace Fonts in Projects	Заменить шрифты в проектах
 	Fonts used in the project:	Шрифты, используемые в проекте:
@@ -2740,7 +2740,7 @@
 	no GPU adapter: the CPU compositor is used	Нет адаптера GPU: используется композитор на CPU
 	Avid Log Exchange	Avid Log Exchange (ALE)
 	Lantern Film Project	Проект Lantern Film
-	{name} Selection.fcproj	{name} Выделение.fcproj
+	{name} Selection.lfilm	{name} Выделение.lfilm
 	{name} (Simplified)	{name} (упрощённая)
 	Find in:	Найти в:
 	Find:	Найти:

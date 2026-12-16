@@ -133,13 +133,13 @@ pub async fn import_files(files: Vec<web_sys::File>) -> Value {
     json!({"items": items, "errors": errors, "paths": paths})
 }
 
-/// Open a `.fcproj` file picked or dropped by the user.
+/// Open a Lantern Film project picked or dropped by the user.
 pub async fn open_project_file(file: web_sys::File) -> Result<Value, String> {
     let buf = JsFuture::from(file.array_buffer()).await.map_err(|e| format!("{e:?}"))?;
     open_project_bytes(format!("/projects/{}", file.name()), js_sys::Uint8Array::new(&buf).to_vec()).await
 }
 
-/// Open a `.fcproj` handed over as bytes (a host's `lantern-film:open`) at a virtual `/projects/`
+/// Open a Lantern Film project handed over as bytes (a host's `lantern-film:open`) at a virtual `/projects/`
 /// path, like a picked or dropped project: into the file table, then `file.open`.
 pub async fn open_project_bytes(path: String, bytes: Vec<u8>) -> Result<Value, String> {
     fs::put(&path, bytes);
@@ -169,7 +169,7 @@ pub async fn import_blob(name: String, blob: web_sys::Blob) {
 /// Handle files from a picker or a drop: projects open, everything else is imported.
 pub fn take_files(files: Vec<web_sys::File>) {
     wasm_bindgen_futures::spawn_local(async move {
-        let (projects, media): (Vec<_>, Vec<_>) = files.into_iter().partition(|f| f.name().to_ascii_lowercase().ends_with(".fcproj"));
+        let (projects, media): (Vec<_>, Vec<_>) = files.into_iter().partition(|f| crate::hostmode::is_project(&f.name()));
         for p in projects {
             if let Err(e) = open_project_file(p).await {
                 crate::post(move |w, _| w.app.status(e));
@@ -284,7 +284,7 @@ pub fn install_hooks(app: &mut LanternFilmApp) {
         Vec::new()
     }));
     app.hooks.pick_open_project = Some(Box::new(|| {
-        pick(&["fcproj"], false);
+        pick(lantern_film_format::PROJECT_EXTENSIONS, false);
         None
     }));
     // Saving writes the file in memory and offers it as a download (`fs::WebServices`).

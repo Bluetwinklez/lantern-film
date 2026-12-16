@@ -1073,7 +1073,7 @@
 	Search templates	テンプレートを検索
 	All Categories	すべてのカテゴリ
 	Install…	インストール…
-	Install Motion Graphics Template (.fcgt)	モーショングラフィックステンプレートをインストール (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	モーショングラフィックステンプレートをインストール (.lfilmgt)
 	No templates match.	一致するテンプレートはありません。
 	{category} · My Template	{category} · マイテンプレート
 	Apply	適用
@@ -1100,7 +1100,7 @@
 	Export As Motion Graphics Template	モーショングラフィックステンプレートとして書き出し
 	Category:	カテゴリ:
 	Editable properties:	編集可能なプロパティ:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	テンプレートフォルダーに Lantern Film グラフィックステンプレート (.fcgt) として保存されます。
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	テンプレートフォルダーに Lantern Film グラフィックステンプレート (.lfilmgt) として保存されます。
 	Exported graphics template to {path}	グラフィックステンプレートを {path} に書き出しました
 	Replace Fonts in Projects	プロジェクト内のフォントを置換
 	Fonts used in the project:	プロジェクトで使用されているフォント:
@@ -2756,7 +2756,7 @@
 	no GPU adapter: the CPU compositor is used	GPU アダプターがありません: CPU コンポジターを使用します
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Lantern Film プロジェクト
-	{name} Selection.fcproj	{name} 選択項目.fcproj
+	{name} Selection.lfilm	{name} 選択項目.lfilm
 	{name} (Simplified)	{name} (単純化済み)
 	Find in:	検索場所:
 	Find:	検索文字列:

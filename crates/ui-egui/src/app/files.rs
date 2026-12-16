@@ -50,7 +50,8 @@ impl LanternFilmApp {
                     .iter()
                     .chain(lantern_film_media::AUDIO_EXTENSIONS)
                     .chain(lantern_film_media::STILL_EXTENSIONS)
-                    .chain(&["srt", "vtt", "scc", "edl", "xml", "fcpxml", "otio", "aaf", "omf", "prproj", "prfpset"])
+                    .chain(&["srt", "vtt", "scc", "edl", "xml", "fcpxml", "otio", "aaf", "omf", "prproj"])
+                    .chain(lantern_film_engine::presets::PRESET_IMPORT_EXTENSIONS)
                     .copied()
                     .collect();
                 let bin = params.get("bin").cloned();
@@ -92,7 +93,7 @@ impl LanternFilmApp {
             }),
             "file.saveAs" | "file.save" | "file.saveCopy" => {
                 let suggested =
-                    if id == "file.saveCopy" { format!("{} copy.fcproj", self.session.project.name) } else { format!("{}.fcproj", self.session.project.name) };
+                    if id == "file.saveCopy" { format!("{} copy.lfilm", self.session.project.name) } else { format!("{}.lfilm", self.session.project.name) };
                 let cmd = if id == "file.saveCopy" { "file.saveCopy" } else { "file.saveAs" };
                 self.pick(FileDialog::SaveProject { name: suggested }, move |app, paths| {
                     let Some(path) = paths.into_iter().next() else { return Ok(Value::Null) };

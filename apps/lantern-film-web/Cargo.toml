@@ -86,3 +86,6 @@ web-sys = { version = "0.3", features = [
     "Window",
     "WritableStream",
 ] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+lantern-film-format = { workspace = true }

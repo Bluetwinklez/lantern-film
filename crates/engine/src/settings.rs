@@ -31,7 +31,7 @@ mod schema;
 
 pub use commands::commands;
 pub use labels::{
-    DEFAULT_LABEL_PRESET, LABEL_PRESETS_DIR, LabelColor, LabelDefaults, LabelPrefs, LabelPreset, PresetLabel, hex, is_builtin_label_preset, label_id, parse_hex,
+    DEFAULT_LABEL_PRESET, LABEL_PRESETS_DIR, LABEL_PRESET_EXTENSION, LABEL_PRESET_IMPORT_EXTENSIONS, LabelColor, LabelDefaults, LabelPrefs, LabelPreset, PresetLabel, hex, is_builtin_label_preset, label_id, parse_hex,
 };
 pub use media_cache::{CUSTOM_CACHE_FOLDER, cache_usage, clean, enforce_policy, media_cache_dir, previews_root};
 pub use prefs::{

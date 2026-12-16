@@ -2,7 +2,7 @@
 //! Lantern Film desktop app.
 //!
 //! Usage: `lantern-film [--control <port>] [--demo|--empty] [--recover|--no-recover] [--data-dir <dir>]
-//! [project.fcproj | media files…]`; `--help` prints the options, `--version` the version. An
+//! [project.lfilm | media files…]`; `--help` prints the options, `--version` the version. An
 //! unknown option is an error (exit code 2), not a file to open.
 //!
 //! Without a project, `--demo` or `--empty`, Settings ▸ General ▸ At Startup decides: Show Home
@@ -629,7 +629,7 @@ fn app_creator(
         }));
         app.hooks.pick_save = Some(Box::new(|name: &str| {
             rfd::FileDialog::new()
-                .add_filter(lantern_film_ui_egui::i18n::t("Lantern Film Project"), &file_filters::extensions(&["fcproj"]))
+                .add_filter(lantern_film_ui_egui::i18n::t("Lantern Film Project"), &file_filters::extensions(&[lantern_film_format::PROJECT_EXTENSION]))
                 .set_file_name(name)
                 .save_file()
                 .map(|p| p.to_string_lossy().to_string())
@@ -679,8 +679,8 @@ fn app_creator(
         }));
         app.hooks.pick_open_project = Some(Box::new(|| {
             rfd::FileDialog::new()
-                .add_filter(lantern_film_ui_egui::i18n::t("Lantern Film Project"), &file_filters::extensions(&["fcproj"]))
-                // #1644: where the system MIME database doesn't know `.fcproj`, the project
+                .add_filter(lantern_film_ui_egui::i18n::t("Lantern Film Project"), &file_filters::extensions(lantern_film_format::PROJECT_EXTENSIONS))
+                // #1644: where the system MIME database doesn't know the project type, the project
                 // filter hides every saved project; "All files" keeps them reachable.
                 .add_filter(lantern_film_ui_egui::i18n::t("All files"), &file_filters::all_files())
                 .pick_file()
@@ -863,14 +863,15 @@ fn run_dialog_off_thread(dialog: lantern_film_ui_egui::native_dialogs::FileDialo
                 FileDialog::OpenProject => rfd::FileDialog::new()
                     .add_filter(&project, &project_exts)
                     // #1644: same "All files" fallback as the synchronous picker, so a
-                    // project hidden by an unregistered `.fcproj` MIME type stays openable.
+                    // project hidden by an unregistered project MIME type stays openable.
                     .add_filter(&all_files, &all_files_exts)
                     .pick_file()
                     .map(path)
                     .into_iter()
                     .collect(),
                 FileDialog::SaveProject { name } => {
-                    rfd::FileDialog::new().add_filter(&project, &project_exts).set_file_name(name).save_file().map(path).into_iter().collect()
+                    let save_exts = file_filters::extensions(&[lantern_film_format::PROJECT_EXTENSION]);
+                    rfd::FileDialog::new().add_filter(&project, &save_exts).set_file_name(name).save_file().map(path).into_iter().collect()
                 }
                 FileDialog::SaveAs { filter, exts, name, .. } => {
                     rfd::FileDialog::new().add_filter(&filter, &exts).set_file_name(name).save_file().map(path).into_iter().collect()
@@ -918,7 +919,7 @@ fn prepare_dialog(dialog: lantern_film_ui_egui::native_dialogs::FileDialog) -> l
 /// The project dialogs' filter patterns (`EDIT.FCPROJ` included).
 #[cfg(target_os = "linux")]
 fn project_patterns() -> Vec<String> {
-    file_filters::extensions(&["fcproj"])
+    file_filters::extensions(lantern_film_format::PROJECT_EXTENSIONS)
 }
 
 #[cfg(test)]
@@ -1012,7 +1013,7 @@ mod tests {
             assert!(exts.iter().any(|e| e == "[mM][pP]4"), "{exts:?}");
         }
         let project = super::project_patterns();
-        assert_eq!(project.first().map(String::as_str), Some("fcproj"));
+        assert_eq!(project.first().map(String::as_str), Some("lfilm"));
         assert!(project.iter().any(|e| e == "[fF][cC][pP][rR][oO][jJ]"), "{project:?}");
         // #1644: the Open Project dialog's "All files" fallback is a single `*`.
         assert_eq!(super::file_filters::all_files(), ["*"]);

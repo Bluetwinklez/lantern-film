@@ -421,7 +421,15 @@ fn body(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect, v: &View, actio
         let parent = parent_bin(&app.session.project.root, v.bin);
         navigate(app, v.inst, parent.map(|b| b.0));
     }
-    let mut crumb = format!("{}.fcproj", app.session.project.name);
+    let ext = app
+        .session
+        .path
+        .as_deref()
+        .map(std::path::Path::new)
+        .filter(|path| lantern_film_engine::is_project_path(path))
+        .and_then(|path| path.extension()?.to_str())
+        .unwrap_or(lantern_film_engine::PROJECT_EXTENSION);
+    let mut crumb = format!("{}.{ext}", app.session.project.name);
     for b in bin_path(&app.session.project.root, v.bin) {
         crumb.push_str(" / ");
         crumb.push_str(&b);

@@ -3100,6 +3100,7 @@ dependencies = [
  "lantern-film-project",
  "lantern-film-time",
  "log",
+ "serde",
  "serde_json",
  "tempfile",
 ]

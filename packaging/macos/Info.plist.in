@@ -79,14 +79,32 @@
       <string>Owner</string>
       <key>LSItemContentTypes</key>
       <array>
+        <string>io.github.bluetwinklez.lantern-film.project</string>
         <string>io.github.bluetwinklez.filmcraft.project</string>
       </array>
     </dict>
   </array>
 
-  <!-- Lantern Film's own format. -->
+  <!-- Export both identifiers so Launch Services can resolve legacy documents. -->
   <key>UTExportedTypeDeclarations</key>
   <array>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>io.github.bluetwinklez.lantern-film.project</string>
+      <key>UTTypeDescription</key>
+      <string>Lantern Film Project</string>
+      <key>UTTypeConformsTo</key>
+      <array><string>public.json</string></array>
+      <key>UTTypeIconFile</key>
+      <string>Lantern Film</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array><string>lfilm</string></array>
+        <key>public.mime-type</key>
+        <array><string>application/x-lantern-film</string></array>
+      </dict>
+    </dict>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>io.github.bluetwinklez.filmcraft.project</string>

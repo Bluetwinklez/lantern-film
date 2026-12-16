@@ -1072,7 +1072,7 @@
 	Search templates	Pretraži predloške
 	All Categories	Sve kategorije
 	Install…	Instaliraj…
-	Install Motion Graphics Template (.fcgt)	Instaliraj predložak animirane grafike (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Instaliraj predložak animirane grafike (.lfilmgt)
 	No templates match.	Nijedan predložak ne odgovara.
 	{category} · My Template	{category} · Moj predložak
 	Apply	Primijeni
@@ -1099,7 +1099,7 @@
 	Export As Motion Graphics Template	Izvezi kao predložak animirane grafike
 	Category:	Kategorija:
 	Editable properties:	Svojstva koja se mogu uređivati:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Sačuvano kao grafički predložak LanternFilma (.fcgt) u vašem folderu predložaka.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Sačuvano kao grafički predložak LanternFilma (.lfilmgt) u vašem folderu predložaka.
 	Exported graphics template to {path}	Grafički predložak izvezen u {path}
 	Replace Fonts in Projects	Zamijeni fontove u projektima
 	Fonts used in the project:	Fontovi korišteni u projektu:
@@ -2740,7 +2740,7 @@
 	no GPU adapter: the CPU compositor is used	nema GPU adaptera: koristi se CPU kompozitor
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Lantern Film projekat
-	{name} Selection.fcproj	{name} odabir.fcproj
+	{name} Selection.lfilm	{name} odabir.lfilm
 	{name} (Simplified)	{name} (pojednostavljeno)
 	Find in:	Pronađi u:
 	Find:	Pronađi:

@@ -613,14 +613,14 @@ fn label_color_presets() {
     d.click("settings.labelPresets.import");
     assert!(d.draft()["preset_message"].as_str().unwrap().contains("color"), "{}", d.draft()["preset_message"]);
     assert_eq!(d.draft()["values"]["labels"], before);
-    assert!(!folder.join("Bad.json").exists());
+    assert!(!folder.join("Bad.lfilmlabel").exists());
 
     // a good one is copied into the folder and selected
     let good = dir.join("from a colleague.json");
     std::fs::write(&good, preset("Team", "#102030")).unwrap();
     *picked.lock().unwrap() = Some(good.to_string_lossy().into());
     d.click("settings.labelPresets.import");
-    assert!(folder.join("Team.json").is_file());
+    assert!(folder.join("Team.lfilmlabel").is_file());
     assert_eq!(label(&mut d, "settings.labels.preset"), "Team");
     assert_eq!(d.draft()["values"]["labels"]["colors"]["rose"], json!({"name": "Team 6", "color": "#102030"}));
     d.ok("ui.set", json!({"settings": {"values": {"labels.colors.rose.name": "Hero"}}}));
@@ -629,7 +629,7 @@ fn label_color_presets() {
 
     // export writes what the dialog shows
     d.ok("ui.set", json!({"settings": {"values": {"labels.colors.violet.color": "#abcdef"}}}));
-    let out = dir.join("Shared.json");
+    let out = dir.join("Shared.lfilmlabel");
     *picked.lock().unwrap() = Some(out.to_string_lossy().into());
     d.click("settings.labelPresets.export");
     let written: Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
@@ -653,7 +653,7 @@ fn label_color_presets() {
     // Delete: user presets only
     d.menu("app.settings.labels");
     d.click("settings.labelPresets.delete");
-    assert!(!folder.join("Team.json").exists());
+    assert!(!folder.join("Team.lfilmlabel").exists());
     assert_eq!(label(&mut d, "settings.labels.preset"), "Default (Modified)", "the colours stay until reverted");
     std::fs::write(folder.join("keep.json"), preset("Keep", "#405060")).unwrap();
     d.click("settings.labelPresets.delete");

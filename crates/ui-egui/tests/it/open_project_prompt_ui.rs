@@ -177,7 +177,7 @@ fn home_recent_save_on_a_never_saved_project_switches_to_edit_once_it_opens() {
     let (dir, _, other) = projects(&mut d, "homeNeverSaved");
     d.app().session.path = None;
     d.edit();
-    let saved = dir.join("saved.fcproj").to_string_lossy().into_owned();
+    let saved = dir.join("saved.lfilm").to_string_lossy().into_owned();
     d.app().hooks.pick_save = Some(Box::new(move |_| Some(saved.clone())));
     d.click("header.home");
     let i = d.recent(&other);
@@ -221,7 +221,7 @@ fn open_project_save_waits_for_a_save_dialog_answered_later() {
     let (dir, _, other) = projects(&mut d, "saveLater");
     d.app().session.path = None;
     let clip = d.edit();
-    let saved = dir.join("saved.fcproj").to_string_lossy().into_owned();
+    let saved = dir.join("saved.lfilm").to_string_lossy().into_owned();
     // a host that shows file dialogs without blocking (the desktop app on Linux), answered by hand
     let asked: Arc<Mutex<Vec<(FileDialog, Sender<Vec<String>>)>>> = Arc::default();
     let a = asked.clone();
@@ -247,7 +247,7 @@ fn open_project_save_waits_for_a_save_dialog_answered_later() {
     let blocker = dir.join("not-a-folder");
     std::fs::write(&blocker, b"").unwrap();
     d.click("openProject.save");
-    answer(&mut d, vec![blocker.join("saved.fcproj").to_string_lossy().into_owned()]);
+    answer(&mut d, vec![blocker.join("saved.lfilm").to_string_lossy().into_owned()]);
     assert!(d.has("openProject.save"));
     assert!(!d.app().ui.status.is_empty());
     assert_eq!(d.path(), None);

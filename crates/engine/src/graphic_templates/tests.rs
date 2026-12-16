@@ -81,20 +81,28 @@ fn template_export_install_apply_round_trip() {
         )
         .unwrap();
     let path = r["path"].as_str().unwrap().to_string();
-    assert!(path.ends_with("show-lower-third.fcgt"), "{path}");
+    assert!(path.ends_with("show-lower-third.lfilmgt"), "{path}");
     assert_eq!(r["controls"].as_array().unwrap().len(), 5);
     assert_eq!(r["controls"][3]["kind"], "slider");
     assert_eq!(r["controls"][4]["kind"], "checkbox");
     // the file is our documented JSON format
     let file: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
-    assert_eq!(file["format"], "filmcraft.graphicsTemplate");
+    assert_eq!(file["format"], "lantern-film.graphicsTemplate");
     assert_eq!(file["version"], 1);
     assert_eq!(file["graphic"]["roll"]["mode"], "crawlLeft");
 
     // install into another user's library
     let mut s2 = demo("gt-install");
-    let ins = s2.execute("graphics.template.install", json!({"path": path})).unwrap();
+    let mut legacy = file;
+    legacy["format"] = json!("filmcraft.graphicsTemplate");
+    let legacy_path = std::path::Path::new(&path).with_extension("fcgt");
+    std::fs::write(&legacy_path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+    let ins = s2.execute("graphics.template.install", json!({"path": legacy_path})).unwrap();
     assert_eq!(ins["id"], "user:show-lower-third");
+    let installed_path = ins["path"].as_str().unwrap();
+    assert!(installed_path.ends_with(".lfilmgt"));
+    let installed: Value = serde_json::from_slice(&std::fs::read(installed_path).unwrap()).unwrap();
+    assert_eq!(installed["format"], "lantern-film.graphicsTemplate");
     let list = s2.execute("graphics.template.list", json!({"query": "lower third", "source": "user"})).unwrap();
     assert_eq!(list.as_array().unwrap().len(), 1, "{list}");
     let all = s2.execute("graphics.template.list", json!({})).unwrap();

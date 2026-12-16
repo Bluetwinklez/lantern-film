@@ -1051,7 +1051,7 @@
 	Search templates	Şablonlarda ara
 	All Categories	Tüm Kategoriler
 	Install…	Yükle…
-	Install Motion Graphics Template (.fcgt)	Hareketli Grafik Şablonu Yükle (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Hareketli Grafik Şablonu Yükle (.lfilmgt)
 	No templates match.	Eşleşen şablon yok.
 	{category} · My Template	{category} · Şablonum
 	Apply	Uygula
@@ -1078,7 +1078,7 @@
 	Export As Motion Graphics Template	Hareketli Grafik Şablonu Olarak Dışa Aktar
 	Category:	Kategori:
 	Editable properties:	Düzenlenebilir özellikler:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Şablonlar klasörünüze bir Lantern Film grafik şablonu (.fcgt) olarak kaydedildi.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Şablonlar klasörünüze bir Lantern Film grafik şablonu (.lfilmgt) olarak kaydedildi.
 	Exported graphics template to {path}	Grafik şablonu {path} konumuna dışa aktarıldı
 	Replace Fonts in Projects	Projelerdeki Yazı Tiplerini Değiştir
 	Fonts used in the project:	Projede kullanılan yazı tipleri:
@@ -2741,7 +2741,7 @@
 	no GPU adapter: the CPU compositor is used	GPU bağdaştırıcısı yok: CPU kompozitörü kullanılıyor
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Lantern Film Projesi
-	{name} Selection.fcproj	{name} Seçim.fcproj
+	{name} Selection.lfilm	{name} Seçim.lfilm
 	{name} (Simplified)	{name} (Basitleştirilmiş)
 	Find in:	Şurada bul:
 	Find:	Bul:

@@ -1,10 +1,10 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
-//! `.fcproj` project files.
+//! `.lfilm` project files (also reads legacy `.fcproj` files).
 //!
 //! A project file is UTF-8 JSON with an explicit schema version:
 //!
 //! ```json
-//! { "format": "filmcraft.project", "schema_version": 2, "generator": "Lantern Film 0.1.0", "project": { … } }
+//! { "format": "lantern-film.project", "schema_version": 2, "generator": "Lantern Film 0.1.0", "project": { … } }
 //! ```
 //!
 //! - **Versioning.** [`SCHEMA_VERSION`] is the version this build writes. Older files are upgraded on
@@ -14,7 +14,7 @@
 //! - **Atomic saves.** [`atomic_write`] writes a temp file in the destination directory, fsyncs it,
 //!   renames it over the target and fsyncs the directory: a crash or power cut during a save leaves
 //!   either the old file or the new one, never a torn mix.
-//! - **Auto-save naming/rotation** lives in [`autosave`] (`<name>-YYYY-MM-DD_HH-MM-SS.fcproj` in an
+//! - **Auto-save naming/rotation** lives in [`autosave`] (`<name>-YYYY-MM-DD_HH-MM-SS.lfilm` in an
 //!   `Auto-Save` folder next to the project, oldest pruned beyond the version limit).
 //!
 //! Schema history:
@@ -54,12 +54,22 @@ pub mod atomic;
 pub mod autosave;
 
 use lantern_film_project::{Project, ProjectView};
-#[cfg(test)]
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::path::Path;
 
 pub use atomic::{atomic_write, atomic_write_new, atomic_write_no_follow};
 
-pub use lantern_fcproj_format::{FORMAT_ID, FormatError, MIGRATIONS, Migration, OLDEST_SCHEMA, SCHEMA_VERSION, detect_version, migrate_with};
+pub use lantern_fcproj_format::{FormatError, MIGRATIONS, Migration, OLDEST_SCHEMA, SCHEMA_VERSION, migrate_with};
+
+pub const FORMAT_ID: &str = "lantern-film.project";
+pub const PROJECT_EXTENSION: &str = "lfilm";
+pub const LEGACY_PROJECT_EXTENSION: &str = "fcproj";
+pub const PROJECT_EXTENSIONS: &[&str] = &[PROJECT_EXTENSION, LEGACY_PROJECT_EXTENSION];
+
+pub fn is_project_path(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| PROJECT_EXTENSIONS.iter().any(|&accepted| ext.eq_ignore_ascii_case(accepted)))
+}
 
 /// Largest project file this build will read (256 MiB). Project JSON is read whole, so
 /// larger files would commit several times their size in memory before validation.
@@ -105,7 +115,63 @@ pub fn encode(project: &Project, pretty: bool) -> Vec<u8> {
 /// outside the schema's promises: builds that do not know it ignore it, and it is dropped rather
 /// than migrated when it cannot be read.
 pub fn encode_with_view(project: &Project, view: Option<&ProjectView>, pretty: bool) -> Vec<u8> {
-    lantern_fcproj_format::encode(project, view, generator(), pretty)
+    #[derive(Serialize)]
+    struct Envelope<'a> {
+        format: &'static str,
+        schema_version: u32,
+        generator: String,
+        project: &'a Project,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        view: Option<&'a ProjectView>,
+    }
+    let envelope = Envelope { format: FORMAT_ID, schema_version: SCHEMA_VERSION, generator: generator(), project, view };
+    let result = if pretty { serde_json::to_vec_pretty(&envelope) } else { serde_json::to_vec(&envelope) };
+    result.unwrap_or_default()
+}
+
+/// Detect the schema version of a parsed project with either format tag.
+pub fn detect_version(doc: &Value) -> Result<u32, FormatError> {
+    if doc.get("format").and_then(Value::as_str) == Some(FORMAT_ID) {
+        let mut legacy = doc.clone();
+        if let Some(format) = legacy.get_mut("format") {
+            *format = Value::from(lantern_fcproj_format::FORMAT_ID);
+        }
+        return lantern_fcproj_format::detect_version(&legacy);
+    }
+    lantern_fcproj_format::detect_version(doc)
+}
+
+#[derive(Deserialize)]
+struct ProjectHeader<'a> {
+    #[serde(borrow)]
+    format: Option<std::borrow::Cow<'a, str>>,
+    schema_version: Option<u32>,
+}
+
+fn decode_envelope(bytes: &[u8]) -> Result<(lantern_fcproj_format::EnvelopeIn<Project>, u32), FormatError> {
+    // Keep the existing decoder for every historical shape. New envelopes use the same
+    // migrations and deserialize directly from bytes at the current version.
+    let Ok(ProjectHeader { format: Some(format), schema_version: Some(found) }) = serde_json::from_slice(bytes) else {
+        return lantern_fcproj_format::decode(bytes);
+    };
+    if format != FORMAT_ID {
+        return lantern_fcproj_format::decode(bytes);
+    }
+    let corrupt = |e: serde_json::Error| FormatError::Corrupt(e.to_string());
+    let envelope = if found == SCHEMA_VERSION {
+        serde_json::from_slice(bytes).map_err(corrupt)?
+    } else {
+        if found > SCHEMA_VERSION {
+            return Err(FormatError::TooNew { found, supported: SCHEMA_VERSION });
+        }
+        if found < OLDEST_SCHEMA {
+            return Err(FormatError::TooOld { found, oldest: OLDEST_SCHEMA });
+        }
+        let document = serde_json::from_slice(bytes).map_err(corrupt)?;
+        let document = migrate_with(MIGRATIONS, document, found)?;
+        serde_json::from_value(document).map_err(|e| FormatError::Corrupt(format!("after upgrading from schema v{found}: {e}")))?
+    };
+    Ok((envelope, found))
 }
 
 /// Read a project file (any supported schema).
@@ -113,7 +179,7 @@ pub fn decode(bytes: &[u8]) -> Result<Loaded, FormatError> {
     if bytes.len() as u64 > MAX_PROJECT_BYTES {
         return Err(FormatError::Corrupt(format!("project file is {} bytes, over the {MAX_PROJECT_BYTES} byte limit", bytes.len())));
     }
-    let (env, found) = lantern_fcproj_format::decode::<Project>(bytes)?;
+    let (env, found) = decode_envelope(bytes)?;
     validate_loaded(loaded(env, found))
 }
 

@@ -234,7 +234,7 @@ pub fn run(app: &mut LanternFilmApp, ctx: &egui::Context, cmd: &str, name: &str)
         }
         "presets.export" => {
             let name = name.to_string();
-            app.pick_ui(FileDialog::save_as(tl!("Effect presets"), &["json"], &format!("{name}.json")), move |app, paths| {
+            app.pick_ui(FileDialog::save_as(tl!("Effect presets"), &[lantern_film_engine::presets::PRESET_EXTENSION], &format!("{name}.lfilmefx")), move |app, paths| {
                 let Some(path) = paths.into_iter().next() else { return };
                 if let Err(e) = app.session.execute("presets.export", json!({"path": path, "names": [name]})) {
                     app.ui.status = e.to_string();
@@ -242,7 +242,7 @@ pub fn run(app: &mut LanternFilmApp, ctx: &egui::Context, cmd: &str, name: &str)
             });
         }
         "presets.import" => {
-            app.pick_ui(FileDialog::open_files(&["prfpset", "json"]), |app, paths| {
+            app.pick_ui(FileDialog::open_files(lantern_film_engine::presets::PRESET_IMPORT_EXTENSIONS), |app, paths| {
                 let mut imported = 0usize;
                 let mut skipped = 0usize;
                 let mut warnings = 0usize;

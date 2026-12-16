@@ -1051,7 +1051,7 @@
 	Search templates	Szukaj szablonów
 	All Categories	Wszystkie kategorie
 	Install…	Zainstaluj…
-	Install Motion Graphics Template (.fcgt)	Zainstaluj szablon grafiki ruchomej (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Zainstaluj szablon grafiki ruchomej (.lfilmgt)
 	No templates match.	Żaden szablon nie pasuje.
 	{category} · My Template	{category} · Mój szablon
 	Apply	Zastosuj
@@ -1078,7 +1078,7 @@
 	Export As Motion Graphics Template	Eksportuj jako szablon grafiki ruchomej
 	Category:	Kategoria:
 	Editable properties:	Edytowalne właściwości:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Zapisano jako szablon grafiki Lantern Film (.fcgt) w folderze szablonów.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Zapisano jako szablon grafiki Lantern Film (.lfilmgt) w folderze szablonów.
 	Exported graphics template to {path}	Wyeksportowano szablon grafiki do {path}
 	Replace Fonts in Projects	Zastąp czcionki w projektach
 	Fonts used in the project:	Czcionki użyte w projekcie:
@@ -2738,7 +2738,7 @@
 	no GPU adapter: the CPU compositor is used	brak adaptera GPU: używany jest kompozytor CPU
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Projekt Lantern Film
-	{name} Selection.fcproj	{name} — zaznaczenie.fcproj
+	{name} Selection.lfilm	{name} — zaznaczenie.lfilm
 	{name} (Simplified)	{name} (uproszczona)
 	Find in:	Znajdź w:
 	Find:	Znajdź:

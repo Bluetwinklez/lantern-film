@@ -134,6 +134,9 @@ const LABEL_PRESET_MAX_BYTES: u64 = 64 * 1024;
 /// Longest preset or label name, in characters.
 const LABEL_NAME_MAX: usize = 64;
 
+pub const LABEL_PRESET_EXTENSION: &str = "lfilmlabel";
+pub const LABEL_PRESET_IMPORT_EXTENSIONS: &[&str] = &[LABEL_PRESET_EXTENSION, "json"];
+
 /// Most files looked at in the presets folder.
 const LABEL_PRESETS_MAX: usize = 500;
 
@@ -305,7 +308,7 @@ impl Session {
             .flatten()
             .take(LABEL_PRESETS_MAX)
             .map(|e| e.path())
-            .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("json")))
+            .filter(|p| p.extension().is_some_and(|ext| LABEL_PRESET_IMPORT_EXTENSIONS.iter().any(|&accepted| ext.eq_ignore_ascii_case(accepted))))
             .filter_map(|p| LabelPreset::read(&p).ok().map(|preset| (preset, Some(p))))
             .collect();
         found.sort_by_key(|(p, _)| p.name.to_lowercase());
@@ -333,7 +336,7 @@ impl Session {
             }
         }
         let safe: String = p.name.chars().map(|c| if c.is_alphanumeric() || " -_()".contains(c) { c } else { '_' }).collect();
-        p.write(&dir.join(format!("{}.json", safe.trim())))?;
+        p.write(&dir.join(format!("{}.{LABEL_PRESET_EXTENSION}", safe.trim())))?;
         Ok(p)
     }
 

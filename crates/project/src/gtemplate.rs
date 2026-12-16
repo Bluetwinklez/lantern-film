@@ -1,12 +1,12 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
-//! Graphics templates (`.fcgt`): Lantern Film's own format for reusable graphics with editable
+//! Graphics templates (`.lfilmgt`): Lantern Film's own format for reusable graphics with editable
 //! properties, the counterpart of motion graphics templates in other editors.
 //!
 //! A template file is UTF-8 JSON ([`GraphicsTemplate`]):
 //!
 //! ```json
 //! {
-//!   "format": "filmcraft.graphicsTemplate",
+//!   "format": "lantern-film.graphicsTemplate",
 //!   "version": 1,
 //!   "id": "user:my-lower-third",
 //!   "name": "My Lower Third",
@@ -47,9 +47,11 @@ use crate::graphic::{self, new_shape_layer, new_text_layer};
 use crate::graphic_design::{GraphicMeta, LayerExtra, Pin, PinTarget, Roll, RollMode};
 use crate::keyframe::{Param, ParamValue};
 
-pub const TEMPLATE_FORMAT: &str = "filmcraft.graphicsTemplate";
+pub const TEMPLATE_FORMAT: &str = "lantern-film.graphicsTemplate";
+const LEGACY_TEMPLATE_FORMAT: &str = "filmcraft.graphicsTemplate";
 pub const TEMPLATE_VERSION: u32 = 1;
-pub const TEMPLATE_EXTENSION: &str = "fcgt";
+pub const TEMPLATE_EXTENSION: &str = "lfilmgt";
+pub const TEMPLATE_EXTENSIONS: &[&str] = &[TEMPLATE_EXTENSION, "fcgt"];
 
 /// Kind of an editable template property.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -162,7 +164,7 @@ impl Resources {
     }
 }
 
-/// A graphics template (`.fcgt`).
+/// A graphics template (`.lfilmgt`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GraphicsTemplate {
@@ -213,7 +215,7 @@ impl Default for GraphicsTemplate {
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum TemplateError {
     #[error(
-        "this file is a ZIP archive (an Adobe .mogrt or another application's package?): Lantern Film does not read motion graphics templates from other applications, only its own .fcgt graphics templates"
+        "this file is a ZIP archive. Choose a Lantern Film graphics template (.lfilmgt or .fcgt)"
     )]
     ForeignPackage,
     #[error("not a Lantern Film graphics template: {0}")]
@@ -253,7 +255,7 @@ impl GraphicsTemplate {
         let text =
             std::str::from_utf8(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes)).map_err(|_| TemplateError::NotTemplate("not UTF-8 text".into()))?;
         let v: serde_json::Value = serde_json::from_str(text).map_err(|e| TemplateError::NotTemplate(e.to_string()))?;
-        if v.get("format").and_then(|f| f.as_str()) != Some(TEMPLATE_FORMAT) {
+        if !matches!(v.get("format").and_then(|f| f.as_str()), Some(TEMPLATE_FORMAT | LEGACY_TEMPLATE_FORMAT)) {
             return Err(TemplateError::NotTemplate(format!("`format` is not \"{TEMPLATE_FORMAT}\"")));
         }
         let ver = v.get("version").and_then(|x| x.as_u64()).unwrap_or(0) as u32;
@@ -263,7 +265,8 @@ impl GraphicsTemplate {
         if ver == 0 {
             return Err(TemplateError::Invalid("missing `version`".into()));
         }
-        let t: GraphicsTemplate = serde_json::from_value(v).map_err(|e| TemplateError::Invalid(e.to_string()))?;
+        let mut t: GraphicsTemplate = serde_json::from_value(v).map_err(|e| TemplateError::Invalid(e.to_string()))?;
+        t.format = TEMPLATE_FORMAT.into();
         t.validate()?;
         Ok(t)
     }

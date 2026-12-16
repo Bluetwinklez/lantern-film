@@ -1079,7 +1079,7 @@ fn label_presets_import_export_and_delete() {
     std::fs::write(&src, preset_json("Team", 16, "#102030")).unwrap();
     let r = s.execute("labels.importPreset", json!({"path": src.to_string_lossy()})).unwrap();
     assert_eq!(r["name"], "Team");
-    assert!(dir.join("Label Presets").join("Team.json").is_file());
+    assert!(dir.join("Label Presets").join("Team.lfilmlabel").is_file());
     assert_eq!(names(&mut s), ["Default", "Bright", "Roles", "Team"]);
 
     // a bad file: an error, and the folder is as it was
@@ -1097,7 +1097,7 @@ fn label_presets_import_export_and_delete() {
 
     // export writes the applied labels, named after the file, and imports back
     set(&mut s, "labels.colors.rose.color", json!("#123456"));
-    let out = dir.join("Our Labels.json");
+    let out = dir.join("Our Labels.lfilmlabel");
     assert_eq!(s.execute("labels.exportPreset", json!({"path": out.to_string_lossy()})).unwrap()["name"], "Our Labels");
     let back = settings::LabelPreset::read(&out).unwrap();
     assert!(back.matches(&s.prefs.labels));

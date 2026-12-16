@@ -1052,7 +1052,7 @@
 	Search templates	Hledat šablony
 	All Categories	Všechny kategorie
 	Install…	Nainstalovat…
-	Install Motion Graphics Template (.fcgt)	Nainstalovat šablonu pohyblivé grafiky (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Nainstalovat šablonu pohyblivé grafiky (.lfilmgt)
 	No templates match.	Žádné odpovídající šablony.
 	{category} · My Template	{category} · moje šablona
 	Apply	Použít
@@ -1079,7 +1079,7 @@
 	Export As Motion Graphics Template	Exportovat jako šablonu pohyblivé grafiky
 	Category:	Kategorie:
 	Editable properties:	Upravitelné vlastnosti:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Uloženo jako grafická šablona Lantern Film (.fcgt) ve složce šablon.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Uloženo jako grafická šablona Lantern Film (.lfilmgt) ve složce šablon.
 	Exported graphics template to {path}	Grafická šablona byla exportována do {path}
 	Replace Fonts in Projects	Nahradit písma v projektech
 	Fonts used in the project:	Písma použitá v projektu:
@@ -2739,7 +2739,7 @@
 	no GPU adapter: the CPU compositor is used	není k dispozici adaptér GPU: používá se kompozice na CPU
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Projekt Lantern Film
-	{name} Selection.fcproj	{name} Výběr.fcproj
+	{name} Selection.lfilm	{name} Výběr.lfilm
 	{name} (Simplified)	{name} (zjednodušeno)
 	Find in:	Hledat v:
 	Find:	Najít:

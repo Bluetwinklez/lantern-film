@@ -1054,7 +1054,7 @@
 	Search templates	Sök mallar
 	All Categories	Alla kategorier
 	Install…	Installera…
-	Install Motion Graphics Template (.fcgt)	Installera rörlig grafik-mall (.fcgt)
+	Install Motion Graphics Template (.lfilmgt)	Installera rörlig grafik-mall (.lfilmgt)
 	No templates match.	Inga mallar matchar.
 	{category} · My Template	{category} · Min mall
 	Apply	Använd
@@ -1081,7 +1081,7 @@
 	Export As Motion Graphics Template	Exportera som rörlig grafik-mall
 	Category:	Kategori:
 	Editable properties:	Redigerbara egenskaper:
-	Saved as a Lantern Film graphics template (.fcgt) in your templates folder.	Sparad som Lantern Film-grafikmall (.fcgt) i din mallmapp.
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Sparad som Lantern Film-grafikmall (.lfilmgt) i din mallmapp.
 	Exported graphics template to {path}	Exporterade grafikmall till {path}
 	Replace Fonts in Projects	Ersätt typsnitt i projekt
 	Fonts used in the project:	Typsnitt som används i projektet:
@@ -2744,7 +2744,7 @@
 	no GPU adapter: the CPU compositor is used	ingen GPU-adapter: CPU-kompositorn används
 	Avid Log Exchange	Avid Log Exchange
 	Lantern Film Project	Lantern Film-projekt
-	{name} Selection.fcproj	{name} Markering.fcproj
+	{name} Selection.lfilm	{name} Markering.lfilm
 	{name} (Simplified)	{name} (förenklad)
 	Find in:	Sök i:
 	Find:	Sök:

@@ -110,6 +110,22 @@ fn exec_inspect_and_describe() {
     assert_eq!(bad.status.code(), Some(1));
 }
 
+#[test]
+fn legacy_project_opens_in_cli_and_saves_as_lantern_format() {
+    let dir = tempfile::tempdir().unwrap();
+    let old = dir.path().join("edit.fcproj");
+    let new = dir.path().join("edit.lfilm");
+    let fixture = include_bytes!("../../../../crates/format/tests/fixtures/v8-subclip.fcproj");
+    std::fs::write(&old, fixture).unwrap();
+    let old_path = old.to_str().unwrap();
+    let new_path = new.to_str().unwrap();
+    json_out(&cli(&["--project", old_path, "--save-as", new_path, "exec", "project.inspect"]));
+    let saved: Value = serde_json::from_slice(&std::fs::read(&new).unwrap()).unwrap();
+    assert_eq!(saved["format"], "lantern-film.project");
+    assert_eq!(std::fs::read(&old).unwrap().as_slice(), fixture.as_slice());
+    json_out(&cli(&["--project", new_path, "inspect", "project"]));
+}
+
 /// A new folder only this user can enter, never one that already existed in the shared temp dir.
 fn private_dir(prefix: &str) -> std::path::PathBuf {
     let mut b = tempfile::Builder::new();

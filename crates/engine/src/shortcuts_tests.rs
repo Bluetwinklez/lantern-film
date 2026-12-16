@@ -249,9 +249,10 @@ fn custom_presets_persist_export_and_import() {
     s.execute("shortcuts.loadPreset", json!({"name": "My Keys"})).unwrap();
     assert_eq!(s.shortcuts.primary("sequence.addEdit").as_deref(), Some("Cmd+Shift+B"));
     // export, then import a Windows-notation file
-    let out = dir.join("export.json");
+    let out = dir.join("export.lfilmkeys");
     s.execute("shortcuts.export", json!({"path": out.to_string_lossy()})).unwrap();
     let f: crate::shortcuts::PresetFile = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
+    assert_eq!(f.format, "lantern-film-keyboard-shortcuts");
     assert!(f.bindings.contains(&Binding { command: "sequence.addEdit".into(), keys: "Cmd+Shift+B".into(), panel: None }));
     let win = dir.join("win.json");
     std::fs::write(
@@ -271,7 +272,7 @@ fn custom_presets_persist_export_and_import() {
     assert_eq!(s.execute("shortcuts.presets", json!({})).unwrap()["custom"], json!(["From Windows"]));
     // #2489: a built-in set exported and imported again is listed, under a name of its own
     s.execute("shortcuts.loadPreset", json!({"name": "Lantern Film Default"})).unwrap();
-    let again = dir.join("Lantern Film Default.json");
+    let again = dir.join("Lantern Film Default.lfilmkeys");
     s.execute("shortcuts.export", json!({"path": again.to_string_lossy()})).unwrap();
     let r = s.execute("shortcuts.import", json!({"path": again.to_string_lossy()})).unwrap();
     assert_eq!(r["name"], json!("Lantern Film Default (Imported)"));

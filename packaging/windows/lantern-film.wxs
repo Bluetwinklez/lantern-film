@@ -52,7 +52,17 @@
         </File>
 
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\lantern-film.exe" Value="[#LanternFilmExe]" Type="string" />
-      <RegistryValue Root="HKMU" Key="Software\Lantern Film" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Lantern Film" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+
+        <!-- Register both suffixes in the same scope as the application. Windows retains any
+             user-selected default handler. -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\.lfilm" Value="LanternFilm.Project" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.lfilm" Name="Content Type" Value="application/x-lantern-film" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.fcproj" Value="LanternFilm.Project" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.fcproj" Name="Content Type" Value="application/x-filmcraft" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\LanternFilm.Project" Value="Lantern Film Project" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\LanternFilm.Project\DefaultIcon" Value="&quot;[#LanternFilmExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\LanternFilm.Project\shell\open\command" Value="&quot;[#LanternFilmExe]&quot; -- &quot;%1&quot;" Type="string" />
       </Component>
 
       <Component Id="LanternFilmCli">

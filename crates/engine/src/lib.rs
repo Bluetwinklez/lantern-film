@@ -76,6 +76,7 @@ use serde_json::Value;
 
 pub use commands::{CommandSpec, command_specs, find as find_command};
 pub use lantern_film_export as export;
+pub use lantern_film_format::{LEGACY_PROJECT_EXTENSION, PROJECT_EXTENSION, is_project_path};
 pub use lantern_film_project as project;
 pub use lantern_film_render as render;
 pub use lantern_film_time as time;

@@ -2,11 +2,11 @@
 //! Auto-save file naming and rotation (Premiere behaviour).
 //!
 //! Auto-saves go to an `Auto-Save` folder next to the project, named
-//! `<project name>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.fcproj` (local wall-clock time, then the real
+//! `<project name>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.lfilm` (local wall-clock time, then the real
 //! time that orders the files). If multiple saves have the same timestamp, `-collision-N` is appended.
 //! After each write the oldest files of that project beyond the "Maximum Project Versions" limit are
-//! deleted. Only files whose name is exactly `<name>-<timestamp>.fcproj`,
-//! `<name>-<timestamp>-<unix seconds>.fcproj` or `<name>-<timestamp>-<unix seconds>-collision-N.fcproj`
+//! deleted. Only files whose name is exactly `<name>-<timestamp>.lfilm`,
+//! `<name>-<timestamp>-<unix seconds>.lfilm` or `<name>-<timestamp>-<unix seconds>-collision-N.lfilm`
 //! are ever touched.
 
 use std::fs;
@@ -73,10 +73,10 @@ pub fn display_time(unix: i64, offset_secs: i32) -> String {
     format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02}:{s:02}")
 }
 
-/// `<stem>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.fcproj`. The local stamp is for people; the unix time
+/// `<stem>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.lfilm`. The local stamp is for people; the unix time
 /// orders the files (the local clock can go back, or repeat an hour, when daylight saving time ends).
 pub fn auto_save_name(name: &str, unix: i64, offset_secs: i32) -> String {
-    format!("{}-{}-{unix}.fcproj", file_stem(name), timestamp(unix, offset_secs))
+    format!("{}-{}-{unix}.lfilm", file_stem(name), timestamp(unix, offset_secs))
 }
 
 fn is_stamp(s: &str) -> bool {
@@ -126,7 +126,9 @@ pub fn list_auto_saves(dir: &Path, name: &str) -> Vec<PathBuf> {
         .filter_map(|e| e.ok())
         .filter_map(|e| {
             let f = e.file_name().to_string_lossy().into_owned();
-            let (stamp, unix, collision) = parse_stamp(f.strip_prefix(&prefix)?.strip_suffix(".fcproj")?)?;
+            let name = f.strip_prefix(&prefix)?;
+            let stem = name.strip_suffix(".lfilm").or_else(|| name.strip_suffix(".fcproj"))?;
+            let (stamp, unix, collision) = parse_stamp(stem)?;
             Some((unix, stamp.to_string(), collision, e.path()))
         })
         .collect();
@@ -150,7 +152,7 @@ pub fn rotate(dir: &Path, name: &str, max: usize) -> io::Result<Vec<PathBuf>> {
 pub fn write_auto_save(dir: &Path, name: &str, unix: i64, offset_secs: i32, data: &[u8], max: usize) -> io::Result<PathBuf> {
     fs::create_dir_all(dir)?;
     let base = auto_save_name(name, unix, offset_secs);
-    let base_stem = base.trim_end_matches(".fcproj");
+    let base_stem = base.trim_end_matches(".lfilm");
     let collision_prefix = format!("{base_stem}-collision-");
     // Continue after the highest collision already on disk: a lower free number (one rotation has
     // removed) would sort before the newer saves and be rotated away as the oldest.
@@ -158,7 +160,8 @@ pub fn write_auto_save(dir: &Path, name: &str, unix: i64, offset_secs: i32, data
         .filter_map(|entry| entry.ok())
         .filter_map(|entry| {
             let file_name = entry.file_name();
-            let digits = file_name.to_str()?.strip_prefix(&collision_prefix)?.strip_suffix(".fcproj")?;
+            let name = file_name.to_str()?.strip_prefix(&collision_prefix)?;
+            let digits = name.strip_suffix(".lfilm").or_else(|| name.strip_suffix(".fcproj"))?;
             let n = digits.parse::<u64>().ok()?;
             (n.to_string() == digits).then_some(n)
         })
@@ -170,14 +173,14 @@ pub fn write_auto_save(dir: &Path, name: &str, unix: i64, offset_secs: i32, data
     };
     let mut path = dir.join(&base);
     if highest.is_some() {
-        path = dir.join(format!("{base_stem}-collision-{collision}.fcproj"));
+        path = dir.join(format!("{base_stem}-collision-{collision}.lfilm"));
         collision = collision.checked_add(1).ok_or_else(exhausted)?;
     }
     loop {
         match crate::atomic_write_new(&path, data) {
             Ok(()) => break,
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
-                path = dir.join(format!("{base_stem}-collision-{collision}.fcproj"));
+                path = dir.join(format!("{base_stem}-collision-{collision}.lfilm"));
                 collision = collision.checked_add(1).ok_or_else(exhausted)?;
             }
             Err(e) => return Err(e),
@@ -222,10 +225,10 @@ mod tests {
 
     #[test]
     fn names_and_stems() {
-        assert_eq!(auto_save_name("My Film", 0, 0), "My Film-1970-01-01_00-00-00-0.fcproj");
+        assert_eq!(auto_save_name("My Film", 0, 0), "My Film-1970-01-01_00-00-00-0.lfilm");
         assert_eq!(file_stem("a/b:c"), "a_b_c");
         assert_eq!(file_stem("  "), "Untitled");
-        assert_eq!(auto_save_dir(Path::new("/x/y/p.fcproj")), Path::new("/x/y/Auto-Save"));
+        assert_eq!(auto_save_dir(Path::new("/x/y/p.lfilm")), Path::new("/x/y/Auto-Save"));
     }
 
     #[test]
@@ -279,7 +282,7 @@ mod tests {
         assert!(!base.exists());
         assert!(first_collision.exists());
         let second_collision = write_auto_save(&d, "Cut", unix, 0, b"second collision", 1).unwrap();
-        assert!(second_collision.ends_with(format!("Cut-{}-{unix}-collision-2.fcproj", timestamp(unix, 0))));
+        assert!(second_collision.ends_with(format!("Cut-{}-{unix}-collision-2.lfilm", timestamp(unix, 0))));
         assert!(second_collision.exists());
         assert_eq!(fs::read(&second_collision).unwrap(), b"second collision");
         fs::remove_dir_all(&d).unwrap();
@@ -296,7 +299,7 @@ mod tests {
         // Rotation has removed the base and collision 1; the next save must not reuse number 1,
         // which would sort before collision 2 and be deleted as the oldest.
         let fourth = write_auto_save(&d, "Cut", unix, 0, b"third collision", 1).unwrap();
-        assert!(fourth.ends_with(format!("Cut-{}-{unix}-collision-3.fcproj", timestamp(unix, 0))));
+        assert!(fourth.ends_with(format!("Cut-{}-{unix}-collision-3.lfilm", timestamp(unix, 0))));
         assert_eq!(fs::read(&fourth).unwrap(), b"third collision");
         assert_eq!(list_auto_saves(&d, "Cut"), vec![fourth]);
         fs::remove_dir_all(&d).unwrap();
@@ -307,7 +310,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("lantern-film-rotate-invalid-collision-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
-        let invalid = d.join("Cut-2026-09-18_22-13-20-1790000000-collision-01.fcproj");
+        let invalid = d.join("Cut-2026-09-18_22-13-20-1790000000-collision-01.lfilm");
         fs::write(&invalid, b"keep").unwrap();
         assert!(list_auto_saves(&d, "Cut").is_empty());
         rotate(&d, "Cut", 1).unwrap();
@@ -323,12 +326,15 @@ mod tests {
             write_auto_save(&d, "Cut", 1_790_000_000 + i * 60, 0, b"{}", 5).unwrap();
         }
         // Another project whose name starts with the same prefix, and an unrelated file.
-        fs::write(d.join("Cut-Two-2026-01-01_00-00-00.fcproj"), b"{}").unwrap();
+        fs::write(d.join("Cut-Two-2026-01-01_00-00-00.lfilm"), b"{}").unwrap();
         fs::write(d.join("notes.txt"), b"keep").unwrap();
+        // A backup from before the rename still participates in the same ring.
+        let old = d.join(auto_save_name("Cut", 1_790_000_120, 0)).with_extension("fcproj");
+        fs::rename(d.join(auto_save_name("Cut", 1_790_000_120, 0)), &old).unwrap();
         let left = list_auto_saves(&d, "Cut");
         assert_eq!(left.len(), 5);
-        assert!(left[0].to_string_lossy().ends_with(&format!("Cut-{}-1790000120.fcproj", timestamp(1_790_000_120, 0))));
-        assert!(left[4].to_string_lossy().ends_with(&format!("Cut-{}-1790000360.fcproj", timestamp(1_790_000_360, 0))));
+        assert_eq!(left[0], old);
+        assert!(left[4].to_string_lossy().ends_with(&format!("Cut-{}-1790000360.lfilm", timestamp(1_790_000_360, 0))));
         assert_eq!(list_auto_saves(&d, "Cut-Two").len(), 1);
         assert!(d.join("notes.txt").exists());
         rotate(&d, "Cut", 2).unwrap();

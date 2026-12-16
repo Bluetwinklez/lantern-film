@@ -65,7 +65,10 @@ pub const AVID_PRESET: &str = "Avid Media Composer Compatible";
 pub const BLADE_EDITING_PRESET: &str = "Blade Editing";
 pub const BUILTIN_PRESETS: [&str; 5] = [DEFAULT_PRESET, PREMIERE_PRESET, FCP_PRESET, AVID_PRESET, BLADE_EDITING_PRESET];
 
-const FILE_FORMAT: &str = "filmcraft-keyboard-shortcuts";
+const FILE_FORMAT: &str = "lantern-film-keyboard-shortcuts";
+const LEGACY_FILE_FORMAT: &str = "filmcraft-keyboard-shortcuts";
+pub const PRESET_EXTENSION: &str = "lfilmkeys";
+pub const PRESET_IMPORT_EXTENSIONS: &[&str] = &[PRESET_EXTENSION, "json", "kys"];
 const DIR_NAME: &str = "Keyboard Shortcuts";
 const ACTIVE_FILE: &str = "active.json";
 
@@ -1105,7 +1108,7 @@ fn read_file(path: &Path) -> std::result::Result<PresetFile, String> {
     // Lantern Film's own format, whatever the file is called (an export may be named anything)
     let parsed = serde_json::from_slice::<PresetFile>(&bytes)
         .map_err(|e| e.to_string())
-        .and_then(|f| if f.format == FILE_FORMAT { Ok(f) } else { Err("not a Lantern Film keyboard shortcuts file".into()) });
+        .and_then(|f| if matches!(f.format.as_str(), FILE_FORMAT | LEGACY_FILE_FORMAT) { Ok(f) } else { Err("not a Lantern Film keyboard shortcuts file".into()) });
     parsed.map_err(|why| {
         // Premiere Pro's own shortcut files (#2489): say so, instead of a JSON parse error
         if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("kys")) {
