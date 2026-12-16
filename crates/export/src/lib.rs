@@ -48,6 +48,8 @@ use serde::{Deserialize, Serialize};
 
 mod convert;
 mod encoders;
+#[cfg(all(feature = "software-av1", not(target_arch = "wasm32")))]
+mod software_av1;
 mod format;
 mod output;
 mod registry;

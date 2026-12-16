@@ -61,6 +61,7 @@ pub enum Language {
     Tr,
 }
 
+static ENGLISH: OnceLock<Catalog> = OnceLock::new();
 static JAPANESE: OnceLock<Catalog> = OnceLock::new();
 static SPANISH: OnceLock<Catalog> = OnceLock::new();
 static PORTUGUESE: OnceLock<Catalog> = OnceLock::new();
@@ -236,10 +237,10 @@ impl Language {
         }
     }
 
-    /// The language's catalog (none for English, the source language).
+    /// The language's catalog. English entries fall back to the source text.
     fn catalog(self) -> Option<&'static Catalog> {
         match self {
-            Self::En => None,
+            Self::En => Some(ENGLISH.get_or_init(|| Catalog::parse(include_str!("i18n/en.tsv")))),
             Self::Ja => Some(JAPANESE.get_or_init(|| Catalog::parse(include_str!("i18n/ja.tsv")))),
             Self::Es => Some(SPANISH.get_or_init(|| Catalog::parse(include_str!("i18n/es.tsv")))),
             Self::PtBr => Some(PORTUGUESE.get_or_init(|| Catalog::parse(include_str!("i18n/pt-br.tsv")))),
@@ -264,7 +265,7 @@ impl Language {
         self.catalog().and_then(|c| c.plain(text)).unwrap_or(text)
     }
 
-    /// Does this language's catalog translate `text`? (English never does: it is the source.)
+    /// Does this language's catalog contain an entry for `text`?
     pub fn has(self, text: &str) -> bool {
         self.catalog().and_then(|c| c.plain(text)).is_some()
     }

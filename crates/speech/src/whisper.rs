@@ -170,11 +170,13 @@ impl Whisper {
         let mut seq: Vec<u32> = Vec::new();
         let (logits, _) = m.decoder.forward(prompt, xa, true, None).map_err(merr)?;
         // no-speech probability from the start-of-transcript position
-        let first = logits.get(0).and_then(|l| l.get(0)).and_then(|l| l.to_vec1::<f32>()).map_err(merr)?;
+        let sot = prompt.iter().position(|&id| id == self.tok.sot).unwrap_or(0);
+        let first = logits.get(0).and_then(|l| l.get(sot)).and_then(|l| l.to_vec1::<f32>()).map_err(merr)?;
         let no_speech = self.tok.no_speech.map(|ns| softmax_at(&first, ns as usize)).unwrap_or(0.0);
         let mut cur = Model::last_logits(&logits).map_err(merr)?;
         let mut sum_lp = 0f32;
-        for _ in 0..MAX_TOKENS.min(m.cfg.max_target_positions / 2) {
+        let budget = (m.cfg.max_target_positions / 2).min(m.cfg.max_target_positions.saturating_sub(prompt.len() + 2));
+        for _ in 0..MAX_TOKENS.min(budget) {
             let lp = log_softmax(&cur);
             self.constrain(&mut cur, &seq, Some(50));
             let next = argmax(&cur);
@@ -285,6 +287,7 @@ impl Transcriber for Whisper {
             return Err(SpeechError::Model(format!("the model does not know the language `{}`", language.unwrap_or_default())));
         }
         let mut words: Vec<Word> = Vec::new();
+        let prefix = self.tok.prompt_prefix(&opts.initial_prompt, (m.cfg.max_target_positions / 4).min(64));
         let mut seek = 0usize;
         while seek < content_frames {
             let frac = seek as f32 / content_frames.max(1) as f32;
@@ -298,7 +301,8 @@ impl Transcriber for Whisper {
             if trace {
                 eprintln!("encode {:.3}s", clock.elapsed().as_secs_f64());
             }
-            let mut prompt = vec![self.tok.sot];
+            let mut prompt = prefix.clone();
+            prompt.push(self.tok.sot);
             if self.tok.multilingual() {
                 if language.is_none() {
                     language = Some(self.detect_language(&mut m, &xa)?);

@@ -420,6 +420,7 @@ pub(super) fn defs() -> Vec<EffectDef> {
             ],
         ),
         audio("denoise", "DeNoise", A_NOISE, vec![f("amount", "Amount", 40.0, 0.0, 100.0, "%")]),
+        audio("voice_isolation", "Voice Isolation", A_NOISE, vec![f("amount", "Amount", 0.0, 0.0, 100.0, "%")]),
         audio(
             "dereverb",
             "DeReverb",

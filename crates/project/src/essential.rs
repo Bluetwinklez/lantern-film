@@ -147,6 +147,7 @@ impl Default for Loudness {
 pub struct Repair {
     pub enabled: bool,
     pub noise: Slot,
+    pub voice_isolation: f64,
     pub rumble: Slot,
     pub dehum: Slot,
     /// Mains frequency for DeHum: 50 or 60 Hz.
@@ -160,6 +161,7 @@ impl Default for Repair {
         Repair {
             enabled: true,
             noise: Slot::off(5.0),
+            voice_isolation: 0.0,
             rumble: Slot::off(5.0),
             dehum: Slot::off(5.0),
             hum_hz: 60,
@@ -378,6 +380,7 @@ impl EssentialSound {
             c(&mut s.amount, 0.0, 10.0, 5.0);
         }
         self.repair.hum_hz = if self.repair.hum_hz < 55 { 50 } else { 60 };
+        c(&mut self.repair.voice_isolation, 0.0, 100.0, 0.0);
         self.clarity.enhance_tone = self.clarity.enhance_tone.min(1);
         c(&mut self.ducking.sensitivity, 0.0, 10.0, 6.0);
         c(&mut self.ducking.reduce_db, -40.0, 0.0, -15.0);
@@ -426,6 +429,9 @@ impl EssentialSound {
             }
             if r.noise.on {
                 push("denoise", r.enabled, &[("amount", f(r.noise.amount * 10.0))]);
+            }
+            if k == AudioType::Dialogue && r.voice_isolation > 0.0 {
+                push("voice_isolation", r.enabled, &[("amount", f(r.voice_isolation))]);
             }
             if r.dehum.on {
                 push("dehummer", r.enabled, &[("freq", ParamValue::Choice(u32::from(r.hum_hz == 60))), ("gain", f(-r.dehum.amount * 8.0))]);
@@ -513,7 +519,7 @@ pub fn rumble_cutoff(amount: f64) -> f64 {
 
 /// Canonical processing order of the effects Essential Sound manages.
 pub const EFFECT_ORDER: &[&str] =
-    &["highpass", "denoise", "dehummer", "deesser", "dereverb", "dynamics", "parametric_eq", "speech_enhance", "stereo_width", "studio_reverb"];
+    &["highpass", "denoise", "voice_isolation", "dehummer", "deesser", "dereverb", "dynamics", "parametric_eq", "speech_enhance", "stereo_width", "studio_reverb"];
 
 fn rank(id: &str) -> usize {
     EFFECT_ORDER.iter().position(|e| *e == id).unwrap_or(EFFECT_ORDER.len())

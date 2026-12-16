@@ -907,6 +907,9 @@ pub fn show(app: &mut LanternFilmApp, ctx: &egui::Context) {
         Some("ok") => match run(app, &d) {
             Ok(Some(info)) => d.info["result"] = json!(info),
             Ok(None) => {
+                if d.command == "sequence.transcribe" {
+                    ctx.request_repaint();
+                }
                 app.ui.extras.dialog = None;
                 return;
             }
@@ -962,10 +965,13 @@ fn run(app: &mut LanternFilmApp, d: &ClipDialogDraft) -> Result<Option<String>, 
             if cmd == "markers.addFlashCue" && q["name"].as_str().is_some_and(str::is_empty) {
                 q.as_object_mut().map(|m| m.remove("name"));
             }
-            if cmd == "sequence.transcribe" && q["language"] == "auto" {
-                q.as_object_mut().map(|m| m.remove("language"));
+            if cmd == "sequence.transcribe" {
+                if q["language"] == "auto" {
+                    q.as_object_mut().map(|m| m.remove("language"));
+                }
+                q["wait"] = json!(false);
             }
-            s.execute(cmd, q).map_err(|e| e.to_string())?;
+            s.execute(cmd, q).map_err(|e| crate::i18n::t(&e.to_string()).to_string())?;
             Ok(None)
         }
     }

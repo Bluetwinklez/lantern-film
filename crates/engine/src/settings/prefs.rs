@@ -275,6 +275,8 @@ pub struct MediaAnalysisPrefs {
     pub default_language: String,
     /// Speech model (`transcript.models`).
     pub whisper_model: String,
+    pub transcription_dictionary: String,
+    pub allow_model_downloads: bool,
 }
 
 impl Default for MediaAnalysisPrefs {
@@ -288,6 +290,8 @@ impl Default for MediaAnalysisPrefs {
             language_auto_detect: false,
             default_language: "en".into(),
             whisper_model: lantern_film_speech::models::DEFAULT_MODEL.into(),
+            transcription_dictionary: String::new(),
+            allow_model_downloads: false,
         }
     }
 }

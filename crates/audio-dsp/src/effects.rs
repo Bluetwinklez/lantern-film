@@ -112,6 +112,13 @@ static REGISTRY: &[EffectInfo] = &[
     },
     entry!("dehum", "DeHum", Restoration, DeHum),
     entry!("denoise", "DeNoise", Restoration, DeNoise),
+    EffectInfo {
+        id: "voice_isolation",
+        name: "Voice Isolation",
+        category: Category::Restoration,
+        params: crate::voice_isolation::Bypass::PARAMS,
+        create: crate::voice_isolation::create,
+    },
     entry!("pitch_shifter", "Pitch Shifter", Pitch, PitchShifter),
     entry!("deesser", "DeEsser", Restoration, DeEsser),
     entry!("dereverb", "DeReverb", Restoration, DeReverb),

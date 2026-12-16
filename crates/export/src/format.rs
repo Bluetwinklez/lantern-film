@@ -205,7 +205,11 @@ impl Format {
     /// Whether the crate carries an encoder for the format; the others need one registered at runtime
     /// ([`register_format_probe`]).
     pub fn has_builtin_encoder(self) -> bool {
-        !matches!(self, Format::Hevc | Format::Av1)
+        match self {
+            Format::Hevc => false,
+            Format::Av1 => cfg!(all(feature = "software-av1", not(target_arch = "wasm32"))),
+            _ => true,
+        }
     }
     /// Sound without picture: Waveform Audio, AIFF, AAC Audio, MP3 and FLAC.
     pub fn is_audio_only(self) -> bool {

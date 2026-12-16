@@ -1,10 +1,10 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 use super::*;
 
-/// The catalog file of a language (none for English, the source language).
+/// The catalog file of a language.
 fn catalog_text(l: Language) -> Option<&'static str> {
     match l {
-        Language::En => None,
+        Language::En => Some(include_str!("en.tsv")),
         Language::Ja => Some(include_str!("ja.tsv")),
         Language::Es => Some(include_str!("es.tsv")),
         Language::PtBr => Some(include_str!("pt-br.tsv")),
@@ -48,6 +48,9 @@ fn catalogs_are_well_formed() {
 #[test]
 fn feature_labels_do_not_repeat_another_label() {
     for l in Language::ALL {
+        if l == Language::En {
+            continue;
+        }
         let Some(text) = catalog_text(l) else { continue };
         let code = l.code();
         let (entries, errors) = catalog::parse_entries(text);
@@ -177,6 +180,9 @@ fn missing_translations_report() {
     let strings = interface_strings();
     println!("Missing translations ({} interface strings; each shows in English):", strings.len());
     for l in Language::ALL {
+        if l == Language::En {
+            continue;
+        }
         let Some(text) = catalog_text(l) else { continue };
         let code = l.code();
         let mut missing: Vec<&str> = strings.iter().map(String::as_str).filter(|s| !l.has(s)).collect();

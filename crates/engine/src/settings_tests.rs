@@ -849,7 +849,9 @@ fn auto_transcribe_sequence_clips_do_not_change_opened_documents() {
 fn transcription_without_speech_to_text_says_so() {
     let mut s = Session::default();
     assert_eq!(s.is_enabled("transcript.generate"), crate::transcript::speech_available());
-    assert_eq!(s.is_enabled("transcript.downloadModel"), cfg!(feature = "speech-download"));
+    assert!(!s.is_enabled("transcript.downloadModel"));
+    set(&mut s, "mediaAnalysis.allowModelDownloads", json!(true));
+    assert_eq!(s.is_enabled("transcript.downloadModel"), crate::transcript::download_available());
     if crate::transcript::speech_available() {
         return;
     }

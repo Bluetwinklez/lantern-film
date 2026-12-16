@@ -281,6 +281,13 @@ fn typed_body(ui: &mut egui::Ui, cx: &mut Ctx, st: &EssentialSound, items: &[Tra
                 Section::Loudness => loudness(ui, cx, st, items),
                 Section::Repair => {
                     slot(ui, cx, tl!("Reduce Noise"), "repair.noise", st.repair.noise, on);
+                    if kind == AudioType::Dialogue {
+                        if lantern_film_engine::essential_sound::voice_isolation_available() {
+                            slider(ui, cx, tl!("Voice Isolation"), "repair.voiceIsolation", st.repair.voice_isolation, (0.0, 100.0), 0, "%", on);
+                        } else {
+                            ui.label(egui::RichText::new(tl!("Voice Isolation requires a build with a local model. Reduce Noise is available here.")).color(t.text_dim).size(11.5));
+                        }
+                    }
                     slot(ui, cx, tl!("Reduce Rumble"), "repair.rumble", st.repair.rumble, on);
                     slot(ui, cx, tl!("DeHum"), "repair.dehum", st.repair.dehum, on);
                     choice_row(ui, cx, "repair.humHz", &["50 Hz", "60 Hz"], usize::from(st.repair.hum_hz == 60), on && st.repair.dehum.on, |i| {

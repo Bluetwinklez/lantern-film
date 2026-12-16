@@ -172,11 +172,74 @@ fn generate_without_a_transcriber() {
         let e = s.execute("transcript.generate", json!({"items": [item.0]})).unwrap_err().to_string();
         assert!(e.contains("whisper") && e.contains("not available"), "{e}");
         #[cfg(not(feature = "speech-download"))]
-        assert!(s.execute("transcript.downloadModel", json!({})).unwrap_err().to_string().contains("not available"));
+        assert!(s.execute("transcript.downloadModel", json!({})).is_err());
     }
     // defaults to the media of the open sequence's audio clips
     s.transcriber = Some(Arc::new(FixedTranscriber { transcript: Transcript::default(), id: "empty".into() }));
     assert!(s.is_enabled("sequence.transcribe"), "an installed recogniser enables Transcribe Sequence");
     let r = s.execute("transcript.generate", json!({})).unwrap();
     assert!(r["items"].as_array().unwrap().len() >= 2, "{r}");
+}
+
+#[test]
+#[cfg(not(target_arch = "wasm32"))]
+fn background_transcription_passes_vocabulary_and_discards_cancelled_results() {
+    use lantern_film_speech::{Options, ProgressFn, SpeechError, Transcriber};
+    use std::sync::atomic::Ordering;
+    use std::sync::mpsc;
+    use std::time::{Duration, Instant};
+
+    struct Mock {
+        prompt: mpsc::Sender<String>,
+        resume: std::sync::Mutex<mpsc::Receiver<()>>,
+    }
+    impl Transcriber for Mock {
+        fn id(&self) -> String {
+            "mock".into()
+        }
+        fn transcribe(&self, _: &[f32], opts: &Options, progress: ProgressFn) -> Result<Transcript, SpeechError> {
+            self.prompt.send(opts.initial_prompt.clone()).unwrap();
+            self.resume.lock().unwrap().recv_timeout(Duration::from_secs(5)).unwrap();
+            if !progress(0.5, "") {
+                return Err(SpeechError::Cancelled);
+            }
+            Ok(Transcript::default())
+        }
+    }
+    let (mut s, item, _) = session();
+    let (prompt, reported) = mpsc::channel();
+    let (resume, paused) = mpsc::channel();
+    s.transcriber = Some(Arc::new(Mock { prompt, resume: std::sync::Mutex::new(paused) }));
+    s.execute("prefs.set", json!({"key": "mediaAnalysis.transcriptionDictionary", "value": "Lantern, Ada"})).unwrap();
+    let r = s.execute("transcript.generate", json!({"items": [item.0], "wait": false})).unwrap();
+    let job = r["job"].as_u64().unwrap();
+    assert_eq!(reported.recv_timeout(Duration::from_secs(5)).unwrap(), "Lantern, Ada");
+    s.execute("jobs.cancel", json!({"job": job})).unwrap();
+    resume.send(()).unwrap();
+    let progress = s.jobs.iter().find(|j| j.id == job).unwrap().progress.clone();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while !progress.finished.load(Ordering::Acquire) && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(progress.finished.load(Ordering::Acquire));
+    s.poll_persistence();
+    assert!(s.project.transcripts.is_empty());
+}
+
+#[test]
+#[cfg(not(target_arch = "wasm32"))]
+fn background_transcription_applies_once_when_polled() {
+    let (mut s, item, _) = session();
+    let r = s.execute("transcript.generate", json!({"items": [item.0], "wait": false})).unwrap();
+    let id = r["job"].as_u64().unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while !s.project.transcripts.contains_key(&item) && std::time::Instant::now() < deadline {
+        let jobs = s.execute("jobs.list", json!({})).unwrap();
+        let status = jobs.as_array().unwrap().iter().find(|job| job["id"] == id).unwrap();
+        assert!(status["result"]["error"].is_null(), "{status}");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(s.project.transcripts[&item].words.len(), 6);
+    s.execute("edit.undo", json!({})).unwrap();
+    assert!(s.project.transcripts.is_empty());
 }

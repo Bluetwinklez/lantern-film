@@ -11,7 +11,8 @@
 //! can still bring their own transcript with `transcript.set`).
 
 use std::collections::{BTreeSet, HashSet};
-use std::sync::Arc;
+use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex};
 
 use serde_json::{Value, json};
 
@@ -22,7 +23,7 @@ use lantern_film_speech::{Options, SpeechError, Transcriber};
 use lantern_film_time::{TICKS_PER_SECOND, Tick, TimeRange};
 
 use crate::commands::{CommandSpec, always, bad, bool_p, f64_p, has_seq, str_p, u64_p};
-use crate::{EngineError, Result, Session};
+use crate::{EngineError, Job, Result, Session};
 
 type Run = fn(&mut Session, &Value) -> Result<Value>;
 type Enabled = fn(&Session) -> std::result::Result<(), String>;
@@ -39,6 +40,35 @@ pub fn models_dir() -> Option<std::path::PathBuf> {
 /// Whether this build can transcribe with Whisper (feature `whisper`).
 pub fn speech_available() -> bool {
     lantern_film_speech::available()
+}
+
+pub fn download_available() -> bool {
+    cfg!(all(feature = "speech-download", not(target_arch = "wasm32")))
+}
+
+const DOWNLOAD_LABEL: &str = "Downloading speech model";
+
+pub(super) fn cancel_downloads(s: &Session) {
+    for job in &s.jobs {
+        if job.label == DOWNLOAD_LABEL && !job.progress.finished.load(Ordering::Acquire) {
+            job.progress.cancel.store(true, Ordering::Relaxed);
+        }
+    }
+}
+
+/// A quick setup check. The worker verifies the hashes before loading a model.
+pub fn model_present(s: &Session) -> bool {
+    let Some(model) = lantern_film_speech::models::find(&s.prefs.media_analysis.whisper_model) else { return false };
+    models_dir().is_some_and(|dir| lantern_film_speech::models::files_present(&dir, model))
+}
+
+pub fn selected_model_size(s: &Session) -> Option<u64> {
+    lantern_film_speech::models::find(&s.prefs.media_analysis.whisper_model).map(|m| m.size())
+}
+
+pub fn selected_model_dir(s: &Session) -> Option<std::path::PathBuf> {
+    let model = lantern_film_speech::models::find(&s.prefs.media_analysis.whisper_model)?;
+    Some(lantern_film_speech::models::model_dir(&models_dir()?, model))
 }
 
 /// The words of the active sequence's transcript.
@@ -69,12 +99,14 @@ pub(crate) fn can_transcribe(s: &Session) -> std::result::Result<(), String> {
 }
 
 /// `transcript.downloadModel` can run: built with `speech-download` (#98).
-fn can_download(_: &Session) -> std::result::Result<(), String> {
-    if cfg!(feature = "speech-download") {
-        Ok(())
-    } else {
-        Err("model downloads are not available in this build (built without the `speech-download` feature)".into())
+fn can_download(s: &Session) -> std::result::Result<(), String> {
+    if !download_available() {
+        return Err("Speech model downloads are unavailable in this build.".into());
     }
+    if !s.prefs.media_analysis.allow_model_downloads {
+        return Err("Enable internet model downloads in Media Analysis & Transcription first.".into());
+    }
+    Ok(())
 }
 
 /// The media item behind a project item (subclips resolve to their parent).
@@ -110,40 +142,58 @@ fn targets(s: &Session, p: &Value) -> Vec<ItemId> {
 }
 
 /// Mono 16 kHz audio of a media item (None: no audio).
-fn item_audio(s: &Session, item: ItemId) -> Option<Vec<f32>> {
-    let dur = match &s.project.item(item)?.kind {
-        ItemKind::Media(m) => m.duration(),
-        _ => return None,
-    };
-    let src = s.source(item)?;
+type AudioSource = (lantern_film_media::SharedSource, usize);
+
+fn audio_source(project: &Project, pool: &crate::media_pool::MediaPool, services: &dyn crate::Services, item: ItemId) -> Option<AudioSource> {
+    let ItemKind::Media(media) = &project.item(item)?.kind else { return None };
+    let src = pool.source_for(project, item, services)?;
     if !src.info().has_audio() {
         return None;
     }
-    let sr = lantern_film_speech::SAMPLE_RATE;
-    let len = dur.to_units_floor(sr as i64).max(0) as usize;
-    let buf = src.audio(0, len, sr).ok()?;
-    Some(lantern_film_speech::downmix(&buf.channels))
+    let len = media.duration().to_units_floor(lantern_film_speech::SAMPLE_RATE as i64).max(0) as usize;
+    Some((src, len))
 }
 
 fn speech_err(e: SpeechError) -> EngineError {
     EngineError::Other(e.to_string())
 }
 
-/// The transcriber to use: the installed one, else the named catalogue model.
-fn transcriber(s: &Session, p: &Value) -> Result<Arc<dyn Transcriber>> {
+enum Recognizer {
+    Installed(Arc<dyn Transcriber>),
+    Catalogue(std::path::PathBuf, &'static str),
+}
+
+impl Recognizer {
+    fn load(self) -> Result<Arc<dyn Transcriber>> {
+        match self {
+            Self::Installed(t) => Ok(t),
+            Self::Catalogue(dir, id) => lantern_film_speech::load(&dir, id).map_err(speech_err),
+        }
+    }
+}
+
+/// Resolve the local recognizer without loading weights on the command thread.
+fn transcriber(s: &Session, p: &Value) -> Result<Recognizer> {
     if let Some(t) = &s.transcriber {
-        return Ok(t.clone());
+        return Ok(Recognizer::Installed(t.clone()));
     }
-    // Settings ▸ Media Analysis & Transcription ▸ Speech model
     let model = str_p(p, "model").unwrap_or(&s.prefs.media_analysis.whisper_model);
-    if lantern_film_speech::models::find(model).is_none() {
-        return Err(speech_err(SpeechError::UnknownModel(model.into())));
-    }
-    if !lantern_film_speech::available() {
+    let model = lantern_film_speech::models::find(model).ok_or_else(|| speech_err(SpeechError::UnknownModel(model.into())))?;
+    if !speech_available() {
         return Err(EngineError::Other(NO_SPEECH.into()));
     }
     let dir = models_dir().ok_or_else(|| EngineError::Other("no data directory for speech models".into()))?;
-    lantern_film_speech::load(&dir, model).map_err(speech_err)
+    Ok(Recognizer::Catalogue(dir, model.id))
+}
+
+type Transcripts = Vec<(ItemId, Transcript)>;
+type Generated = (Transcripts, Vec<u64>);
+
+pub(super) struct PendingTranscript {
+    job: Job,
+    project: Arc<Project>,
+    epoch: u64,
+    output: Arc<Mutex<Option<Generated>>>,
 }
 
 fn generate(s: &mut Session, p: &Value) -> Result<Value> {
@@ -151,7 +201,7 @@ fn generate(s: &mut Session, p: &Value) -> Result<Value> {
     if items.is_empty() {
         return Err(bad("transcript.generate", "nothing to transcribe (pass `items`, select clips, or open a sequence with audio)"));
     }
-    let t = transcriber(s, p)?;
+    let recognizer = transcriber(s, p)?;
     // Settings ▸ Media Analysis & Transcription: language (or auto-detect) and speaker labelling
     let ma = &s.prefs.media_analysis;
     let default_language = if ma.language_auto_detect { None } else { Some(ma.default_language.clone()) };
@@ -162,21 +212,69 @@ fn generate(s: &mut Session, p: &Value) -> Result<Value> {
         },
         diarize: bool_p(p, "diarize").unwrap_or(ma.speaker_labeling != "off"),
         max_speakers: u64_p(p, "maxSpeakers").map(|n| n.clamp(1, 32) as usize).unwrap_or(Options::default().max_speakers),
+        initial_prompt: str_p(p, "initialPrompt").unwrap_or(&ma.transcription_dictionary).to_string(),
     };
-    let mut done: Vec<(ItemId, Transcript)> = Vec::new();
+    #[cfg(not(target_arch = "wasm32"))]
+    if bool_p(p, "wait") == Some(false) {
+        if s.transcript_job.is_some() {
+            return Err(EngineError::Other("Transcription is already running.".into()));
+        }
+        let output = Arc::new(Mutex::new(None));
+        let result = output.clone();
+        let total = items.len() as u64 * 1000;
+        let (project, pool, services) = (s.project.clone(), s.media.clone(), s.services.clone());
+        let job = spawn_job(s, "Transcribing audio", total, move |progress| {
+            let generated = recognize(recognizer.load()?, items, |item| audio_source(&project, &pool, &*services, item), &opts, &mut |done| {
+                progress.done.store(done, Ordering::Relaxed);
+                !progress.cancel.load(Ordering::Relaxed)
+            })?;
+            *lock(&result) = Some(generated);
+            Ok(())
+        })?;
+        let id = job.id;
+        s.transcript_job = Some(PendingTranscript { job, project: s.project.clone(), epoch: s.document_epoch, output });
+        return Ok(json!({"job": id}));
+    }
+    let generated = recognize(recognizer.load()?, items, |item| audio_source(&s.project, &s.media, &*s.services, item), &opts, &mut |_| true)?;
+    apply_generated(s, generated)
+}
+
+fn recognize(
+    t: Arc<dyn Transcriber>,
+    items: Vec<ItemId>,
+    source: impl Fn(ItemId) -> Option<AudioSource>,
+    opts: &Options,
+    progress: &mut dyn FnMut(u64) -> bool,
+) -> Result<Generated> {
+    let mut done = Vec::new();
     let mut skipped = Vec::new();
-    for item in items {
-        let Some(audio) = item_audio(s, item) else {
+    for (index, item) in items.into_iter().enumerate() {
+        let start = index as u64 * 1000;
+        if !progress(start) {
+            return Err(speech_err(SpeechError::Cancelled));
+        }
+        let Some(buf) = source(item).and_then(|(src, len)| src.audio(0, len, lantern_film_speech::SAMPLE_RATE).ok()) else {
             skipped.push(item.0);
             continue;
         };
-        let mut tr = t.transcribe(&audio, &opts, &mut |_, _| true).map_err(speech_err)?;
+        let audio = lantern_film_speech::downmix(&buf.channels);
+        if !progress(start) {
+            return Err(speech_err(SpeechError::Cancelled));
+        }
+        let mut tr = t.transcribe(&audio, opts, &mut |fraction, _| progress(start + (fraction.clamp(0.0, 1.0) * 1000.0) as u64)).map_err(speech_err)?;
+        if !progress(start + 1000) {
+            return Err(speech_err(SpeechError::Cancelled));
+        }
         tr.normalize();
         done.push((item, tr));
     }
     if done.is_empty() {
         return Err(EngineError::Other("none of the clips has audio to transcribe".into()));
     }
+    Ok((done, skipped))
+}
+
+fn apply_generated(s: &mut Session, (done, skipped): Generated) -> Result<Value> {
     let report: Vec<Value> = done
         .iter()
         .map(|(i, t)| json!({"item": i.0, "words": t.words.len(), "speakers": t.speakers.len(), "language": t.language, "source": t.source}))
@@ -188,6 +286,76 @@ fn generate(s: &mut Session, p: &Value) -> Result<Value> {
         Ok(())
     })?;
     Ok(json!({"items": report, "skipped": skipped}))
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn spawn_job(s: &mut Session, label: &str, total: u64, work: impl FnOnce(&lantern_film_export::Progress) -> Result<()> + Send + 'static) -> Result<Job> {
+    let id = s.jobs.iter().map(|j| j.id).max().unwrap_or(0) + 1;
+    let job = Job { id, label: label.into(), progress: Default::default(), result: Default::default() };
+    job.progress.total.store(total, Ordering::Relaxed);
+    let worker = job.clone();
+    std::thread::Builder::new()
+        .name(format!("lantern-film-speech-{id}"))
+        .spawn(move || {
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                if worker.progress.cancel.load(Ordering::Relaxed) {
+                    return Err(speech_err(SpeechError::Cancelled));
+                }
+                work(&worker.progress)
+            }))
+            .map_err(|_| "Speech processing stopped unexpectedly.".to_string())
+            .and_then(|r| r.map_err(|e| if worker.progress.cancel.load(Ordering::Relaxed) { "Cancelled".into() } else { e.to_string() }));
+            if let Err(error) = &outcome {
+                *lock(&worker.progress.error) = Some(error.clone());
+            } else {
+                worker.progress.done.store(worker.progress.total.load(Ordering::Relaxed), Ordering::Relaxed);
+            }
+            *lock(&worker.result) = Some(outcome.map(|_| lantern_film_export::Report::default()));
+            worker.progress.finished.store(true, Ordering::Release);
+        })
+        .map_err(|e| EngineError::Other(e.to_string()))?;
+    s.jobs.push(job.clone());
+    Ok(job)
+}
+
+pub(super) fn poll(s: &mut Session) {
+    let Some(pending) = &s.transcript_job else { return };
+    if pending.epoch != s.document_epoch {
+        pending.job.progress.cancel.store(true, Ordering::Relaxed);
+    }
+    if !pending.job.progress.finished.load(Ordering::Acquire) {
+        return;
+    }
+    let Some(pending) = s.transcript_job.take() else { return };
+    if pending.job.progress.cancel.load(Ordering::Relaxed) {
+        *lock(&pending.job.result) = Some(Err("Cancelled".into()));
+        return;
+    }
+    let Some(generated) = lock(&pending.output).take() else { return };
+    let result = if generated.0.iter().any(|(item, _)| {
+        s.project.item(*item).map(|i| &i.kind) != pending.project.item(*item).map(|i| &i.kind)
+            || match (s.project.transcripts.get(item), pending.project.transcripts.get(item)) {
+                (None, None) => false,
+                (Some(a), Some(b)) => !Arc::ptr_eq(a, b),
+                _ => true,
+            }
+    }) {
+        Err(EngineError::Other("Audio or transcript changed during transcription. Run transcription again.".into()))
+    } else {
+        apply_generated(s, generated)
+    };
+    match result {
+        Ok(_) => s.sync_persistence(),
+        Err(e) => {
+            let error = e.to_string();
+            *lock(&pending.job.progress.error) = Some(error.clone());
+            *lock(&pending.job.result) = Some(Err(error));
+        }
+    }
 }
 
 /// Enabled audio placements, including media inside nested sequences, without recursive walks.
@@ -448,19 +616,30 @@ fn models(_: &mut Session, _: &Value) -> Result<Value> {
 
 /// Download a catalogue model into `<data dir>/models` (feature `speech-download`). Hosts show
 /// the size, source and licence (`transcript.models`) and ask before running this.
-fn download_model(_: &mut Session, p: &Value) -> Result<Value> {
+fn download_model(s: &mut Session, p: &Value) -> Result<Value> {
     let id = str_p(p, "model").unwrap_or(lantern_film_speech::models::DEFAULT_MODEL);
     let m = lantern_film_speech::models::find(id).ok_or_else(|| speech_err(SpeechError::UnknownModel(id.into())))?;
     let dir = models_dir().ok_or_else(|| EngineError::Other("no data directory for speech models".into()))?;
-    #[cfg(feature = "speech-download")]
+    #[cfg(all(feature = "speech-download", not(target_arch = "wasm32")))]
     {
-        lantern_film_speech::models::download(&dir, m, &mut |_, _, _| true).map_err(speech_err)?;
-        Ok(json!({"model": m.id, "dir": lantern_film_speech::models::model_dir(&dir, m).to_string_lossy()}))
+        if s.jobs.iter().any(|j| j.label == DOWNLOAD_LABEL && !j.progress.finished.load(Ordering::Acquire)) {
+            return Err(EngineError::Other("A speech model download is already running.".into()));
+        }
+        let path = lantern_film_speech::models::model_dir(&dir, m);
+        let job = spawn_job(s, DOWNLOAD_LABEL, m.size(), move |progress| {
+            lantern_film_speech::models::download(&dir, m, &mut |done, total, _| {
+                progress.total.store(total, Ordering::Relaxed);
+                progress.done.store(done, Ordering::Relaxed);
+                !progress.cancel.load(Ordering::Relaxed)
+            })
+            .map_err(speech_err)
+        })?;
+        Ok(json!({"job": job.id, "model": m.id, "dir": path.to_string_lossy()}))
     }
-    #[cfg(not(feature = "speech-download"))]
+    #[cfg(not(all(feature = "speech-download", not(target_arch = "wasm32"))))]
     {
-        let _ = (m, dir);
-        Err(EngineError::Other("model downloads are not available in this build (built without the `speech-download` feature)".into()))
+        let _ = (s, m, dir);
+        Err(EngineError::Other("Speech model downloads are unavailable in this build.".into()))
     }
 }
 
@@ -470,7 +649,7 @@ pub fn commands() -> Vec<CommandSpec> {
             "transcript.generate",
             "Transcribe…",
             &["Sequence", "Transcript"],
-            r#"{"items":[id]?,"model":"whisper-base"?,"language":"en|auto"?,"diarize":bool?,"maxSpeakers":n?}"#,
+            r#"{"items":[id]?,"model":"whisper-base"?,"language":"en|auto"?,"diarize":bool?,"maxSpeakers":n?,"initialPrompt":str?,"wait":bool?}"#,
             can_transcribe,
             generate,
             true,
@@ -488,7 +667,7 @@ pub fn commands() -> Vec<CommandSpec> {
         spec("transcript.inspect", "Inspect Transcript", &[], r#"{"paragraphGapSeconds":f?}"#, always, inspect, false),
         spec("transcript.search", "Search Transcript", &[], r#"{"query":str}"#, always, search, false),
         spec("transcript.models", "List Speech Models", &[], "{}", always, models, false),
-        spec("transcript.downloadModel", "Download Speech Model", &[], r#"{"model":"whisper-base"?}"#, can_download, download_model, true),
+        spec("transcript.downloadModel", "Download Speech Model", &[], r#"{"model":"whisper-base"?}"#, can_download, download_model, false),
         spec("transcript.select", "Mark Selected Text", &[], r#"{"from":word,"to":word?}"#, has_transcript, select, true),
         spec("transcript.extract", "Extract Selected Text", &[], r#"{"from":word,"to":word?}"#, has_transcript, |s, p| extract_or_lift(s, p, true), true),
         spec("transcript.lift", "Lift Selected Text", &[], r#"{"from":word,"to":word?}"#, has_transcript, |s, p| extract_or_lift(s, p, false), true),

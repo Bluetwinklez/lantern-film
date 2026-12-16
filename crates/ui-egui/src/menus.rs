@@ -271,6 +271,21 @@ pub fn invoke_command(app: &mut LanternFilmApp, ctx: &egui::Context, id: &str, m
     // can neither see nor close a dialog, so the engine command runs with what was given, and
     // Sequence Settings… answers the settings it would have shown.
     let menu = !app.engine_call;
+    if menu && matches!(id, "transcript.generate" | "sequence.transcribe")
+        && app.session.transcriber.is_none()
+        && !(lantern_film_engine::transcript::speech_available() && lantern_film_engine::transcript::model_present(&app.session))
+        && params.get("model").is_none()
+    {
+        return crate::panels::settings::open(app, "mediaAnalysis");
+    }
+    if menu && id == "transcript.generate" {
+        if params.is_null() {
+            params = json!({});
+        }
+        if let Some(object) = params.as_object_mut() {
+            object.entry("wait").or_insert(json!(false));
+        }
+    }
     if !menu && id == "sequence.settings" && (params.is_null() || params.as_object().is_some_and(|m| m.is_empty())) {
         lantern_film_engine::find_command(id).map_or(Ok(()), |c| (c.enabled)(&app.session))?;
         let seq = app.session.execute("sequence.inspect", json!({})).map_err(|e| e.to_string())?;
@@ -806,6 +821,11 @@ pub fn invoke_command(app: &mut LanternFilmApp, ctx: &egui::Context, id: &str, m
     }
     let save_path = params.get("path").and_then(Value::as_str).map(str::to_string);
     let r = app.session.execute(id, params).map_err(|e| e.to_string());
+    if matches!(id, "transcript.generate" | "sequence.transcribe" | "transcript.downloadModel")
+        && r.as_ref().is_ok_and(|v| v["job"].is_u64())
+    {
+        ctx.request_repaint();
+    }
     if let Err(e) = &r {
         app.ui.status = e.clone();
     }

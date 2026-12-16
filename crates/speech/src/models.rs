@@ -223,6 +223,12 @@ pub fn installed(models_dir: &Path, m: &ModelInfo) -> bool {
     m.files.iter().all(|f| valid_file(&d.join(f.name), f))
 }
 
+/// Inexpensive setup hint. `installed` still verifies every hash before use.
+pub fn files_present(models_dir: &Path, m: &ModelInfo) -> bool {
+    let dir = model_dir(models_dir, m);
+    m.files.iter().all(|f| std::fs::metadata(dir.join(f.name)).is_ok_and(|meta| meta.is_file() && meta.len() == f.size))
+}
+
 /// Bytes still to download for `m` (files already present are skipped).
 pub fn missing_bytes(models_dir: &Path, m: &ModelInfo) -> u64 {
     let d = model_dir(models_dir, m);
@@ -238,7 +244,7 @@ pub fn shared_tokenizer_sha() -> &'static str {
 #[cfg(feature = "download")]
 pub type DownloadProgress<'a> = &'a mut dyn FnMut(u64, u64, &str) -> bool;
 
-/// Download the missing files of `m` into `models_dir/<id>/`: each file streams into `<name>.part`,
+/// Download the missing files of `m` into `models_dir/<id>/`: each file streams into a unique temporary file,
 /// its SHA-256 is checked, then it is renamed into place. A wrong checksum deletes the part file
 /// and fails. Pure Rust TLS (rustls + RustCrypto) with the operating system's certificate
 /// verifier.
@@ -253,58 +259,74 @@ pub fn download(models_dir: &Path, m: &ModelInfo, progress: DownloadProgress) ->
 #[cfg(feature = "download")]
 pub fn download_files(dir: &Path, files: &[ModelFile], progress: DownloadProgress) -> Result<(), crate::SpeechError> {
     use crate::SpeechError;
-    use std::io::{Read, Write};
     if let Some(file) = files.iter().find(|file| !valid_name(file.name)) {
         return Err(SpeechError::Download(format!("invalid model artifact name: {:?}", file.name)));
     }
+    let mut missing = Vec::new();
+    for f in files {
+        if !progress(0, 0, f.name) {
+            return Err(SpeechError::Cancelled);
+        }
+        if !valid_file(&dir.join(f.name), f) {
+            missing.push(f);
+        }
+    }
+    if missing.is_empty() {
+        return Ok(());
+    }
     std::fs::create_dir_all(dir)?;
-    let total: u64 = files.iter().filter(|f| !valid_file(&dir.join(f.name), f)).map(|f| f.size).sum();
+    let total: u64 = missing.iter().map(|f| f.size).sum();
     let agent = agent();
     let mut done = 0u64;
-    for f in files {
-        let dest = dir.join(f.name);
-        if valid_file(&dest, f) {
-            continue;
+    for f in missing {
+        if !progress(done, total, f.name) {
+            return Err(SpeechError::Cancelled);
         }
-        let part = dir.join(format!("{}.part", f.name));
         let resp = agent.get(f.url).call().map_err(|e| SpeechError::Download(format!("{}: {e}", f.url)))?;
         let mut body = resp.into_body();
-        let mut reader = body.as_reader();
-        let mut out = std::io::BufWriter::new(std::fs::File::create(&part)?);
-        let mut hasher = sha2::Sha256::new();
-        let mut buf = vec![0u8; 1 << 20];
-        let mut got = 0u64;
-        loop {
-            let n = reader.read(&mut buf).map_err(|e| SpeechError::Download(format!("{}: {e}", f.name)))?;
-            if n == 0 {
-                break;
-            }
-            hasher.update(&buf[..n]);
-            out.write_all(&buf[..n])?;
-            got += n as u64;
-            if !progress(done + got, total, f.name) {
-                drop(out);
-                let _ = std::fs::remove_file(&part);
-                return Err(SpeechError::Cancelled);
-            }
-        }
-        out.flush()?;
-        drop(out);
-        let sha: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        if sha != f.sha256 || got != f.size {
-            let _ = std::fs::remove_file(&part);
-            return Err(SpeechError::Download(format!("{}: checksum mismatch (got {sha}, {got} bytes; expected {}, {} bytes)", f.name, f.sha256, f.size)));
-        }
-        std::fs::rename(&part, &dest)?;
+        store_artifact(dir, f, &mut body.as_reader(), &mut |got| progress(done + got, total, f.name))?;
         done += f.size;
     }
     Ok(())
 }
 
 #[cfg(feature = "download")]
+fn store_artifact(dir: &Path, f: &ModelFile, reader: &mut dyn std::io::Read, progress: &mut dyn FnMut(u64) -> bool) -> Result<(), crate::SpeechError> {
+    use crate::SpeechError;
+    use std::io::Write;
+    let mut part = tempfile::NamedTempFile::new_in(dir)?;
+    let mut hasher = sha2::Sha256::new();
+    let mut buf = vec![0u8; 1 << 16];
+    let mut got = 0u64;
+    while progress(got) {
+        let n = reader.read(&mut buf)?;
+        if n == 0 {
+            let sha = format!("{:x}", hasher.finalize());
+            if got != f.size || !sha.eq_ignore_ascii_case(f.sha256) {
+                return Err(SpeechError::Download(format!("{}: checksum or size mismatch", f.name)));
+            }
+            if !progress(got) {
+                break;
+            }
+            part.flush()?;
+            part.persist(dir.join(f.name)).map_err(|e| e.error)?;
+            return Ok(());
+        }
+        got += n as u64;
+        if got > f.size {
+            return Err(SpeechError::Download(format!("{}: size exceeds the catalogue entry", f.name)));
+        }
+        hasher.update(&buf[..n]);
+        part.write_all(&buf[..n])?;
+    }
+    Err(SpeechError::Cancelled)
+}
+
+#[cfg(feature = "download")]
 fn agent() -> ureq::Agent {
     let provider = std::sync::Arc::new(rustls_rustcrypto::provider());
     ureq::Agent::config_builder()
+        .https_only(true)
         .tls_config(
             ureq::tls::TlsConfig::builder()
                 .provider(ureq::tls::TlsProvider::Rustls)
@@ -313,6 +335,8 @@ fn agent() -> ureq::Agent {
                 .build(),
         )
         .timeout_connect(Some(std::time::Duration::from_secs(30)))
+        .timeout_recv_response(Some(std::time::Duration::from_secs(30)))
+        .timeout_per_read(Some(std::time::Duration::from_secs(30)))
         .build()
         .into()
 }
@@ -320,6 +344,24 @@ fn agent() -> ureq::Agent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[cfg(feature = "download")]
+    fn download_rejects_mismatched_digest_and_cleans_cancelled_parts() {
+        let root = tempfile::tempdir().unwrap();
+        let f = ModelFile {
+            name: "artifact",
+            url: "https://example.invalid/artifact",
+            sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            size: 3,
+        };
+        let run = |bytes: &[u8], progress: &mut dyn FnMut(u64) -> bool| store_artifact(root.path(), &f, &mut std::io::Cursor::new(bytes), progress);
+        assert!(matches!(run(b"bad", &mut |_| true), Err(crate::SpeechError::Download(_))));
+        assert_eq!(run(b"abc", &mut |bytes| bytes == 0), Err(crate::SpeechError::Cancelled));
+        assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 0);
+        run(b"abc", &mut |_| true).unwrap();
+        assert_eq!(std::fs::read(root.path().join(f.name)).unwrap().as_slice(), b"abc");
+    }
 
     #[test]
     fn catalogue_is_pinned_and_checksummed() {

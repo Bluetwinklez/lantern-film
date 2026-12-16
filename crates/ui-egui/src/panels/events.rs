@@ -176,7 +176,7 @@ pub fn progress(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
             let err = j["result"]["error"].as_str();
             let status = match (done, err) {
                 (true, Some(e)) if e.to_ascii_lowercase().contains("cancel") => tl!("Cancelled").to_string(),
-                (true, Some(e)) => tlf!("Failed: {e}", e),
+                (true, Some(e)) => tlf!("Failed: {e}", e = crate::i18n::t(e)),
                 (true, None) => tl!("Done").to_string(),
                 (false, _) => texts.get(&format!("job.{id}"), now, || {
                     let s = j["status"].as_str().unwrap_or("");

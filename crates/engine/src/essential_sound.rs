@@ -121,6 +121,10 @@ fn clip_json(s: &Session, it: &TrackItem, track: &str) -> Value {
     })
 }
 
+pub fn voice_isolation_available() -> bool {
+    lantern_film_audio_dsp::voice_isolation::available()
+}
+
 fn inspect(s: &mut Session, p: &Value) -> Result<Value> {
     let clips = targets(s, p);
     let mut out = Vec::new();
@@ -144,6 +148,7 @@ fn inspect(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({
         "clips": out,
         "type": kind,
+        "voiceIsolationAvailable": voice_isolation_available(),
         "presets": AudioType::ALL.iter().map(|t| (t.label().to_string(), json!(by_type(*t)))).collect::<serde_json::Map<_, _>>(),
         "sections": AudioType::ALL.iter().map(|t| (t.label().to_string(), json!(t.sections().iter().map(|s| s.label()).collect::<Vec<_>>()))).collect::<serde_json::Map<_, _>>(),
         "targets": AudioType::ALL.iter().map(|t| (t.label().to_string(), json!(s.prefs.audio.loudness_target(*t)))).collect::<serde_json::Map<_, _>>(),

@@ -1407,7 +1407,7 @@ fn a_time_left_reads_like_a_clock() {
 }
 
 #[test]
-fn av1_is_an_mp4_format_that_needs_a_registered_encoder() {
+fn av1_is_an_mp4_format_with_optional_software_encoding() {
     for name in ["av1", "AV1", "av01"] {
         assert_eq!(Format::from_name(name), Some(Format::Av1), "{name}");
     }
@@ -1431,12 +1431,17 @@ fn av1_is_an_mp4_format_that_needs_a_registered_encoder() {
     assert!(e.to_string().contains("two-pass"), "{e}");
     let e = ExportSettings { bitrate_mode: BitrateMode::Crf, ..a.clone() }.validate().unwrap_err();
     assert!(e.to_string().contains("no CRF mode"), "{e}");
-    assert!(!Format::Av1.has_builtin_encoder());
-    assert!(!available(Format::Av1), "nothing registered an encoder for it");
+    assert_eq!(available(Format::Av1), Format::Av1.has_builtin_encoder());
     let (p, seq, m) = matte([0.0, 0.0, 1.0, 1.0], 160, 96, None);
     let sc = Scratch::new("av1-missing");
-    let err = export(&p, seq, &ExportSettings { path: sc.path("x.mp4"), include_audio: false, ..a.clone() }, &m, &Progress::default()).unwrap_err().to_string();
-    assert!(err.contains("AV1") && err.contains("encoder not available"), "{err}");
+    let output = export(&p, seq, &ExportSettings { path: sc.path("x.mp4"), include_audio: false, ..a }, &m, &Progress::default());
+    if Format::Av1.has_builtin_encoder() {
+        let report = output.unwrap();
+        assert!(report.frames > 0 && report.bytes > 0);
+    } else {
+        let err = output.unwrap_err().to_string();
+        assert!(err.contains("AV1") && err.contains("encoder not available"), "{err}");
+    }
 }
 
 #[test]

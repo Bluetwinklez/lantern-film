@@ -574,32 +574,24 @@ fn transcript(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
         let c = rect.center();
         icons::paint(ui.painter(), Rect::from_center_size(c - vec2(0.0, 70.0), vec2(40.0, 40.0)), Icon::Captions, t.text_dim);
         ui.painter().text(c - vec2(0.0, 30.0), Align2::CENTER_CENTER, tl!("Transcribe sequence"), Tokens::semibold(16.0), t.text);
-        let available = lantern_film_speech_available(app);
+        let available = app.session.transcriber.is_some()
+            || (lantern_film_engine::transcript::speech_available() && lantern_film_engine::transcript::model_present(&app.session));
         let note = if available {
             tl!("Speech-to-text turns the dialogue into editable text.")
         } else {
-            tl!("This build has no speech-to-text; import a transcript with transcript.set.")
+            tl!("Set up an offline speech model to generate a transcript.")
         };
         ui.painter().text(c - vec2(0.0, 8.0), Align2::CENTER_CENTER, note, Tokens::ui(12.0), t.text_dim);
         let r = Rect::from_center_size(c + vec2(0.0, 26.0), vec2(200.0, 26.0));
-        // without speech-to-text the button is shown disabled: it looked ready and a click did
-        // nothing visible (the refusal only flashed in the status bar, #2402)
-        let resp = ui.interact(r, egui::Id::unique("text.transcript.generate"), if available { Sense::click() } else { Sense::hover() });
-        let fill = match (available, resp.hovered()) {
-            (false, _) => t.separator,
-            (true, true) => t.accent_hover,
-            (true, false) => t.accent,
-        };
+        let resp = ui.interact(r, egui::Id::unique("text.transcript.generate"), Sense::click());
+        let fill = if resp.hovered() { t.accent_hover } else { t.accent };
+        let label = if available { tl!("Transcribe") } else { tl!("Set Up Transcription") };
         ui.painter().rect_filled(r, 13.0, fill);
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, tl!("Transcribe"), Tokens::semibold(12.0), if available { Color32::WHITE } else { t.text_dim });
-        app.auto.add("text.transcript.generate", r, "Transcribe");
-        if let Some(e) = app.auto.elements.last_mut() {
-            e.enabled = Some(available);
-        }
-        if available && resp.clicked() {
-            actions.push(("transcript.generate".into(), json!({})));
-        } else if !available {
-            resp.on_hover_text(note);
+        ui.painter().text(r.center(), Align2::CENTER_CENTER, label, Tokens::semibold(12.0), Color32::WHITE);
+        app.auto.add("text.transcript.generate", r, label);
+        if resp.clicked() {
+            let command = if available { "transcript.generate" } else { "app.settings.mediaAnalysis" };
+            actions.push((command.into(), json!({})));
         }
         run(app, ui, actions);
         return;
@@ -681,10 +673,6 @@ fn transcript(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
         }
     });
     run(app, ui, actions);
-}
-
-fn lantern_film_speech_available(app: &LanternFilmApp) -> bool {
-    app.session.transcriber.is_some() || lantern_film_engine::transcript::speech_available()
 }
 
 /// The track style controls in `r`, wrapping onto more rows when they don't fit; returns the
@@ -786,7 +774,7 @@ fn run(app: &mut LanternFilmApp, ui: &egui::Ui, actions: Vec<(String, Value)>) {
     let ctx = ui.ctx().clone();
     for (cmd, p) in actions {
         if let Err(e) = crate::menus::invoke(app, &ctx, &cmd, p) {
-            app.ui.status = e;
+            app.ui.status = crate::i18n::t(&e).into();
         }
     }
 }

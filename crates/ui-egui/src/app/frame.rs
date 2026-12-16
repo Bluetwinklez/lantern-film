@@ -166,12 +166,14 @@ impl LanternFilmApp {
                 self.play(1.0);
             }
         }
+        if running.is_some() || self.session.transcription_pending() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(150));
+        }
         let job = running?;
         if job.label.starts_with("Rendering ") && !job.label.contains("audio") && self.watched_render.is_none_or(|w| w.0 != job.id) {
             let from = self.session.active_sequence().and_then(|q| q.mark_in).unwrap_or(Tick::ZERO);
             self.watched_render = Some((job.id, from));
         }
-        ctx.request_repaint_after(std::time::Duration::from_millis(150));
         Some(job)
     }
 
@@ -200,7 +202,7 @@ impl LanternFilmApp {
             old => {
                 let verb = if job.label == "Opening Project" {
                     tl!("Opening Project").to_string()
-                } else if job.label.starts_with("Rendering") {
+                } else if job.label.starts_with("Rendering") || matches!(job.label.as_str(), "Transcribing audio" | "Downloading speech model") {
                     crate::i18n::t(&job.label).to_string()
                 } else {
                     tl!("Exporting").to_string()
@@ -223,7 +225,7 @@ impl LanternFilmApp {
         let k = 3.5;
         p.line_segment([cancel.center() - egui::vec2(k, k), cancel.center() + egui::vec2(k, k)], egui::Stroke::new(1.4, c));
         p.line_segment([cancel.center() + egui::vec2(-k, k), cancel.center() + egui::vec2(k, -k)], egui::Stroke::new(1.4, c));
-        self.auto.add("status.job.cancel", cancel, &format!("Cancel {}", job.label));
+        self.auto.add("status.job.cancel", cancel, &tlf!("Cancel {job}", job = crate::i18n::t(&job.label)));
         self.auto.add("status.job.progress", bar, &left);
         if resp.on_hover_text(tl!("Cancel")).clicked() {
             job.progress.cancel.store(true, Ordering::Relaxed);

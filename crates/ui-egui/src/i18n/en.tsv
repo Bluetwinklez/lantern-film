@@ -1,0 +1,29 @@
+# English source strings added for Wave 3. Other English labels use the source text directly.
+	Custom vocabulary (comma-separated)	Custom vocabulary (comma-separated)
+	Allow speech model downloads over the internet	Allow speech model downloads over the internet
+	Set up an offline speech model to generate a transcript.	Set up an offline speech model to generate a transcript.
+	Set Up Transcription	Set Up Transcription
+	This build cannot generate transcripts. To use an existing transcript, import it with the transcript.set command.	This build cannot generate transcripts. To use an existing transcript, import it with the transcript.set command.
+	Transcription runs on this device. Downloading a model sends no project audio.	Transcription runs on this device. Downloading a model sends no project audio.
+	Local speech model folder: {path}	Local speech model folder: {path}
+	Speech model downloads are unavailable in this build.	Speech model downloads are unavailable in this build.
+	Save these preferences before downloading the selected model.	Save these preferences before downloading the selected model.
+	Download Selected Model ({size})	Download Selected Model ({size})
+	Speech model download started. See Progress to cancel.	Speech model download started. See Progress to cancel.
+	The selected model is on this device. Its files are verified before use.	The selected model is on this device. Its files are verified before use.
+	Enable internet model downloads in Media Analysis & Transcription first.	Enable internet model downloads in Media Analysis & Transcription first.
+	A speech model download is already running.	A speech model download is already running.
+	Transcription is already running.	Transcription is already running.
+	Speech processing stopped unexpectedly.	Speech processing stopped unexpectedly.
+	Transcribing audio	Transcribing audio
+	Downloading speech model	Downloading speech model
+	Audio or transcript changed during transcription. Run transcription again.	Audio or transcript changed during transcription. Run transcription again.
+	Cancel {job}	Cancel {job}
+	AV1 is unavailable. A desktop build with software AV1 support can export it on the CPU.	AV1 is unavailable. A desktop build with software AV1 support can export it on the CPU.
+	Software AV1 (CPU)	Software AV1 (CPU)
+	Software AV1 requires dimensions between 16 and 8192 pixels.	Software AV1 requires dimensions between 16 and 8192 pixels.
+	Software AV1 requires one-pass variable bitrate.	Software AV1 requires one-pass variable bitrate.
+	Software AV1 requires a matching SDR frame.	Software AV1 requires a matching SDR frame.
+	Software AV1 emitted an invalid bitstream packet.	Software AV1 emitted an invalid bitstream packet.
+	Voice Isolation	Voice Isolation
+	Voice Isolation requires a build with a local model. Reduce Noise is available here.	Voice Isolation requires a build with a local model. Reduce Noise is available here.

@@ -72,9 +72,7 @@ fn combo_tips(
     chosen
 }
 
-/// Why a format cannot be exported on this machine, or None when it can. H.265 and AV1 have no
-/// software encoder: without a hardware one (NVENC on NVIDIA, VideoToolbox on macOS) they are
-/// greyed out with the reason, instead of failing at export time.
+/// Why a format cannot be exported on this machine, or None when it can.
 fn unavailable_why(format: Format) -> Option<&'static str> {
     if lantern_film_engine::export::available(format) {
         return None;
@@ -83,7 +81,7 @@ fn unavailable_why(format: Format) -> Option<&'static str> {
         Format::Hevc => tl!(
             "H.265 (HEVC) needs a hardware encoder (NVENC on NVIDIA GPUs, VideoToolbox on macOS); none was found on this machine, and Lantern Film has no software H.265 encoder yet. Choose H.264 or ProRes instead."
         ),
-        Format::Av1 => tl!("AV1 needs a hardware encoder; none was found on this machine, and Lantern Film has no software AV1 encoder yet."),
+        Format::Av1 => tl!("AV1 is unavailable. A desktop build with software AV1 support can export it on the CPU."),
         _ => tl!("Not supported by Lantern Film's encoders yet"),
     })
 }
@@ -318,7 +316,7 @@ pub(super) fn settings_column(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect:
                 }
             });
             row(ui, &t, tl!("Format"), |ui| {
-                // a format without an encoder here says why: H.265 and AV1 have hardware encoders only
+                // Explain unavailable formats before the user selects one.
                 let labels: Vec<(String, Option<&str>)> = Format::ALL.iter().map(|f| (f.label().to_string(), unavailable_why(*f))).collect();
                 if let Some(i) = combo_why(ui, &mut reg, "export.format", ex.settings.format.label(), &labels, ui.available_width() - 4.0) {
                     let f = Format::ALL[i];
@@ -505,12 +503,13 @@ fn video_section(ui: &mut egui::Ui, reg: &mut Reg, s: &mut ExportSettings, t: &T
     }
     match s.video_format() {
         f @ (Format::H264 | Format::Hevc | Format::Av1) => {
-            // H.265 and AV1: hardware encoders only (one profile, level chosen by the encoder)
             let hevc = f != Format::H264;
+            let software_av1 = f == Format::Av1 && Format::Av1.has_builtin_encoder();
             if hevc {
                 if f == Format::Av1 {
                     row(ui, t, tl!("Profile"), |ui| ui.label(tl!("Main (8-bit)")));
-                    row(ui, t, tl!("Encoder"), |ui| ui.label(tl!("Hardware (AV1 has no software encoder)")));
+                    let encoder = if software_av1 { tl!("Software AV1 (CPU)") } else { tl!("Hardware") };
+                    row(ui, t, tl!("Encoder"), |ui| ui.label(encoder));
                 } else {
                     // the hardware encoder writes Main (8-bit 4:2:0), or Main 10 for HDR sequences where it can; level chosen by the encoder
                     let label = match (lantern_film_engine::export::hdr_available(Format::Hevc), seq_hdr && !s.sdr) {
@@ -546,8 +545,10 @@ fn video_section(ui: &mut egui::Ui, reg: &mut Reg, s: &mut ExportSettings, t: &T
             row(ui, t, tl!("Bitrate Encoding"), |ui| {
                 // a hardware encoder has one pass and no constant-quality mode: H.265 offers neither
                 let o = [BitrateMode::Cbr, BitrateMode::Vbr1Pass, BitrateMode::Vbr2Pass, BitrateMode::Crf];
-                let labels: Vec<(String, bool)> =
-                    o.iter().map(|m| (m.label().to_string(), !(hevc && matches!(m, BitrateMode::Vbr2Pass | BitrateMode::Crf)))).collect();
+                let labels: Vec<(String, bool)> = o.iter().map(|m| {
+                    let enabled = if software_av1 { *m == BitrateMode::Vbr1Pass } else { !(hevc && matches!(m, BitrateMode::Vbr2Pass | BitrateMode::Crf)) };
+                    (m.label().to_string(), enabled)
+                }).collect();
                 if let Some(i) = combo(ui, reg, "export.video.bitrateMode", s.bitrate_mode.label(), &labels, 140.0) {
                     s.bitrate_mode = o[i];
                 }
@@ -575,7 +576,7 @@ fn video_section(ui: &mut egui::Ui, reg: &mut Reg, s: &mut ExportSettings, t: &T
                         s.bitrate_kbps = (mbps * 1000.0).round() as u32;
                     }
                 });
-                if s.bitrate_mode != BitrateMode::Cbr {
+                if s.bitrate_mode != BitrateMode::Cbr && !software_av1 {
                     row(ui, t, tl!("Maximum Bitrate"), |ui| {
                         let mut mbps = s.max_bitrate_kbps.unwrap_or(s.bitrate_kbps * 3 / 2) as f64 / 1000.0;
                         if drag(ui, reg, "export.video.max", &mut mbps, DragOptions { range: 0.1..=1000.0, speed: 0.1, suffix: " Mbps", decimals: 1 }) {
@@ -600,7 +601,6 @@ fn video_section(ui: &mut egui::Ui, reg: &mut Reg, s: &mut ExportSettings, t: &T
             // The system's hardware encoder where there is one (VideoToolbox on macOS, NVENC on NVIDIA
             // GPUs on Windows, VA-API on Linux); everything it does not take (two-pass, HDR, MXF) and
             // every machine without one keeps the built-in encoder.
-            // H.265 and AV1 have only hardware encoders: choosing the format is the opt-in.
             if !hevc {
                 row(ui, t, "Hardware Encoding", |ui| {
                     let mut on = s.hardware_encoding == HardwareEncoding::Auto;

@@ -76,11 +76,13 @@ pub struct Options {
     pub diarize: bool,
     /// Upper bound for the number of speakers found.
     pub max_speakers: usize,
+    /// Optional vocabulary hints for recognizers that support a text prompt.
+    pub initial_prompt: String,
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Self { language: None, diarize: true, max_speakers: 6 }
+        Self { language: None, diarize: true, max_speakers: 6, initial_prompt: String::new() }
     }
 }
 

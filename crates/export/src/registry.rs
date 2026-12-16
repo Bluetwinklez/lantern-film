@@ -34,6 +34,10 @@ pub type PrepareAhead = std::sync::Arc<dyn Fn(&EncoderFrame) + Send + Sync>;
 pub trait VideoEncoder: Send {
     /// MP4/MOV sample entry (codec config) — may only be complete after the first frame.
     fn sample_entry(&self) -> SampleEntry;
+    /// Container configuration learned from packets generated after the muxer opened.
+    fn final_sample_entry(&self) -> Option<SampleEntry> {
+        None
+    }
     fn timescale(&self) -> u32;
     fn encode(&mut self, frame: &EncoderFrame) -> Result<Vec<EncodedPacket>>;
     fn flush(&mut self) -> Result<Vec<EncodedPacket>>;
@@ -87,7 +91,17 @@ pub type AudioEncoderFactory = fn(format: Format, sample_rate: u32, channels: u3
 
 pub(crate) fn video_factories() -> &'static RwLock<Vec<EncoderFactory>> {
     static F: OnceLock<RwLock<Vec<EncoderFactory>>> = OnceLock::new();
-    F.get_or_init(|| RwLock::new(vec![h264_factory, prores_factory, dnx_factory, apv_factory, mjpeg_factory]))
+    F.get_or_init(|| {
+        RwLock::new(vec![
+            h264_factory,
+            prores_factory,
+            dnx_factory,
+            apv_factory,
+            mjpeg_factory,
+            #[cfg(all(feature = "software-av1", not(target_arch = "wasm32")))]
+            crate::software_av1::factory,
+        ])
+    })
 }
 
 pub(crate) fn audio_factories() -> &'static RwLock<Vec<AudioEncoderFactory>> {

@@ -18,6 +18,8 @@ pub struct Tokenizer {
     /// Special (added) tokens by content and by id.
     special: HashMap<String, u32>,
     special_by_id: HashMap<u32, String>,
+    vocabulary: HashMap<Vec<u8>, u32>,
+    merges: HashMap<(u32, u32), (usize, u32)>,
     pub eot: u32,
     pub sot: u32,
     pub transcribe: u32,
@@ -58,9 +60,23 @@ impl Tokenizer {
         }
         let max = usize::try_from(max).map_err(|_| bad("vocab id is too large"))?;
         let mut bytes = vec![Vec::new(); max + 1];
+        let mut vocabulary = HashMap::new();
         for (tok, id) in vocab {
             let id = id.as_u64().ok_or_else(|| bad("vocab id"))? as usize;
             bytes[id] = tok.chars().filter_map(|c| table.get(&c).copied()).collect();
+            vocabulary.insert(bytes[id].clone(), id as u32);
+        }
+        let mut merges = HashMap::new();
+        if let Some(entries) = v["model"]["merges"].as_array() {
+            for (rank, entry) in entries.iter().enumerate() {
+                let pair = entry.as_str().and_then(|s| s.split_once(' ')).or_else(|| Some((entry.get(0)?.as_str()?, entry.get(1)?.as_str()?)));
+                let Some((a, b)) = pair else { continue };
+                if let (Some(left), Some(right), Some(merged)) = (vocab.get(a), vocab.get(b), vocab.get(&format!("{a}{b}")))
+                    && let (Some(left), Some(right), Some(merged)) = (left.as_u64(), right.as_u64(), merged.as_u64())
+                {
+                    merges.insert((left as u32, right as u32), (rank, merged as u32));
+                }
+            }
         }
         let mut special = HashMap::new();
         let mut special_by_id = HashMap::new();
@@ -91,7 +107,38 @@ impl Tokenizer {
             bytes,
             special,
             special_by_id,
+            vocabulary,
+            merges,
         })
+    }
+
+    /// Byte-level BPE for vocabulary hints. Feed ordinary tokens only and cap the prompt
+    /// before allocating work. A leading space matches the training text's word boundaries.
+    pub fn prompt_prefix(&self, text: &str, max_tokens: usize) -> Vec<u32> {
+        let Some(&start) = self.special.get("<|startofprev|>") else { return Vec::new() };
+        if max_tokens < 2 {
+            return Vec::new();
+        }
+        let mut prompt = vec![start];
+        let bounded = text.floor_char_boundary(text.len().min(1024));
+        for word in text[..bounded].split_whitespace() {
+            let mut tokens: Vec<u32> =
+                std::iter::once(b' ').chain(word.bytes()).filter_map(|byte| self.vocabulary.get(&[byte][..]).copied().filter(|&id| id < self.eot)).collect();
+            while let Some((index, (_, merged))) = tokens
+                .windows(2)
+                .enumerate()
+                .filter_map(|(i, pair)| self.merges.get(&(pair[0], pair[1])).copied().map(|m| (i, m)))
+                .filter(|(_, (_, merged))| *merged < self.eot)
+                .min_by_key(|(_, (rank, _))| *rank)
+            {
+                tokens.splice(index..index + 2, [merged]);
+            }
+            if prompt.len() + tokens.len() > max_tokens {
+                break;
+            }
+            prompt.extend(tokens);
+        }
+        if prompt.len() == 1 { Vec::new() } else { prompt }
     }
 
     pub fn multilingual(&self) -> bool {
@@ -123,6 +170,30 @@ impl Tokenizer {
     /// end-of-text and the timestamps).
     pub fn non_text_specials(&self) -> Vec<u32> {
         self.special.values().copied().filter(|&id| id != self.eot && id < self.timestamp_begin).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Tokenizer;
+
+    #[test]
+    fn vocabulary_prompt_uses_merges_and_respects_its_token_budget() {
+        let tokenizer = Tokenizer::from_json(
+            r#"{
+            "model": {"vocab":{"Ġ":0,"A":1,"d":2,"a":3,"ĠA":4,"da":5,"ĠAda":6},
+                      "merges":["Ġ A",["d","a"],"ĠA da"]},
+            "added_tokens":[
+                {"content":"<|endoftext|>","id":10},{"content":"<|startoftranscript|>","id":11},
+                {"content":"<|transcribe|>","id":12},{"content":"<|startofprev|>","id":13},
+                {"content":"<|notimestamps|>","id":14},{"content":"<|0.00|>","id":15}
+            ]
+        }"#,
+        )
+        .unwrap();
+        assert_eq!(tokenizer.prompt_prefix("Ada Ada", 3), [13, 6, 6]);
+        assert_eq!(tokenizer.prompt_prefix("Ada Ada", 2), [13, 6]);
+        assert!(tokenizer.prompt_prefix("  ", 64).is_empty());
     }
 }
 

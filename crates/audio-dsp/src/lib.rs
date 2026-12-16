@@ -38,6 +38,7 @@ pub mod resample;
 mod smooth;
 pub mod stretch;
 pub mod sync;
+pub mod voice_isolation;
 
 pub use effects::{Category, EffectInfo, create_effect, effect_info, effects};
 pub use loudness::{LoudnessMeter, normalize_gain_db};

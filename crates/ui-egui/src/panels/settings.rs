@@ -772,6 +772,42 @@ fn custom(app: &mut LanternFilmApp, ui: &mut Ui, d: &mut SettingsDraft, name: &s
             note(ui, &t, &tlf!("Decoded frames held for the monitors and thumbnails: {used} of {budget}.", used = mb(used as u64), budget = mb(budget as u64)));
             note(ui, &t, tl!("Lantern Film keeps the rest of the RAM free for other applications."));
         }
+        "speechModels" => {
+            use lantern_film_engine::transcript;
+            if !transcript::speech_available() {
+                note(ui, &t, tl!("This build cannot generate transcripts. To use an existing transcript, import it with the transcript.set command."));
+            } else {
+                note(ui, &t, tl!("Transcription runs on this device. Downloading a model sends no project audio."));
+                if let Some(dir) = transcript::selected_model_dir(&app.session) {
+                    note(ui, &t, &tlf!("Local speech model folder: {path}", path = dir.display()));
+                }
+                let model = &app.session.prefs.media_analysis.whisper_model;
+                let allowed = app.session.prefs.media_analysis.allow_model_downloads;
+                if !transcript::download_available() {
+                    note(ui, &t, tl!("Speech model downloads are unavailable in this build."));
+                } else if get(&d.values, "mediaAnalysis.whisperModel").as_str() != Some(model.as_str())
+                    || get(&d.values, "mediaAnalysis.allowModelDownloads").as_bool() != Some(allowed)
+                {
+                    note(ui, &t, tl!("Save these preferences before downloading the selected model."));
+                } else if let Some(bytes) = transcript::selected_model_size(&app.session) {
+                    let label = tlf!("Download Selected Model ({size})", size = mb(bytes));
+                    let resp = ui.add_enabled(allowed, egui::Button::new(&label));
+                    app.auto.add("settings.speechModels.download", resp.rect, &label);
+                    if resp.clicked() {
+                        match app.session.execute("transcript.downloadModel", json!({"model": model})) {
+                            Ok(_) => {
+                                app.ui.status = tl!("Speech model download started. See Progress to cancel.").into();
+                                ui.ctx().request_repaint();
+                            }
+                            Err(e) => app.ui.status = crate::i18n::t(&e.to_string()).to_string(),
+                        }
+                    }
+                }
+                if transcript::model_present(&app.session) {
+                    note(ui, &t, tl!("The selected model is on this device. Its files are verified before use."));
+                }
+            }
+        }
         "mediaCacheInfo" => {
             if d.cache_info.is_null() {
                 d.cache_info = app.session.execute("mediaCache.info", json!({})).unwrap_or(json!({}));
