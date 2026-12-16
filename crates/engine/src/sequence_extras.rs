@@ -21,7 +21,7 @@ use lantern_film_project::{ClipId, ItemKind, Label, Marker, MarkerId, MarkerKind
 use lantern_film_time::{Tick, TimeRange};
 use serde_json::{Value, json};
 
-use crate::commands::{CommandSpec, bad, bool_p, f64_p, has_seq, marker_color_p, sequence_time_p, str_p, u64_p};
+use crate::commands::{CommandSpec, bad, bool_p, f64_p, has_seq, marker_color_p, sequence_time_p, str_p, track_p, u64_p};
 use crate::{EngineError, Result, Session};
 
 type Run = fn(&mut Session, &Value) -> Result<Value>;
@@ -41,6 +41,16 @@ fn spec(
 
 pub(crate) fn commands() -> Vec<CommandSpec> {
     vec![
+        spec("sequence.renameTrack", "Rename Track", &[], None, r#"{"track":id|"V1"|"A1","name":str}"#, has_seq, rename_track),
+        spec(
+            "sequence.moveTrack",
+            "Move Track",
+            &[],
+            None,
+            r#"{"kind":"video"|"audio","from_index":n,"to_index":n}"#,
+            has_seq,
+            move_track,
+        ),
         spec(
             "sequence.applyDefaultTransitionsToSelection",
             "Apply Default Transitions to Selection",
@@ -89,6 +99,49 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
             add_flash_cue,
         ),
     ]
+}
+
+fn rename_track(s: &mut Session, p: &Value) -> Result<Value> {
+    let cmd = "sequence.renameTrack";
+    let id = track_p(s, p, "track", cmd)?.ok_or_else(|| bad(cmd, "need `track`"))?;
+    let name = str_p(p, "name").map(str::trim).filter(|name| !name.is_empty()).ok_or_else(|| bad(cmd, "need a non-empty `name`"))?;
+    let q = s.active_sequence().ok_or(EngineError::NoSequence)?;
+    if q.track(id).is_some_and(|track| track.name != name) {
+        s.edit_sequence("Rename Track", |q, _, _| {
+            q.track_mut(id).ok_or_else(|| bad(cmd, "no such track"))?.name = name.to_string();
+            Ok(())
+        })?;
+    }
+    Ok(json!({"track": id.0, "name": name}))
+}
+
+fn move_track(s: &mut Session, p: &Value) -> Result<Value> {
+    let cmd = "sequence.moveTrack";
+    let kind = match str_p(p, "kind") {
+        Some("video") => TrackKind::Video,
+        Some("audio") => TrackKind::Audio,
+        _ => return Err(bad(cmd, "`kind` must be video or audio")),
+    };
+    let q = s.active_sequence().ok_or(EngineError::NoSequence)?;
+    let tracks = q.tracks(kind);
+    let index = |key| {
+        u64_p(p, key)
+            .and_then(|n| usize::try_from(n).ok())
+            .filter(|&n| n < tracks.len())
+            .ok_or_else(|| bad(cmd, format!("`{key}` must be an existing zero-based track index")))
+    };
+    let (from, to) = (index("from_index")?, index("to_index")?);
+    let id = tracks[from].id;
+    if from != to {
+        s.edit_sequence("Move Track", |q, _, _| {
+            // Move the whole track: clip links, mixer routing and targeting refer to stable IDs.
+            let tracks = q.tracks_mut(kind);
+            let track = tracks.remove(from);
+            tracks.insert(to, track);
+            Ok(())
+        })?;
+    }
+    Ok(json!({"track": id.0, "index": to}))
 }
 
 // ---------------------------------------------------------------------------------------------

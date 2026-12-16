@@ -217,6 +217,13 @@ fn small_button(app: &mut LanternFilmApp, ui: &mut egui::Ui, id: &str, label: &s
     r.clicked()
 }
 
+fn preset_label(name: &str) -> &str {
+    match name {
+        lantern_film_engine::shortcuts::BLADE_EDITING_PRESET => tl!("Blade Editing"),
+        _ => name,
+    }
+}
+
 fn header(app: &mut LanternFilmApp, ui: &mut egui::Ui, t: &Tokens) {
     let presets = app.session.execute("shortcuts.presets", json!({})).unwrap_or_default();
     let active = presets["active"].as_str().unwrap_or("").to_string();
@@ -225,14 +232,16 @@ fn header(app: &mut LanternFilmApp, ui: &mut egui::Ui, t: &Tokens) {
     let custom: Vec<String> = presets["custom"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_string)).collect();
     ui.horizontal(|ui| {
         ui.label(RichText::new(tl!("Preset:")).size(13.0).color(t.text_dim));
-        let shown = if modified { tlf!("{active} (modified)", active) } else { active.clone() };
+        let shown_name = preset_label(&active);
+        let shown = if modified { tlf!("{active} (modified)", active = shown_name) } else { shown_name.to_string() };
         let r = crate::legacy_dropdown::Dropdown::from_id_salt("shortcuts-preset").width(280.0).selected_text(shown).show_ui(ui, |ui| {
             for name in builtin.iter().chain(custom.iter()) {
-                let r = ui.selectable_label(*name == active && !modified, name);
-                app.auto.add(&format!("shortcuts.preset.{name}"), r.rect, name);
+                let shown_name = preset_label(name);
+                let r = ui.selectable_label(*name == active && !modified, shown_name);
+                app.auto.add(&format!("shortcuts.preset.{name}"), r.rect, shown_name);
                 if r.clicked() {
                     exec(app, "shortcuts.loadPreset", json!({"name": name}));
-                    app.shortcut_editor.message = tlf!("Loaded “{name}”", name);
+                    app.shortcut_editor.message = tlf!("Loaded “{name}”", name = shown_name);
                 }
             }
         });

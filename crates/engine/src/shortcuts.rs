@@ -62,7 +62,8 @@ pub const DEFAULT_PRESET: &str = "Lantern Film Default";
 pub const PREMIERE_PRESET: &str = "Premiere Pro Compatible";
 pub const FCP_PRESET: &str = "Final Cut Pro Compatible";
 pub const AVID_PRESET: &str = "Avid Media Composer Compatible";
-pub const BUILTIN_PRESETS: [&str; 4] = [DEFAULT_PRESET, PREMIERE_PRESET, FCP_PRESET, AVID_PRESET];
+pub const BLADE_EDITING_PRESET: &str = "Blade Editing";
+pub const BUILTIN_PRESETS: [&str; 5] = [DEFAULT_PRESET, PREMIERE_PRESET, FCP_PRESET, AVID_PRESET, BLADE_EDITING_PRESET];
 
 const FILE_FORMAT: &str = "filmcraft-keyboard-shortcuts";
 const DIR_NAME: &str = "Keyboard Shortcuts";
@@ -624,6 +625,10 @@ impl Shortcuts {
             PREMIERE_PRESET => presets::premiere(),
             FCP_PRESET => presets::FINAL_CUT.to_vec(),
             AVID_PRESET => presets::AVID.to_vec(),
+            BLADE_EDITING_PRESET => presets::BLADE_EDITING
+                .iter()
+                .map(|&(command, keys, panel)| (command, if keys == "Ctrl+B" && !p.is_mac() { "Cmd+B" } else { keys }, panel))
+                .collect(),
             _ => return None,
         };
         self.apply_table(&mut b, &table);

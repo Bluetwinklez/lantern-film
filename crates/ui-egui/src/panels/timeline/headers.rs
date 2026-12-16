@@ -42,8 +42,11 @@ pub(super) fn draw_headers(app: &mut LanternFilmApp, ui: &mut egui::Ui, seq: &Se
     let tg = app.session.targeting();
     let mut actions: Vec<(String, Value)> = Vec::new();
     let mut vo_action = None;
+    let mut reorder_line = None;
     // a command picked in a track header's menu, run after the headers are drawn
     let mut header_menu: Option<(String, Value)> = None;
+    let rename_id = ui.id().with(("track-rename", app.session.document_epoch, app.session.state.active_sequence));
+    let mut rename = ui.ctx().data_mut(|d| d.remove_temp::<TrackRename>(rename_id));
     // right-click on the empty part of the header column (above the top video track, below the last
     // audio track) offers the dialogs; each track's header, added after it, keeps its own menu
     let column = Rect::from_min_max(pos2(rect.min.x, vclip.min.y), pos2(rect.min.x + hw, aclip.max.y));
@@ -162,9 +165,75 @@ pub(super) fn draw_headers(app: &mut LanternFilmApp, ui: &mut egui::Ui, seq: &Se
         }
         // 4. upper line icons
         header_line_buttons(app, ui, seq, r, tr, visible, hrect, &label, t, &mut actions, &mut vo_action);
-        // 5. name on the lower line (or inline when short)
-        if hrect.height() >= 40.0 {
-            p.text(pos2(hrect.min.x + 94.0, hrect.min.y + 34.0), Align2::LEFT_CENTER, &tr.name, Tokens::ui(11.0), t.text_dim);
+        // Keep the height shortcut on blank header space. The name and the grip take precedence.
+        let toggle_height = Rect::from_min_max(pos2(hrect.min.x + 90.0, hrect.min.y + 26.0), hrect.max).intersect(visible);
+        if toggle_height.is_positive()
+            && rename.as_ref().is_none_or(|edit| edit.track != r.track)
+            && ui.interact(toggle_height, egui::Id::unique(("hdr", r.track.0)), Sense::click()).double_clicked()
+        {
+            let h = if r.kind == TrackKind::Video { &mut app.ui.timeline.video_track_h } else { &mut app.ui.timeline.audio_track_h };
+            *h = if *h < 50.0 { 64.0 } else { 30.0 };
+        }
+        let tall = hrect.height() >= 40.0;
+        // Use the lower line on tall tracks and the gap before Sync Lock on compact tracks.
+        let handle = if tall {
+            Rect::from_min_max(
+                pos2(hrect.max.x - 23.0, hrect.min.y + 26.0),
+                pos2(hrect.max.x - 4.0, (hrect.min.y + 43.0).min(hrect.max.y - 4.0)),
+            )
+        } else {
+            Rect::from_min_max(pos2(hrect.min.x + 85.0, hrect.min.y + 4.0), pos2(hrect.min.x + 93.0, hrect.max.y - 4.0))
+        };
+        let grip_rect = handle.intersect(visible);
+        let grip = ui.interact(grip_rect, rename_id.with(("move", r.track.0)), Sense::click_and_drag()).on_hover_text(tl!("Drag to Reorder Track"));
+        if grip_rect.is_positive() {
+            app.auto.add(&format!("timeline.track.{label}.move"), grip_rect, tl!("Drag to Reorder Track"));
+        }
+        for y in [-3.0, 0.0, 3.0] {
+            let c = handle.center() + vec2(0.0, y);
+            p.line_segment([c - vec2(3.0, 0.0), c + vec2(3.0, 0.0)], Stroke::new(1.0, t.text_dim));
+        }
+        let primary = egui::PointerButton::Primary;
+        if grip.hovered() || grip.dragged_by(primary) {
+            ui.ctx().set_cursor_icon(if grip.dragged_by(primary) { CursorIcon::Grabbing } else { CursorIcon::Grab });
+        }
+        if (grip.dragged_by(primary) || grip.drag_stopped_by(primary))
+            && let Some(pointer) = ui.input(|i| i.pointer.interact_pos())
+            && pointer.x >= hrect.min.x && pointer.x <= hrect.max.x
+            && clip_rect.min.y <= pointer.y && pointer.y < clip_rect.max.y
+            && let Some(dest) = rows.iter().find(|row| row.kind == r.kind && row.rect.min.y <= pointer.y && pointer.y < row.rect.max.y)
+            && dest.index != r.index
+        {
+            let y = if (r.kind == TrackKind::Video) == (dest.index > r.index) { dest.rect.min.y } else { dest.rect.max.y };
+            reorder_line = Some((y, clip_rect.min.y, clip_rect.max.y));
+            if grip.drag_stopped_by(primary) {
+                let kind = if r.kind == TrackKind::Video { "video" } else { "audio" };
+                actions.push(("sequence.moveTrack".into(), json!({"kind": kind, "from_index": r.index, "to_index": dest.index})));
+            }
+        }
+        let name_rect = Rect::from_min_max(
+            pos2(hrect.min.x + 94.0, hrect.min.y + if tall { 25.0 } else { 3.0 }),
+            pos2(hrect.max.x - 24.0, (hrect.min.y + if tall { 43.0 } else { 21.0 }).min(hrect.max.y - 3.0)),
+        );
+        if rename.as_ref().is_some_and(|edit| edit.track == r.track) {
+            app.auto.add(&format!("timeline.track.{label}.rename"), name_rect.intersect(visible), tl!("Rename Track"));
+            if let Some(edit) = &mut rename
+                && rename_field(ui, name_rect, visible, rename_id.with(r.track.0), edit, &mut actions)
+            {
+                rename = None;
+            }
+        } else if tall {
+            let hit = name_rect.intersect(visible);
+            p.with_clip_rect(hit).text(pos2(name_rect.min.x, name_rect.center().y), Align2::LEFT_CENTER, &tr.name, Tokens::ui(11.0), t.text_dim);
+            let name = ui.interact(hit, rename_id.with(("name", r.track.0)), Sense::click()).on_hover_text(tl!("Rename Track"));
+            app.auto.add(&format!("timeline.track.{label}.name"), hit, tl!("Rename Track"));
+            if name.double_clicked() {
+                rename = Some(TrackRename::new(tr));
+                ui.ctx().request_repaint();
+            }
+        } else if grip.double_clicked() {
+            rename = Some(TrackRename::new(tr));
+            ui.ctx().request_repaint();
         }
         // resize track height by dragging the header's bottom edge, or the outer edge of the top video
         // track or the last audio track, which also reaches into the empty space past it
@@ -188,15 +257,10 @@ pub(super) fn draw_headers(app: &mut LanternFilmApp, ui: &mut egui::Ui, seq: &Se
                 *h = (*h + d).clamp(22.0, 220.0);
             }
         }
-        let resp = ui.interact(
-            Rect::from_min_max(pos2(hrect.min.x + 90.0, hrect.min.y + 26.0), hrect.max).intersect(visible),
-            egui::Id::unique(("hdr", r.track.0)),
-            Sense::click(),
-        );
-        if resp.double_clicked() {
-            let h = if r.kind == TrackKind::Video { &mut app.ui.timeline.video_track_h } else { &mut app.ui.timeline.audio_track_h };
-            *h = if *h < 50.0 { 64.0 } else { 30.0 };
-        }
+    }
+    if let Some((y, top, bottom)) = reorder_line {
+        let clip = Rect::from_min_max(pos2(column.min.x, top), pos2(column.max.x, bottom));
+        ui.painter().with_clip_rect(clip).line_segment([pos2(column.min.x, y), pos2(column.max.x, y)], Stroke::new(2.0, t.accent));
     }
     // column separator
     ui.painter().line_segment([pos2(rect.min.x + hw - 0.5, vclip.min.y), pos2(rect.min.x + hw - 0.5, aclip.max.y + MASTER_H)], Stroke::new(1.0, t.separator));
@@ -205,10 +269,70 @@ pub(super) fn draw_headers(app: &mut LanternFilmApp, ui: &mut egui::Ui, seq: &Se
             app.ui.status = e.to_string();
         }
     }
-    run_track_menu(app, ui, header_menu);
+    if let Some((cmd, params)) = &header_menu
+        && cmd == "sequence.renameTrack"
+    {
+        rename = params["track"].as_u64().and_then(|id| seq.track(super::TrackId(id))).map(TrackRename::new);
+        ui.ctx().request_repaint();
+    } else {
+        run_track_menu(app, ui, header_menu);
+    }
+    if let Some(edit) = rename.filter(|e| rows.iter().any(|r| r.track == e.track && (if r.kind == TrackKind::Video { vclip } else { aclip }).intersects(r.rect))) {
+        ui.ctx().data_mut(|d| d.insert_temp(rename_id, edit));
+    }
     if let Some(a) = vo_action {
         crate::panels::voiceover::run(app, &ui.ctx().clone(), a);
     }
+}
+
+#[derive(Clone)]
+struct TrackRename {
+    track: super::TrackId,
+    name: String,
+    focus: bool,
+}
+
+impl TrackRename {
+    fn new(track: &lantern_film_project::Track) -> Self {
+        Self { track: track.id, name: track.name.clone(), focus: true }
+    }
+}
+
+fn rename_field(ui: &mut egui::Ui, rect: Rect, visible: Rect, id: egui::Id, edit: &mut TrackRename, actions: &mut Vec<(String, Value)>) -> bool {
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+    child.set_clip_rect(visible.intersect(ui.clip_rect()));
+    let response = crate::widgets::accessible_name(
+        child.put(
+            rect,
+            egui::TextEdit::singleline(&mut edit.name).id(id).font(Tokens::ui(11.0)).desired_width(rect.width()).margin(vec2(2.0, 1.0)),
+        ),
+        tl!("Rename Track"),
+    );
+    if edit.focus {
+        response.request_focus();
+        if !response.has_focus() {
+            ui.ctx().request_repaint();
+            return false;
+        }
+        edit.focus = false;
+        let mut state = egui::text_edit::TextEditState::load(ui.ctx(), id).unwrap_or_default();
+        state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(edit.name.chars().count()))));
+        state.store(ui.ctx(), id);
+        ui.ctx().request_repaint();
+        return false;
+    }
+    if crate::framework::escape_pressed(ui.ctx()) {
+        response.surrender_focus();
+        return true;
+    }
+    if response.lost_focus() {
+        let name = edit.name.trim();
+        if !name.is_empty() {
+            actions.push(("sequence.renameTrack".into(), json!({"track": edit.track.0, "name": name})));
+        }
+        return true;
+    }
+    false
 }
 
 /// A track header's upper line: sync-lock, then output enable for a video track, or mute,

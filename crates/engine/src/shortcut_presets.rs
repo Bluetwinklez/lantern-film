@@ -9,6 +9,16 @@
 
 pub type Entry = (&'static str, &'static str, &'static str);
 
+pub const BLADE_EDITING: &[Entry] = &[
+    ("tool.razor", "B", ""),
+    ("tool.selection", "A", ""),
+    ("sequence.addEdit", "Ctrl+B", ""),
+    ("playback.reverse", "J", ""),
+    ("playback.stop", "K", ""),
+    ("playback.forward", "L", ""),
+    ("view.zoomToSequence", "Shift+Z", ""),
+];
+
 /// Lantern Film additions to the per-command defaults: panel-specific shortcuts.
 pub const LANTERN_FILM_PANEL: &[Entry] = &[
     ("project.delete", "Backspace", "Project"),

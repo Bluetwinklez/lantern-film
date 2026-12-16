@@ -393,6 +393,26 @@ fn default_keymaps_have_no_conflicts_on_any_platform() {
 }
 
 #[test]
+fn blade_editing_keys_are_conflict_free() {
+    use crate::shortcuts::BLADE_EDITING_PRESET;
+    let mut s = Session::default();
+    // Register the frontend commands supplied by the preset.
+    let external = crate::shortcut_presets::BLADE_EDITING.iter()
+        .filter(|&&(id, _, _)| crate::find_command(id).is_none())
+        .map(|&(id, _, _)| CommandInfo::new(id, id, &[], None))
+        .collect();
+    s.shortcuts.register_external(external);
+    for p in [Platform::Mac, Platform::Windows, Platform::Linux] {
+        s.shortcuts.bindings = s.shortcuts.builtin_for(BLADE_EDITING_PRESET, p).unwrap();
+        assert!(s.shortcuts.conflicts(p).is_empty(), "{p:?}: {:?}", s.shortcuts.conflicts(p));
+        for &(id, keys, _) in crate::shortcut_presets::BLADE_EDITING {
+            let key = Chord::parse_for(keys, p).unwrap();
+            assert_eq!(s.shortcuts.resolve(&key, Some("Timeline"), p).map(|b| b.command.as_str()), Some(id));
+        }
+    }
+}
+
+#[test]
 fn a_preset_named_active_does_not_replace_the_active_set() {
     let dir = temp_dir("active-name");
     let mut s = Shortcuts::new();

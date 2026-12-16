@@ -207,6 +207,7 @@ fn track_header_menu(app: &mut LanternFilmApp, ui: &mut egui::Ui, label: &str, t
     let after = if video { json!({"video": 1, "audio": 0, "videoAfter": label}) } else { json!({"video": 0, "audio": 1, "audioAfter": label}) };
     item(ui, "addTrack", tl!("Add Track"), "sequence.addTracks", after);
     item(ui, "addTracks", tl!("Add Tracks…"), "sequence.addTracks", json!({}));
+    item(ui, "renameTrack", tl!("Rename Track"), "sequence.renameTrack", json!({"track": track.0}));
     ui.separator();
     item(ui, "deleteTrack", tl!("Delete Track"), "sequence.deleteTrack", json!({"track": track.0}));
     item(ui, "deleteTracks", tl!("Delete Tracks…"), "sequence.deleteTracks", json!({}));

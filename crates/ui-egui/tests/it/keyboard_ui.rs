@@ -7,7 +7,7 @@ use std::sync::mpsc::channel;
 use crate::support::{Drive, build, builder, demo_session, driver, start};
 use lantern_film_engine::Session;
 use lantern_film_engine::shortcut_presets as presets;
-use lantern_film_engine::shortcuts::{PREMIERE_PRESET, Platform};
+use lantern_film_engine::shortcuts::{BLADE_EDITING_PRESET, PREMIERE_PRESET, Platform};
 use lantern_film_ui_egui::LanternFilmApp;
 use lantern_film_ui_egui::control::ControlRequest;
 use serde_json::{Value, json};
@@ -70,6 +70,20 @@ fn new_ids() -> Vec<String> {
     let mut v: Vec<String> = lantern_film_engine::keyboard::commands().iter().map(|c| c.id.to_string()).collect();
     v.extend(lantern_film_ui_egui::panels::keyboard::COMMANDS.iter().map(|c| c.id.to_string()));
     v
+}
+
+#[test]
+fn blade_editing_preset_switches_tools_from_the_timeline() {
+    use lantern_film_ui_egui::state::Tool;
+
+    let mut d = Driver::new();
+    d.exec("shortcuts.loadPreset", json!({"name": BLADE_EDITING_PRESET}));
+    assert!(d.app().session.shortcuts.conflicts(Platform::current()).is_empty());
+    d.focus("Timeline");
+    d.key("B");
+    assert_eq!(d.app().ui.tool, Tool::Razor);
+    d.key("A");
+    assert_eq!(d.app().ui.tool, Tool::Selection);
 }
 
 #[test]

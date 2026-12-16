@@ -100,3 +100,31 @@ fn a_right_click_on_a_header_button_opens_the_menu() {
     assert_eq!(serde_json::to_value(q.video_tracks[0].clone()).unwrap(), before, "no button toggled");
     assert!(!q.audio_tracks[0].muted && !q.audio_tracks[0].solo);
 }
+
+#[test]
+fn rename_in_the_header_and_reorder_with_the_grip() {
+    let mut d = Driver::demo();
+    d.ok("ui.set", json!({"timeline": {"videoTrackHeight": 30.0}}));
+    d.wait_for("timeline.track.V2.move");
+    let ids: Vec<_> = d.harness.state().session.active_sequence().unwrap().video_tracks.iter().map(|track| track.id).collect();
+    let (x, y) = header_point(&mut d, "V1");
+    d.ok("ui.click", json!({"x": x, "y": y, "button": "right"}));
+    d.wait_for("timeline.track.V1.menu.renameTrack");
+    d.click_settle("timeline.track.V1.menu.renameTrack", 3);
+    d.wait_for("timeline.track.V1.rename");
+    d.ok("ui.type", json!({"text": "Interviews"}));
+    d.ok("ui.key", json!({"key": "Enter"}));
+    d.wait_until("track rename", |d| d.harness.state().session.active_sequence().unwrap().video_tracks[0].name == "Interviews");
+
+    d.wait_until("rename field closes", |d| !d.has("timeline.track.V1.rename"));
+    let from = d.expect_rect("timeline.track.V1.move");
+    let to = d.expect_rect("timeline.track.V2.move");
+    let x = (from[0] + from[2] / 2.0) as f32;
+    let y = (from[1] + from[3] / 2.0) as f32;
+    let dy = (to[1] + to[3] / 2.0) as f32 - y;
+    crate::support::pointer_drag_by(&mut d, egui::pos2(x, y), 0.0, dy, 6, 3);
+    d.wait_until("track reorder", |d| d.harness.state().session.active_sequence().unwrap().video_tracks[0].id == ids[1]);
+    let q = d.harness.state().session.active_sequence().unwrap();
+    assert_eq!((q.video_tracks[0].id, q.video_tracks[1].id), (ids[1], ids[0]));
+    assert_eq!(q.video_tracks[1].name, "Interviews");
+}

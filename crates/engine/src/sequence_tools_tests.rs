@@ -32,6 +32,34 @@ fn place(s: &mut Session, item: u64, track: &str, at: i64, source_in: i64, frame
     r["clips"].as_array().unwrap().iter().map(|c| c.as_u64().unwrap()).collect()
 }
 
+#[test]
+fn rename_and_move_track_keep_audio_routing_and_linked_clips() {
+    let (mut s, item) = fresh();
+    s.execute("sequence.addTracks", json!({"video": 0, "audio": 1, "submix": 2})).unwrap();
+    let clips = place(&mut s, item, "V1", 0, 0, 24);
+    assert_eq!(clips.len(), 2);
+    s.execute("mixer.setStrip", json!({"strip": "A1", "output": "S1", "solo": true, "muted": true})).unwrap();
+    s.execute("mixer.addSend", json!({"strip": "A1", "target": "S2", "levelDb": -6.0})).unwrap();
+    s.execute("mixer.addInsert", json!({"strip": "A1", "effect": "dynamics"})).unwrap();
+    s.execute("timeline.setTrack", json!({"track": "A1", "locked": true})).unwrap();
+    let before = s.active_sequence().unwrap().clone();
+    s.execute("sequence.renameTrack", json!({"track": "A1", "name": " Dialogue "})).unwrap();
+    let renamed = s.active_sequence().unwrap().clone();
+    assert_eq!(renamed.audio_tracks[0].name, "Dialogue");
+    s.execute("sequence.moveTrack", json!({"kind": "audio", "from_index": 0, "to_index": 1})).unwrap();
+    let q = s.active_sequence().unwrap();
+    assert_eq!(q.audio_tracks[1], renamed.audio_tracks[0]);
+    assert_eq!(q.audio_tracks[0], renamed.audio_tracks[1]);
+    assert_eq!(q.video_tracks, renamed.video_tracks);
+    assert_eq!(q.submix_tracks, renamed.submix_tracks);
+    assert!(s.execute("sequence.moveTrack", json!({"kind": "audio", "from_index": 1, "to_index": 999})).is_err());
+    s.execute("sequence.moveTrack", json!({"kind": "audio", "from_index": 1, "to_index": 1})).unwrap();
+    assert_eq!(s.undo().as_deref(), Some("Move Track"));
+    assert_eq!(*s.active_sequence().unwrap(), renamed);
+    assert_eq!(s.undo().as_deref(), Some("Rename Track"));
+    assert_eq!(*s.active_sequence().unwrap(), before);
+}
+
 fn ids() -> Vec<&'static str> {
     command_specs().iter().map(|c| c.id).collect()
 }
