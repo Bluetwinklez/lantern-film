@@ -46,7 +46,8 @@ pub(super) fn draw_headers(app: &mut LanternFilmApp, ui: &mut egui::Ui, seq: &Se
     // a command picked in a track header's menu, run after the headers are drawn
     let mut header_menu: Option<(String, Value)> = None;
     let rename_id = ui.id().with(("track-rename", app.session.document_epoch, app.session.state.active_sequence));
-    let mut rename = ui.ctx().data_mut(|d| d.remove_temp::<TrackRename>(rename_id));
+    // egui takes the stored value with Default. An absent edit defaults to None.
+    let mut rename = ui.ctx().data_mut(|d| d.remove_temp::<Option<TrackRename>>(rename_id)).flatten();
     // right-click on the empty part of the header column (above the top video track, below the last
     // audio track) offers the dialogs; each track's header, added after it, keeps its own menu
     let column = Rect::from_min_max(pos2(rect.min.x, vclip.min.y), pos2(rect.min.x + hw, aclip.max.y));
@@ -278,7 +279,7 @@ pub(super) fn draw_headers(app: &mut LanternFilmApp, ui: &mut egui::Ui, seq: &Se
         run_track_menu(app, ui, header_menu);
     }
     if let Some(edit) = rename.filter(|e| rows.iter().any(|r| r.track == e.track && (if r.kind == TrackKind::Video { vclip } else { aclip }).intersects(r.rect))) {
-        ui.ctx().data_mut(|d| d.insert_temp(rename_id, edit));
+        ui.ctx().data_mut(|d| d.insert_temp(rename_id, Some(edit)));
     }
     if let Some(a) = vo_action {
         crate::panels::voiceover::run(app, &ui.ctx().clone(), a);
