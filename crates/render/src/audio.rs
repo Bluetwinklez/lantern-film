@@ -13,9 +13,10 @@
 use std::collections::HashMap;
 
 use lantern_film_audio_dsp::channels::{self as chans, Layout, Mixdown};
+use lantern_film_audio_dsp::resample::resample_variable_rate;
 use lantern_film_frame::AudioBuffer;
 use lantern_film_project::{AudioChannels, Project, Sequence, Track, TrackId, TrackItem};
-use lantern_film_time::{Tick, TimeRange};
+use lantern_film_time::{TICKS_PER_SECOND, Tick, TimeRange};
 
 use crate::mixer::Override;
 use crate::{SourceProvider, transitions};
@@ -409,6 +410,8 @@ fn raw_channels(item: &TrackItem, src: SourceAudio, x0: i64, len: usize, sr: u32
     let remixed = crate::remix::read(item, &|m0, len| src(m0, len), a0 - item_s0, n, sr);
     let buf = if remixed.is_some() {
         remixed
+    } else if item.has_time_remap() {
+        read_time_remapped(item, src, a0, n, sr)
     } else if (speed - 1.0).abs() < 1e-9 && !item.reverse {
         src(src_start_ticks.to_units_floor(sr as i64), n)
     } else if let Some(stretched) = crate::stretch::applies(item, speed).then(|| crate::stretch::read(item, src, a0, n, sr, w)).flatten() {
@@ -467,6 +470,46 @@ fn raw_channels(item: &TrackItem, src: SourceAudio, x0: i64, len: usize, sr: u32
         dst[off..off + m].copy_from_slice(&ch[..m]);
     }
     out
+}
+
+/// Resample a clip with an active Time Remapping curve across `[a0, a0 + n)` at `sr` Hz using
+/// cubic variable-rate resampling synced to [`TrackItem::source_time_at`].
+fn read_time_remapped(item: &TrackItem, src: SourceAudio, a0: i64, n: usize, sr: u32) -> Option<AudioBuffer> {
+    if n == 0 || sr == 0 {
+        return None;
+    }
+    let ticks_to_samples = sr as f64 / TICKS_PER_SECOND as f64;
+    let mut positions = Vec::with_capacity(n);
+    let mut min_p = f64::INFINITY;
+    let mut max_p = f64::NEG_INFINITY;
+    for i in 0..n {
+        let t = Tick::from_units(a0.saturating_add(i as i64), sr as i64);
+        let p = item.source_time_at(t).0 as f64 * ticks_to_samples;
+        if p < min_p {
+            min_p = p;
+        }
+        if p > max_p {
+            max_p = p;
+        }
+        positions.push(p);
+    }
+    if !min_p.is_finite() || !max_p.is_finite() {
+        return None;
+    }
+    let s0 = (min_p.floor() as i64).saturating_sub(1);
+    let s1 = (max_p.ceil() as i64).saturating_add(2);
+    let max_span = ((n as f64) * MAX_CLIP_SPEED).ceil() as usize + 8;
+    let span = ((s1.saturating_sub(s0)).max(1) as usize).min(max_span);
+    let raw = src(s0, span)?;
+    let origin = s0 as f64;
+    for p in &mut positions {
+        *p -= origin;
+    }
+    let mut out = AudioBuffer::silence(sr, raw.channel_count(), n);
+    for (dst, src_ch) in out.channels.iter_mut().zip(&raw.channels) {
+        resample_variable_rate(src_ch, &positions, dst);
+    }
+    Some(out)
 }
 
 /// The source channels (of `available`) a clip plays on a track of `w` channels (2 or 6), as

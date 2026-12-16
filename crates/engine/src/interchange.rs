@@ -10,7 +10,7 @@ use crate::{EngineError, Result, Session};
 
 /// File extensions of the interchange documents `file.import` reads (lower case). The Media
 /// Browser lists the same set.
-pub const EXTENSIONS: [&str; 7] = ["edl", "xml", "fcpxml", "otio", "aaf", "omf", "omfi"];
+pub const EXTENSIONS: [&str; 8] = ["edl", "xml", "fcpxml", "otio", "aaf", "omf", "omfi", "prproj"];
 
 /// The interchange format of a file, if it is one (by content, with the extension as a hint).
 pub fn detect(path: &str, bytes: &[u8]) -> Option<Format> {
@@ -181,8 +181,8 @@ pub fn export(s: &mut Session, p: &Value) -> Result<Value> {
     // else, so the error can list exactly what is accepted.
     let format = match p.get("format") {
         None | Some(Value::Null) => Format::Fcp7Xml,
-        Some(v) => v.as_str().and_then(|name| Format::ALL.into_iter().find(|f| f.extension().eq_ignore_ascii_case(name))).ok_or_else(|| {
-            let names: Vec<&str> = Format::ALL.iter().map(|f| f.extension()).collect();
+        Some(v) => v.as_str().and_then(|name| Format::ALL.into_iter().find(|f| f.supports_export() && f.extension().eq_ignore_ascii_case(name))).ok_or_else(|| {
+            let names: Vec<&str> = Format::ALL.iter().filter(|f| f.supports_export()).map(|f| f.extension()).collect();
             crate::commands::bad("file.exportInterchange", format!("unknown format {v}: use one of {}", names.join(", ")))
         })?,
     };
@@ -257,5 +257,41 @@ mod embedded_audio_tests {
             assert_eq!(numbered, path.replace("cut Audio.wav", "cut Audio (2).wav"));
             assert_eq!(files.0.lock().unwrap()[path], b"first");
         }
+    }
+
+    #[test]
+    fn imports_prproj_into_session() {
+        let xml = br#"<?xml version="1.0" encoding="UTF-8"?>
+<PremiereData Version="3">
+  <Sequence ObjectUID="seq-1">
+    <Name>Direct Import</Name>
+    <TrackGroups>
+      <TrackGroup><Second ObjectRef="vtg-1"/></TrackGroup>
+    </TrackGroups>
+  </Sequence>
+  <VideoTrackGroup ObjectID="vtg-1">
+    <FrameRect>0,0,1920,1080</FrameRect>
+    <FrameRate>10584000000</FrameRate>
+    <Tracks><Track ObjectRef="vt-1"/></Tracks>
+  </VideoTrackGroup>
+  <VideoClipTrack ObjectID="vt-1">
+    <ClipItems>
+      <TrackItems><TrackItem ObjectRef="vti-1"/></TrackItems>
+    </ClipItems>
+  </VideoClipTrack>
+  <VideoClipTrackItem ObjectID="vti-1">
+    <ClipTrackItem>
+      <TrackItem><Start>0</Start><End>254016000000</End><Name>Shot A</Name></TrackItem>
+    </ClipTrackItem>
+  </VideoClipTrackItem>
+</PremiereData>"#;
+        let fmt = super::detect("/projects/edit.prproj", xml);
+        assert_eq!(fmt, Some(lantern_film_interchange::Format::Prproj));
+        let files = Arc::new(VirtualFiles::default());
+        let mut session = Session::new(files);
+        let res = super::import(&mut session, "/projects/edit.prproj", xml, lantern_film_interchange::Format::Prproj, None).unwrap();
+        assert_eq!(res["format"], "PRPROJ");
+        assert_eq!(res["sequences"].as_array().map(|a| a.len()), Some(1));
+        assert!(session.state.active_sequence.is_some());
     }
 }

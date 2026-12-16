@@ -50,7 +50,7 @@ impl LanternFilmApp {
                     .iter()
                     .chain(lantern_film_media::AUDIO_EXTENSIONS)
                     .chain(lantern_film_media::STILL_EXTENSIONS)
-                    .chain(&["srt", "vtt", "scc", "edl", "xml", "fcpxml", "otio", "aaf", "omf", "prfpset"])
+                    .chain(&["srt", "vtt", "scc", "edl", "xml", "fcpxml", "otio", "aaf", "omf", "prproj", "prfpset"])
                     .copied()
                     .collect();
                 let bin = params.get("bin").cloned();

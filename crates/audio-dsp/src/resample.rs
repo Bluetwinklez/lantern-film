@@ -101,6 +101,39 @@ impl StreamResampler {
     }
 }
 
+/// Resample a single planar channel `src` at arbitrary fractional sample indices `positions`
+/// into `out` using 4-point Catmull-Rom cubic interpolation (for variable speed ramps).
+/// Out-of-bounds or non-finite positions clamp cleanly to the nearest endpoint (or silence if `src` is empty).
+pub fn resample_variable_rate(src: &[f32], positions: &[f64], out: &mut [f32]) {
+    let n = out.len().min(positions.len());
+    if src.is_empty() {
+        out[..n].fill(0.0);
+        return;
+    }
+    let last = (src.len() - 1) as isize;
+    let at = |idx: isize| -> f32 { src[idx.clamp(0, last) as usize] };
+    for i in 0..n {
+        let p = positions[i];
+        if !p.is_finite() {
+            out[i] = 0.0;
+            continue;
+        }
+        let clamped = p.clamp(0.0, last as f64);
+        let i1 = clamped.floor() as isize;
+        let t = (clamped - i1 as f64) as f32;
+        let y0 = at(i1 - 1);
+        let y1 = at(i1);
+        let y2 = at(i1 + 1);
+        let y3 = at(i1 + 2);
+        // Catmull-Rom spline in Horner form.
+        let c0 = y1;
+        let c1 = 0.5 * (y2 - y0);
+        let c2 = y0 - 2.5 * y1 + 2.0 * y2 - 0.5 * y3;
+        let c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
+        out[i] = ((c3 * t + c2) * t + c1) * t + c0;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -253,5 +286,30 @@ mod tests {
         assert_eq!(b.len(), 1);
         assert!(b[0].iter().all(|x| x.is_finite()));
         assert!(r.process(0, 0, |_, _| Vec::new()).iter().all(Vec::is_empty));
+    }
+
+    #[test]
+    fn variable_rate_resampler_tracks_ramp_length_and_signal() {
+        // Source is a linear ramp y[k] = k / 1000.0; cubic interpolation reproduces linear functions exactly.
+        let src: Vec<f32> = (0..4000).map(|k| k as f32 * 0.001).collect();
+        // 1000 output samples ramping speed linearly from 4.0x down to 0.5x -> average 2.25x -> 2250 source samples.
+        let n = 1000usize;
+        let mut positions = Vec::with_capacity(n);
+        for i in 0..n {
+            let u = i as f64 / n as f64;
+            let pos = n as f64 * (4.0 * u - 1.75 * u * u);
+            positions.push(pos);
+        }
+        let mut out = vec![0.0f32; n];
+        resample_variable_rate(&src, &positions, &mut out);
+        assert_eq!(out.len(), n);
+        for i in 1..(n - 1) {
+            let expected = positions[i] as f32 * 0.001;
+            assert!((out[i] - expected).abs() < 1e-4, "sample {i}: got {}, want {expected}", out[i]);
+        }
+        // Empty source yields silence without panicking.
+        let mut silent = vec![1.0f32; 8];
+        resample_variable_rate(&[], &[0.0; 8], &mut silent);
+        assert!(silent.iter().all(|&x| x == 0.0));
     }
 }

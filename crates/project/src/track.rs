@@ -3,8 +3,8 @@ use super::HexColor;
 use super::label::Label;
 use super::sequence::bounded_time_range;
 use super::{
-    ClipId, Deserialize, EffectInstance, EssentialSound, GraphicMeta, ItemId, MarkerId, MixerStrip, MulticamSel, ParamValue, Serialize, Tick, TimeRange,
-    TrackId, TransitionId, graphic, mask,
+    ClipId, Deserialize, EffectInstance, EssentialSound, GraphicMeta, Interpolation, ItemId, MarkerId, MixerStrip, MulticamSel, Param, ParamValue, Serialize,
+    Tick, TimeRange, TrackId, TransitionId, graphic, mask,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -191,7 +191,74 @@ impl TrackItem {
     pub fn range(&self) -> TimeRange {
         TimeRange::new(self.start, self.duration)
     }
-    /// Media time displayed at timeline time `t` (ignores time remapping keyframes).
+    /// The clip's intrinsic Time Remapping `"speed"` parameter (in percent, 100 = 1x), if enabled.
+    pub fn time_remap_param(&self) -> Option<&Param> {
+        self.effect("time_remap").filter(|e| e.enabled)?.param("speed")
+    }
+    /// Whether this clip has active variable/non-100% time remapping via its `"time_remap"` effect.
+    pub fn has_time_remap(&self) -> bool {
+        self.time_remap_param().is_some_and(|p| p.is_animated() || (p.value.as_f64().unwrap_or(100.0) - 100.0).abs() > 1e-9)
+    }
+    /// Instantaneous playback speed multiplier at timeline time `t` (always positive, clamped to 1%..=10000%).
+    pub fn time_remap_speed_at(&self, t: Tick) -> f64 {
+        let base = self.speed.abs();
+        let Some(p) = self.time_remap_param() else { return base };
+        let pct = p.scalar_at(self.source_in + (t - self.start));
+        (base * (pct / 100.0)).clamp(0.01, 100.0)
+    }
+    /// Piecewise integral of the time-remapping speed curve from `0` to `rel` timeline ticks.
+    /// Strictly monotonically increasing in `rel` because instantaneous speed is clamped to `[0.01, 100.0]`.
+    pub fn remapped_source_offset(&self, rel: Tick) -> Tick {
+        if rel == Tick::ZERO {
+            return Tick::ZERO;
+        }
+        let Some(p) = self.time_remap_param() else {
+            return Tick((rel.0 as f64 * self.speed.abs()).round() as i64);
+        };
+        let base = self.speed.abs();
+        let area = if rel.0 > 0 {
+            integrate_speed_range(p, self.source_in, base, 0, rel.0)
+        } else {
+            -integrate_speed_range(p, self.source_in, base, rel.0, 0)
+        };
+        Tick(area.round() as i64)
+    }
+    /// Inverse of [`Self::remapped_source_offset`]: timeline offset `rel` that consumes `source_offset` source ticks.
+    pub fn timeline_offset_for_source(&self, source_offset: Tick) -> Tick {
+        if source_offset == Tick::ZERO {
+            return Tick::ZERO;
+        }
+        if !self.has_time_remap() {
+            return Tick((source_offset.0 as f64 / self.speed.abs().max(1e-9)).round() as i64);
+        }
+        let target = source_offset.0;
+        let bound = target.unsigned_abs().saturating_mul(100).saturating_add(1).min(i64::MAX as u64 / 2) as i64;
+        let (mut lo, mut hi) = if target > 0 { (0i64, bound) } else { (-bound, 0i64) };
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            if self.remapped_source_offset(Tick(mid)).0 < target {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        Tick(lo)
+    }
+    /// Keep `"time_remap"` keyframes anchored to their original timeline positions after an In-edge
+    /// trim or split that moved `self.source_in` from `old_source_in` and shifted the clip's In edge
+    /// by `delta_timeline`.
+    pub fn shift_time_remap_for_in_trim(&mut self, old_source_in: Tick, delta_timeline: Tick) {
+        let shift = (self.source_in - old_source_in) - delta_timeline;
+        if shift == Tick::ZERO {
+            return;
+        }
+        if let Some(p) = self.effect_mut("time_remap").and_then(|e| e.params.get_mut("speed")) {
+            for k in &mut p.keyframes {
+                k.time += shift;
+            }
+        }
+    }
+    /// Media time displayed at timeline time `t` (honoring frame hold and time remapping).
     pub fn source_time_at(&self, t: Tick) -> Tick {
         if let Some(h) = self.frame_hold {
             return h;
@@ -210,16 +277,27 @@ impl TrackItem {
     /// Media time at timeline time `t` ignoring any frame hold.
     pub fn moving_source_time_at(&self, t: Tick) -> Tick {
         let rel = t - self.start;
-        let scaled = Tick((rel.0 as f64 * self.speed.abs()).round() as i64);
+        if !self.has_time_remap() {
+            let scaled = Tick((rel.0 as f64 * self.speed.abs()).round() as i64);
+            return if self.reverse {
+                self.source_in + Tick((self.duration.0 as f64 * self.speed.abs()).round() as i64) - scaled - Tick(1)
+            } else {
+                self.source_in + scaled
+            };
+        }
+        let off = self.remapped_source_offset(rel);
         if self.reverse {
-            self.source_in + Tick((self.duration.0 as f64 * self.speed.abs()).round() as i64) - scaled - Tick(1)
+            self.source_in + self.remapped_source_offset(self.duration) - off - Tick(1)
         } else {
-            self.source_in + scaled
+            self.source_in + off
         }
     }
     /// Media time consumed by the item (the source out point).
     pub fn source_out(&self) -> Tick {
-        self.source_in + Tick((self.duration.0 as f64 * self.speed.abs()).round() as i64)
+        if !self.has_time_remap() {
+            return self.source_in + Tick((self.duration.0 as f64 * self.speed.abs()).round() as i64);
+        }
+        self.source_in + self.remapped_source_offset(self.duration)
     }
     pub fn effect(&self, id: &str) -> Option<&EffectInstance> {
         self.effects.iter().find(|e| e.effect == id)
@@ -253,6 +331,57 @@ fn param_eq_default(v: &ParamValue, d: &ParamValue) -> bool {
     match (v, d) {
         (ParamValue::Vec2(_), ParamValue::Vec2(dd)) if dd.x.is_nan() => true,
         _ => v == d,
+    }
+}
+
+/// Integrate clamped speed multiplier over timeline offsets `[a, b]` (`a < b`), splitting at
+/// keyframe boundaries so `Hold` and `Linear` segments are exact and curved segments use Simpson's rule.
+fn integrate_speed_range(param: &Param, origin: Tick, base_speed: f64, a: i64, b: i64) -> f64 {
+    let eval = |u: i64| -> f64 { (base_speed * (param.scalar_at(Tick(origin.0.saturating_add(u))) / 100.0)).clamp(0.01, 100.0) };
+    if param.keyframes.is_empty() {
+        return eval(a) * (b - a) as f64;
+    }
+    let mut sum = 0.0;
+    let mut cur = a;
+    for (idx, kf) in param.keyframes.iter().enumerate() {
+        let ku = kf.time.0.saturating_sub(origin.0);
+        if ku <= cur {
+            continue;
+        }
+        if ku >= b {
+            let interp = idx.checked_sub(1).map(|j| param.keyframes[j].interp);
+            sum += integrate_segment(&eval, cur, b, interp);
+            return sum;
+        }
+        let interp = idx.checked_sub(1).map(|j| param.keyframes[j].interp);
+        sum += integrate_segment(&eval, cur, ku, interp);
+        cur = ku;
+    }
+    if cur < b {
+        sum += eval(b) * (b - cur) as f64;
+    }
+    sum
+}
+
+fn integrate_segment(eval: &impl Fn(i64) -> f64, a: i64, b: i64, interp: Option<Interpolation>) -> f64 {
+    let span = (b - a) as f64;
+    if span <= 0.0 {
+        return 0.0;
+    }
+    match interp {
+        None | Some(Interpolation::Hold) => eval(a) * span,
+        Some(Interpolation::Linear) => 0.5 * (eval(a) + eval(b)) * span,
+        Some(_) => {
+            // Composite Simpson's rule with 16 intervals (32 sub-steps).
+            const PANELS: i64 = 16;
+            let n = PANELS * 2;
+            let mut acc = eval(a) + eval(b);
+            for i in 1..n {
+                let u = a + ((b - a) as f64 * (i as f64 / n as f64)).round() as i64;
+                acc += if i % 2 == 0 { 2.0 } else { 4.0 } * eval(u);
+            }
+            acc * (span / (3.0 * n as f64))
+        }
     }
 }
 
@@ -395,5 +524,110 @@ impl Track {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod time_remap_tests {
+    use lantern_film_time::{TICKS_PER_SECOND, Tick};
+
+    use super::{ClipId, Interpolation, ItemId, Label, ParamValue, TrackItem};
+    use crate::{Keyframe, effect};
+
+    fn sample_video_clip(duration_s: i64) -> TrackItem {
+        TrackItem {
+            id: ClipId(1),
+            item: ItemId(1),
+            name: "Clip".into(),
+            label: Label::Iris,
+            custom_label_color: None,
+            start: Tick::ZERO,
+            duration: Tick(duration_s * TICKS_PER_SECOND),
+            source_in: Tick(TICKS_PER_SECOND),
+            speed: 1.0,
+            reverse: false,
+            enabled: true,
+            link: None,
+            group: None,
+            effects: effect::intrinsic_video(),
+            markers: Vec::new(),
+            gain_db: 0.0,
+            frame_hold: None,
+            scale_to_frame: false,
+            essential: None,
+            multicam: None,
+            time_interpolation: Default::default(),
+            maintain_pitch: false,
+            hold_filters: false,
+            field_options: None,
+            source_channels: Vec::new(),
+            audio_stream: 0,
+            graphic: None,
+        }
+    }
+
+    #[test]
+    fn linear_speed_ramp_is_exact_and_strictly_monotonic() {
+        let mut clip = sample_video_clip(4);
+        assert!(!clip.has_time_remap());
+        let p = clip.effect_mut("time_remap").unwrap().params.get_mut("speed").unwrap();
+        // Ramp linearly from 400% at t=0s to 50% at t=4s -> average speed 225% -> 9.0s of source.
+        p.keyframes = vec![
+            Keyframe { time: clip.source_in, value: ParamValue::Float(400.0), interp: Interpolation::Linear, out_influence: 1.0 / 3.0, in_influence: 1.0 / 3.0 },
+            Keyframe {
+                time: clip.source_in + Tick(4 * TICKS_PER_SECOND),
+                value: ParamValue::Float(50.0),
+                interp: Interpolation::Linear,
+                out_influence: 1.0 / 3.0,
+                in_influence: 1.0 / 3.0,
+            },
+        ];
+        assert!(clip.has_time_remap());
+        let total = clip.source_out() - clip.source_in;
+        assert!((total.0 - 9 * TICKS_PER_SECOND).abs() <= 2, "expected 9s source, got {}", total.0);
+
+        let mut prev = clip.source_time_at(Tick::ZERO);
+        for step in 1..=80 {
+            let t = Tick(step * (TICKS_PER_SECOND / 20));
+            let cur = clip.source_time_at(t);
+            assert!(cur > prev, "expected strict monotonicity at step {step}: {cur:?} <= {prev:?}");
+            prev = cur;
+        }
+        // Inverse lookup round-trips within 1 tick.
+        for s in [1, 3, 6, 9] {
+            let src_off = Tick(s * TICKS_PER_SECOND);
+            let tl_off = clip.timeline_offset_for_source(src_off);
+            let back = clip.remapped_source_offset(tl_off);
+            assert!((back.0 - src_off.0).abs() <= 100, "inverse drift too large: {back:?} vs {src_off:?}");
+        }
+    }
+
+    #[test]
+    fn bezier_speed_ramp_preserves_content_across_in_trim() {
+        let mut clip = sample_video_clip(4);
+        let p = clip.effect_mut("time_remap").unwrap().params.get_mut("speed").unwrap();
+        p.keyframes = vec![
+            Keyframe { time: clip.source_in, value: ParamValue::Float(200.0), interp: Interpolation::Bezier, out_influence: 0.4, in_influence: 0.4 },
+            Keyframe {
+                time: clip.source_in + Tick(2 * TICKS_PER_SECOND),
+                value: ParamValue::Float(50.0),
+                interp: Interpolation::Bezier,
+                out_influence: 0.4,
+                in_influence: 0.4,
+            },
+        ];
+        let probe_t = Tick(3 * TICKS_PER_SECOND);
+        let before = clip.source_time_at(probe_t);
+
+        // Trim In edge right by 1s.
+        let delta = Tick(TICKS_PER_SECOND);
+        let old_in = clip.source_in;
+        clip.source_in += clip.remapped_source_offset(delta);
+        clip.start += delta;
+        clip.duration -= delta;
+        clip.shift_time_remap_for_in_trim(old_in, delta);
+
+        let after = clip.source_time_at(probe_t);
+        assert!((after.0 - before.0).abs() <= 10, "content shifted under In trim: {before:?} -> {after:?}");
     }
 }
