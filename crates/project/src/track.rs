@@ -570,12 +570,13 @@ mod time_remap_tests {
     fn linear_speed_ramp_is_exact_and_strictly_monotonic() {
         let mut clip = sample_video_clip(4);
         assert!(!clip.has_time_remap());
-        let p = clip.effect_mut("time_remap").unwrap().params.get_mut("speed").unwrap();
+        let source_in = clip.source_in;
+        let p = clip.effect_mut("time_remap").unwrap().param_mut("speed").unwrap();
         // Ramp linearly from 400% at t=0s to 50% at t=4s -> average speed 225% -> 9.0s of source.
         p.keyframes = vec![
-            Keyframe { time: clip.source_in, value: ParamValue::Float(400.0), interp: Interpolation::Linear, out_influence: 1.0 / 3.0, in_influence: 1.0 / 3.0 },
+            Keyframe { time: source_in, value: ParamValue::Float(400.0), interp: Interpolation::Linear, out_influence: 1.0 / 3.0, in_influence: 1.0 / 3.0 },
             Keyframe {
-                time: clip.source_in + Tick(4 * TICKS_PER_SECOND),
+                time: source_in + Tick(4 * TICKS_PER_SECOND),
                 value: ParamValue::Float(50.0),
                 interp: Interpolation::Linear,
                 out_influence: 1.0 / 3.0,
@@ -605,11 +606,12 @@ mod time_remap_tests {
     #[test]
     fn bezier_speed_ramp_preserves_content_across_in_trim() {
         let mut clip = sample_video_clip(4);
-        let p = clip.effect_mut("time_remap").unwrap().params.get_mut("speed").unwrap();
+        let source_in = clip.source_in;
+        let p = clip.effect_mut("time_remap").unwrap().param_mut("speed").unwrap();
         p.keyframes = vec![
-            Keyframe { time: clip.source_in, value: ParamValue::Float(200.0), interp: Interpolation::Bezier, out_influence: 0.4, in_influence: 0.4 },
+            Keyframe { time: source_in, value: ParamValue::Float(200.0), interp: Interpolation::Bezier, out_influence: 0.4, in_influence: 0.4 },
             Keyframe {
-                time: clip.source_in + Tick(2 * TICKS_PER_SECOND),
+                time: source_in + Tick(2 * TICKS_PER_SECOND),
                 value: ParamValue::Float(50.0),
                 interp: Interpolation::Bezier,
                 out_influence: 0.4,
@@ -621,11 +623,10 @@ mod time_remap_tests {
 
         // Trim In edge right by 1s.
         let delta = Tick(TICKS_PER_SECOND);
-        let old_in = clip.source_in;
         clip.source_in += clip.remapped_source_offset(delta);
         clip.start += delta;
         clip.duration -= delta;
-        clip.shift_time_remap_for_in_trim(old_in, delta);
+        clip.shift_time_remap_for_in_trim(source_in, delta);
 
         let after = clip.source_time_at(probe_t);
         assert!((after.0 - before.0).abs() <= 10, "content shifted under In trim: {before:?} -> {after:?}");

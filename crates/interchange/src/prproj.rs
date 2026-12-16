@@ -908,8 +908,8 @@ mod tests {
   </ComponentParam>
   <VideoFilterComponent ObjectID="comp-unknown">
     <Component>
-      <DisplayName>Warp Stabilizer</DisplayName>
-      <MatchName>AE.ADBE SubspaceStabilizer</MatchName>
+      <DisplayName>Test Vendor Unknown Effect</DisplayName>
+      <MatchName>TEST.UnknownEffect</MatchName>
     </Component>
   </VideoFilterComponent>
   <AudioClipTrack ObjectID="atrack-1">
@@ -996,13 +996,13 @@ mod tests {
         assert_eq!(seq.audio_tracks[0].name, "A1 Dialogue");
         let aclip = &seq.audio_tracks[0].items[0];
         let level = aclip.effect("volume").and_then(|e| e.param("level")).unwrap();
-        match level.value {
+        match &level.value {
             ParamValue::Float(db) => assert!((db - (-6.0206)).abs() < 0.05, "expected ~-6 dB, got {db}"),
             other => panic!("unexpected volume param {other:?}"),
         }
 
         assert!(report.has_warnings());
-        assert!(report.mentions("Warp Stabilizer"));
+        assert!(report.mentions("Test Vendor Unknown Effect"));
     }
 
     #[test]
