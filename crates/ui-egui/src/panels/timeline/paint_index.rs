@@ -139,6 +139,8 @@ mod tests {
         let rate = project.sequence(sequence).unwrap().settings.frame_rate;
         let mut left = project.make_track_item(sequence, TrackKind::Video, Tick::ZERO, TimeRange::new(Tick::ZERO, Tick(10)), rate).unwrap();
         left.duration = Tick(10);
+        // Intrinsic video Motion defaults use NaN for unresolved "auto" points, which compare unequal.
+        left.effects.clear();
         let mut right = left.clone();
         right.id.0 += 1;
         right.start = Tick(10);

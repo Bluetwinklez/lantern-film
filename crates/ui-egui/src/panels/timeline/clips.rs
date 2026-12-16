@@ -46,7 +46,7 @@ pub(super) fn duplicate_markers(app: &mut LanternFilmApp, ctx: &egui::Context, s
         #[cfg(target_arch = "wasm32")]
         run();
     }
-    Arc::default()
+    app.tl.duplicates.as_ref().filter(|(k, _)| k.1 == seq_id).map(|(_, d)| d.clone()).unwrap_or_default()
 }
 
 /// The through-edit mark: two small triangles pointing at the cut, centred on the track, with a
