@@ -50,6 +50,7 @@ pub(crate) fn move_many(s: &mut Session, p: &Value) -> Result<Value> {
     let mut keys: Vec<Key> = serde_json::from_value(Value::Array(raw.clone())).map_err(|_| bad(COMMAND, "invalid keyframe reference"))?;
     let mut unique = HashSet::new();
     let mut saved = Vec::with_capacity(keys.len());
+    let mut remaps = HashSet::new();
     let q = s.active_sequence().ok_or(crate::EngineError::NoSequence)?;
     let frame = q.settings.frame_rate.frame_duration();
     let (mut low, mut high) = (i64::MIN, i64::MAX);
@@ -65,12 +66,17 @@ pub(crate) fn move_many(s: &mut Session, p: &Value) -> Result<Value> {
         }
         .ok_or_else(|| bad(COMMAND, "parameter does not exist"))?;
         let k = param.keyframes.iter().find(|k| k.time == key.time).ok_or_else(|| bad(COMMAND, "keyframe does not exist"))?;
-        let speed = direction(it);
+        let remap = key.mask.is_none() && effect.effect == "time_remap";
+        if remap {
+            remaps.insert(ClipId(key.clip));
+        }
+        let time_at = |t| if remap { it.time_remap_key_time(t) } else { it.moving_source_time_at(t) };
+        let speed = if remap { 1.0 } else { direction(it) };
         if !speed.is_finite() || speed == 0.0 || it.duration < frame {
             return Err(bad(COMMAND, "clip has no movable keyframe range"));
         }
-        let a = it.moving_source_time_at(it.start);
-        let b = it.moving_source_time_at(it.end() - frame);
+        let a = time_at(it.start);
+        let b = time_at(it.end() - frame);
         if key.time < a.min(b) || key.time > a.max(b) {
             return Err(bad(COMMAND, "keyframe is outside the visible clip range"));
         }
@@ -105,6 +111,9 @@ pub(crate) fn move_many(s: &mut Session, p: &Value) -> Result<Value> {
             param.keyframes.extend(moved.into_iter().map(|(_, k)| k));
             param.keyframes.sort_by_key(|k| k.time);
         }
+        for clip in remaps {
+            crate::commands::sync_linked_time_remap(sequence, clip);
+        }
         Ok(())
     })?;
     Ok(json!({"delta":delta,"keyframes":keys}))
@@ -121,11 +130,19 @@ pub(crate) fn interpolate_many(s: &mut Session, p: &Value) -> Result<Value> {
     let keys: Vec<Key> = serde_json::from_value(Value::Array(raw.clone())).map_err(|_| bad(SET, "invalid keyframe reference"))?;
     let kind = crate::commands::interpolation_p(p);
     s.edit_sequence("Keyframe Interpolation", |sequence, _, _| {
+        let mut remaps = HashSet::new();
         for key in &keys {
             let lane = (key.clip, key.effect, key.mask, key.param.clone());
+            let clip = ClipId(key.clip);
+            if key.mask.is_none() && sequence.find_item(clip).and_then(|(_, it)| it.effects.get(key.effect)).is_some_and(|e| e.effect == "time_remap") {
+                remaps.insert(clip);
+            }
             let param = param_mut(sequence, &lane, SET)?;
             let k = param.keyframes.iter_mut().find(|k| k.time == key.time).ok_or_else(|| bad(SET, "keyframe does not exist"))?;
             k.interp = kind;
+        }
+        for clip in remaps {
+            crate::commands::sync_linked_time_remap(sequence, clip);
         }
         Ok(())
     })?;

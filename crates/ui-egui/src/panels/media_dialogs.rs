@@ -16,6 +16,7 @@
 //!   `pm.calculate`, `pm.sizes`, `pm.ok`, `pm.cancel`.
 
 use egui::{Color32, RichText};
+use lantern_film_project::ItemId;
 use serde_json::{Value, json};
 
 use crate::native_dialogs::FileDialog;
@@ -57,7 +58,9 @@ pub fn show(app: &mut LanternFilmApp, ctx: &egui::Context) {
 /// Menu / shortcut entry points without params open a dialog. Returns None for other ids.
 pub fn route(app: &mut LanternFilmApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     let empty = params.as_object().is_none_or(|m| m.is_empty());
-    if !empty {
+    let explicit_attach = id == "media.attachProxies"
+        && params.as_object().is_some_and(|m| m.len() == 1 && m.get("item").and_then(Value::as_u64).is_some());
+    if !empty && !explicit_attach {
         return None;
     }
     let enabled = |app: &LanternFilmApp, id: &str| lantern_film_engine::find_command(id).map_or(Ok(()), |c| (c.enabled)(&app.session));
@@ -83,12 +86,15 @@ pub fn route(app: &mut LanternFilmApp, id: &str, params: &Value) -> Option<Resul
             json!({"dialog": "createProxies"})
         })),
         "media.attachProxies" | "media.reconnectFullRes" => {
-            let item = app.session.state.project_selection.first().copied();
+            let item = params.get("item").and_then(Value::as_u64).map(ItemId).or_else(|| app.session.state.project_selection.first().copied());
             let Some(item) = item else { return Some(Err("select a clip in the Project panel".into())) };
-            let exts: Vec<&str> = lantern_film_media::VIDEO_EXTENSIONS.to_vec();
-            let hint = RelinkHint { command: id.to_string(), params: json!({"item": item.0}) };
+            let dialog = proxy_picker(id, item);
             let id = id.to_string();
-            Some(app.pick(FileDialog::Relink { exts: exts.iter().map(ToString::to_string).collect(), hint }, move |app, paths| {
+            let project = app.session.project_instance.clone();
+            Some(app.pick(dialog, move |app, paths| {
+                if !std::sync::Arc::ptr_eq(&project, &app.session.project_instance) {
+                    return Ok(Value::Null);
+                }
                 let Some(picked) = paths.into_iter().next() else { return Ok(Value::Null) };
                 app.session.execute(&id, json!({"item": item.0, "path": picked})).map_err(|e| e.to_string())
             }))
@@ -107,6 +113,12 @@ pub fn route(app: &mut LanternFilmApp, id: &str, params: &Value) -> Option<Resul
         })),
         _ => None,
     }
+}
+
+pub(super) fn proxy_picker(command: &str, item: ItemId) -> FileDialog {
+    let exts = lantern_film_media::VIDEO_EXTENSIONS.iter().map(|ext| (*ext).to_string()).collect();
+    let hint = RelinkHint { command: command.to_string(), params: json!({"item": item.0}) };
+    FileDialog::Relink { exts, hint }
 }
 
 fn missing_list(app: &LanternFilmApp) -> Vec<(u64, String, String, String, &'static str)> {

@@ -165,12 +165,18 @@ pub fn import(s: &mut Session, path: &str, bytes: &[u8], format: Format, bin: Op
             s.state.open_sequences.push(first);
         }
     }
+    let messages = report_json(&report);
+    if format == Format::Prproj {
+        for message in &messages {
+            s.log.push(crate::panels::Level::Warning, "file.import", message.as_str());
+        }
+    }
     Ok(json!({
         "format": format.name(),
         "sequences": seqs.iter().map(|i| i.0).collect::<Vec<_>>(),
         "linkedMedia": linked,
         "offlineMedia": offline,
-        "report": report_json(&report),
+        "report": messages,
     }))
 }
 
@@ -282,8 +288,15 @@ mod embedded_audio_tests {
   <VideoClipTrackItem ObjectID="vti-1">
     <ClipTrackItem>
       <TrackItem><Start>0</Start><End>254016000000</End><Name>Shot A</Name></TrackItem>
+      <ComponentOwner><Components ObjectRef="chain-1"/></ComponentOwner>
     </ClipTrackItem>
   </VideoClipTrackItem>
+  <VideoComponentChain ObjectID="chain-1">
+    <Components><Component ObjectRef="component-1"/></Components>
+  </VideoComponentChain>
+  <VideoFilterComponent ObjectID="component-1">
+    <Component><DisplayName>Fixture Unknown Effect</DisplayName></Component>
+  </VideoFilterComponent>
 </PremiereData>"#;
         let fmt = super::detect("/projects/edit.prproj", xml);
         assert_eq!(fmt, Some(lantern_film_interchange::Format::Prproj));
@@ -292,6 +305,9 @@ mod embedded_audio_tests {
         let res = super::import(&mut session, "/projects/edit.prproj", xml, lantern_film_interchange::Format::Prproj, None).unwrap();
         assert_eq!(res["format"], "PRPROJ");
         assert_eq!(res["sequences"].as_array().map(|a| a.len()), Some(1));
+        let warning = res["report"][0].as_str().unwrap();
+        assert!(warning.contains("Fixture Unknown Effect"));
+        assert!(session.log.entries.iter().any(|entry| entry.source == "file.import" && entry.message == warning));
         assert!(session.state.active_sequence.is_some());
     }
 }

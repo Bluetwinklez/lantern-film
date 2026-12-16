@@ -1368,6 +1368,33 @@ fn moving_an_edge_keeps_the_media_under_the_timeline() {
 }
 
 #[test]
+fn reverse_ramp_keeps_its_media_and_key_positions_after_a_trim_or_split() {
+    let mut fx = Fx::new();
+    let v = fx.v(0);
+    let clip = fx.put(v, 100, 40, 200);
+    let it = fx.seq.find_item_mut(clip).unwrap().1;
+    it.reverse = true;
+    it.effects = lantern_film_project::effect::intrinsic_video();
+    let key_times = [f(105), f(130)].map(|t| it.time_remap_key_time(t));
+    let p = it.effect_mut("time_remap").unwrap().param_mut("speed").unwrap();
+    for (key, speed) in key_times.into_iter().zip([400.0, 50.0]) {
+        p.put_keyframe(key, lantern_film_project::ParamValue::Float(speed));
+    }
+    let before = it.clone();
+    let mut head = before.clone();
+    let mut tail = before.clone();
+    move_edge(&mut head, Edge::In, f(10), true);
+    move_edge(&mut tail, Edge::Out, -f(10), true);
+    let _right = split_track_at(fx.seq.track_mut(v).unwrap(), f(120), &mut Fx::ctx(&mut fx.next), &mut HashMap::new()).unwrap();
+    for result in [&head, &tail].into_iter().chain(&fx.seq.track(v).unwrap().items) {
+        for t in [f(115), f(125)].into_iter().filter(|t| result.start <= *t && *t < result.end()) {
+            assert!((result.source_time_at(t) - before.source_time_at(t)).0.abs() <= 2);
+            assert_eq!(result.time_remap_speed_at(t), before.time_remap_speed_at(t));
+        }
+    }
+}
+
+#[test]
 fn trim_caption_shorter_than_min_duration_does_not_cross_bounds() {
     use lantern_film_project::{Caption, CaptionFormat, CaptionTrack};
     for edge in [Edge::In, Edge::Out] {

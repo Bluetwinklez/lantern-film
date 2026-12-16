@@ -65,6 +65,34 @@ fn centre(r: [f64; 4]) -> (f64, f64) {
 }
 
 #[test]
+fn timeline_speed_ramp_edits_the_same_keys_as_the_effect_commands() {
+    let (mut d, pair) = Driver::demo(&[]);
+    let item = d.item(pair.video);
+    let time = item.start + lantern_film_time::Tick(item.duration.0 / 2);
+    let key = item.time_remap_key_time(time);
+    d.exec("timeline.select", json!({"clips": [pair.video]}));
+    d.exec("effects.setParam", json!({
+        "clip":pair.video,"effect":"time_remap","param":"speed","time":time.0,"value":180.0,"keyframe":true
+    }));
+    let band = format!("timeline.clip.{}.speedRamp", pair.video);
+    let handle = format!("{band}.keyframe.{}", key.0);
+    assert!(!d.has(&band));
+    d.click("timeline.toggle.settings");
+    d.wait_for("timeline.settings.showSpeedRamps");
+    d.click("timeline.settings.showSpeedRamps");
+    d.ok("ui.click", json!({"id": "timeline.ruler", "fx": 0.9, "fy": 0.5}));
+    d.exec("timeline.select", json!({"clips": [pair.video]}));
+    d.wait_for(&handle);
+    let at = centre(d.rect(&handle));
+    let h = d.rect(&band)[3];
+    d.drag(at, (0.0, -h / 4.0));
+    d.wait_until("the speed key edit", |d| d.item(pair.video).time_remap_speed_at(time) > 1.8);
+    assert_eq!(d.item(pair.video).time_remap_param().unwrap().keyframes[0].time, key);
+    d.exec("edit.undo", json!({}));
+    assert!((d.item(pair.video).time_remap_speed_at(time) - 1.8).abs() < 1e-9);
+}
+
+#[test]
 fn effect_controls_show_the_audio_of_a_video_clip() {
     let (mut d, pair) = Driver::demo(&["EffectControls"]);
     d.exec("timeline.select", json!({"clips": [pair.video]}));

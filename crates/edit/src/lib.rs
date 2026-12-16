@@ -103,16 +103,13 @@ pub fn split_track_at(track: &mut Track, t: Tick, ctx: &mut EditCtx, links: &mut
     right.id = new_id;
     right.start = t;
     right.duration -= cut;
+    let old_in = right.source_in;
     if !right.reverse && right.frame_hold.is_none() {
-        let old_in = right.source_in;
         right.source_in += if right.has_time_remap() {
             right.remapped_source_offset(cut)
         } else {
             Tick((cut.0 as f64 * right.speed.abs()).round() as i64)
         };
-        if right.has_time_remap() {
-            right.shift_time_remap_for_in_trim(old_in, cut);
-        }
     } else if right.reverse {
         // reversed: the left piece now shows the later media; keep content continuous
         let left_ref = &mut track.items[idx];
@@ -126,9 +123,10 @@ pub fn split_track_at(track: &mut Track, t: Tick, ctx: &mut EditCtx, links: &mut
         } else {
             Tick(((cut + right.duration).0 as f64 * left_ref.speed.abs()).round() as i64)
         };
-        right.source_in = left_ref.source_in;
         left_ref.source_in += total_src - consumed;
+        left_ref.rebase_time_remap(old_in, Tick::ZERO);
     }
+    right.rebase_time_remap(old_in, cut);
     if let Some(l) = right.link {
         let nl = *links.entry(l).or_insert_with(|| ctx.alloc());
         right.link = Some(nl);
@@ -781,10 +779,13 @@ pub fn clamp_trim(seq: &Sequence, clip: ClipId, edge: Edge, mode: TrimMode, delt
             let mut hi = if mode == TrimMode::Regular { next_start - it.end() } else { Tick::MAX };
             if it.reverse && it.frame_hold.is_none() {
                 // a reversed clip's Out edge consumes media before source_in
-                let max_rev = if it.has_time_remap() {
-                    -it.timeline_offset_for_source(-head(ctx, it))
+                let handle = head(ctx, it);
+                let max_rev = if it.has_time_remap() && handle == Tick::MAX {
+                    Tick::MAX
+                } else if it.has_time_remap() {
+                    it.timeline_offset_for_source(it.remapped_source_offset(it.duration) + handle) - it.duration
                 } else {
-                    Tick((head(ctx, it).0 as f64 / speed).floor() as i64)
+                    Tick((handle.0 as f64 / speed).floor() as i64)
                 };
                 hi = hi.min(max_rev);
             } else if let Some(m) = media {
@@ -807,15 +808,13 @@ pub fn clamp_trim(seq: &Sequence, clip: ClipId, edge: Edge, mode: TrimMode, delt
 /// live trim preview share it, so the preview shows the media the edit will keep (#374).
 pub fn move_edge(it: &mut TrackItem, edge: Edge, d: Tick, move_start: bool) {
     let speed = it.speed.abs();
+    let old_in = it.source_in;
     match edge {
         Edge::In => {
             if !it.reverse && it.frame_hold.is_none() {
-                let old_in = it.source_in;
                 it.source_in += if it.has_time_remap() { it.remapped_source_offset(d) } else { src_of(d, speed) };
-                if it.has_time_remap() {
-                    it.shift_time_remap_for_in_trim(old_in, d);
-                }
             }
+            it.rebase_time_remap(old_in, d);
             it.duration -= d;
             if move_start {
                 it.start += d;
@@ -829,6 +828,7 @@ pub fn move_edge(it: &mut TrackItem, edge: Edge, d: Tick, move_start: bool) {
                     src_of(d, speed)
                 };
             }
+            it.rebase_time_remap(old_in, Tick::ZERO);
             it.duration += d;
         }
     }

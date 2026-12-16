@@ -38,6 +38,7 @@ mod paint_index;
 mod ruler;
 mod scrollbars;
 mod snap;
+mod speed_ramps;
 mod waveforms;
 
 #[cfg(test)]
@@ -485,6 +486,9 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
 
     // ---- interaction
     interact(app, ui, seq, &layout, rect);
+    if app.session.state.show_speed_ramps && app.tl.drag.is_none() {
+        speed_ramps::show(app, ui, seq, &layout, vclip);
+    }
     super::timeline_volume::interact(app, ui, seq, &layout, aclip);
     // track keyframes (drawn and edited on top of the clips)
     super::timeline_automation::show(app, ui, seq, &layout, aclip);

@@ -256,6 +256,13 @@ fn timeline_settings(app: &mut LanternFilmApp, ui: &mut egui::Ui) {
     if c.changed() {
         let _ = app.session.execute("sequence.showDuplicateFrameMarkers", json!({"on": df}));
     }
+    let mut show = app.session.state.show_speed_ramps;
+    let label = tl!("Show Speed Ramps");
+    let c = ui.checkbox(&mut show, label);
+    app.auto.add("timeline.settings.showSpeedRamps", c.rect, label);
+    if c.changed() {
+        let _ = app.session.execute("sequence.showSpeedRamps", json!({"on": show}));
+    }
     ui.separator();
     if ui.button(tl!("Expand All Tracks")).clicked() {
         app.ui.timeline.video_track_h = 64.0;

@@ -477,6 +477,9 @@ pub struct EditorState {
     /// clip under the media frames another clip also shows.
     #[serde(default)]
     pub show_duplicate_frame_markers: bool,
+    /// Timeline Display Settings: edit speed curves on selected video clips.
+    #[serde(default)]
+    pub show_speed_ramps: bool,
     /// Markers ▸ Ripple Sequence Markers: ripple edits move (and delete) sequence markers too.
     #[serde(default)]
     pub ripple_sequence_markers: bool,

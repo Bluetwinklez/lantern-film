@@ -25,6 +25,33 @@ fn three_clips(s: &mut Session) -> [(ClipId, ClipId); 3] {
     [0, 1, 2].map(|n| (q.video_tracks[0].items[n].id, q.audio_tracks[0].items[n].id))
 }
 
+#[test]
+fn speed_keys_use_sequence_time_and_undo_with_linked_audio() {
+    let mut s = Session::default();
+    let [(picture, sound), ..] = three_clips(&mut s);
+    let rate = s.sequence_rate();
+    let first = rate.tick_of(8);
+    let second = rate.tick_of(32);
+    let before = s.project.clone();
+    for (time, speed) in [(first, 180.0), (second, 50.0)] {
+        s.execute("effects.setParam", json!({
+            "clip":picture.0,"effect":"time_remap","param":"speed","time":time.0,"value":speed,"keyframe":true
+        })).unwrap();
+    }
+    let seq = s.active_sequence().unwrap();
+    let v = seq.find_item(picture).unwrap().1;
+    let a = seq.find_item(sound).unwrap().1;
+    let keys = &v.time_remap_param().unwrap().keyframes;
+    assert_eq!(keys.iter().map(|k| v.timeline_at_time_remap_key(k.time)).collect::<Vec<_>>(), vec![first, second]);
+    assert_eq!(v.source_time_at(second), a.source_time_at(second));
+    assert_eq!(v.time_remap_param(), a.time_remap_param());
+    assert_eq!(v.time_remap_speed_at(second), 0.5);
+    s.undo();
+    assert_eq!(s.active_sequence().unwrap().find_item(sound).unwrap().1.time_remap_param().unwrap().keyframes.len(), 1);
+    s.undo();
+    assert_eq!(*s.project, *before);
+}
+
 /// Slower with ripple moved the later clips twice (once for the picture, once for its sound) and
 /// left a double gap.
 #[test]

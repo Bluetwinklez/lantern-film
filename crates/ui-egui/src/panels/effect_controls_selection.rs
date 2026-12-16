@@ -67,12 +67,14 @@ fn limits(app: &LanternFilmApp, keys: &[KeyframeRef]) -> Option<(i64, i64)> {
     let (mut low, mut high) = (i64::MIN, i64::MAX);
     for key in keys {
         let (_, it) = q.find_item(lantern_film_project::ClipId(key.clip))?;
-        let speed = it.speed.abs() * if it.reverse { -1.0 } else { 1.0 };
+        let remap = key.mask.is_none() && it.effects.get(key.effect).is_some_and(|e| e.effect == "time_remap");
+        let time_at = |t| if remap { it.time_remap_key_time(t) } else { it.moving_source_time_at(t) };
+        let speed = if remap { 1.0 } else { it.speed.abs() * if it.reverse { -1.0 } else { 1.0 } };
         if !speed.is_finite() || speed == 0.0 || it.duration < frame {
             return None;
         }
-        let da = (it.moving_source_time_at(it.start) - key.time).0 as f64 / speed;
-        let db = (it.moving_source_time_at(it.end() - frame) - key.time).0 as f64 / speed;
+        let da = (time_at(it.start) - key.time).0 as f64 / speed;
+        let db = (time_at(it.end() - frame) - key.time).0 as f64 / speed;
         low = low.max(da.min(db).ceil() as i64);
         high = high.min(da.max(db).floor() as i64);
     }
@@ -169,7 +171,11 @@ impl Interaction {
                 app.ui.keyframe_selection = vec![key.clone()];
             }
         }
-        let time = super::timeline_time_of(it, key.time);
+        let time = if key.mask.is_none() && it.effects.get(key.effect).is_some_and(|e| e.effect == "time_remap") {
+            it.timeline_at_time_remap_key(key.time)
+        } else {
+            super::timeline_time_of(it, key.time)
+        };
         let pixels_per_tick = f64::from(lane.width().max(1.0)) / it.duration.0.max(1) as f64;
         // A disabled row's keyframes (Scale Width under Uniform Scale) can't be marquee-selected either.
         if ui.is_enabled() && self.area.contains(rect.center()) && ui.clip_rect().contains(rect.center()) {

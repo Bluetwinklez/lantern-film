@@ -1,5 +1,6 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 use super::HexColor;
+use super::keyframe::temporal_eases;
 use super::label::Label;
 use super::sequence::bounded_time_range;
 use super::{
@@ -191,6 +192,16 @@ impl TrackItem {
     pub fn range(&self) -> TimeRange {
         TimeRange::new(self.start, self.duration)
     }
+    /// The speed curve uses clip-relative timeline ticks, stored with the same origin as
+    /// existing effect keyframes. It must not use the source time that the curve itself controls.
+    pub fn time_remap_key_time(&self, timeline: Tick) -> Tick {
+        self.source_in + (timeline - self.start)
+    }
+
+    pub fn timeline_at_time_remap_key(&self, key: Tick) -> Tick {
+        self.start + (key - self.source_in)
+    }
+
     /// The clip's intrinsic Time Remapping `"speed"` parameter (in percent, 100 = 1x), if enabled.
     pub fn time_remap_param(&self) -> Option<&Param> {
         self.effect("time_remap").filter(|e| e.enabled)?.param("speed")
@@ -203,7 +214,7 @@ impl TrackItem {
     pub fn time_remap_speed_at(&self, t: Tick) -> f64 {
         let base = self.speed.abs();
         let Some(p) = self.time_remap_param() else { return base };
-        let pct = p.scalar_at(self.source_in + (t - self.start));
+        let pct = p.scalar_at(self.time_remap_key_time(t));
         (base * (pct / 100.0)).clamp(0.01, 100.0)
     }
     /// Piecewise integral of the time-remapping speed curve from `0` to `rel` timeline ticks.
@@ -244,10 +255,10 @@ impl TrackItem {
         }
         Tick(lo)
     }
-    /// Keep `"time_remap"` keyframes anchored to their original timeline positions after an In-edge
-    /// trim or split that moved `self.source_in` from `old_source_in` and shifted the clip's In edge
+    /// Keep `"time_remap"` keyframes anchored to their original timeline positions after a trim or
+    /// split that moved `self.source_in` from `old_source_in` and shifted the clip's In edge
     /// by `delta_timeline`.
-    pub fn shift_time_remap_for_in_trim(&mut self, old_source_in: Tick, delta_timeline: Tick) {
+    pub fn rebase_time_remap(&mut self, old_source_in: Tick, delta_timeline: Tick) {
         let shift = (self.source_in - old_source_in) - delta_timeline;
         if shift == Tick::ZERO {
             return;
@@ -348,14 +359,21 @@ fn integrate_speed_range(param: &Param, origin: Tick, base_speed: f64, a: i64, b
         if ku <= cur {
             continue;
         }
-        if ku >= b {
-            let interp = idx.checked_sub(1).map(|j| param.keyframes[j].interp);
-            sum += integrate_segment(&eval, cur, b, interp);
+        let last = ku.min(b);
+        let previous = idx.checked_sub(1).map(|j| &param.keyframes[j]);
+        let interp = previous.map(|key| {
+            let (ease_out, ease_in) = temporal_eases(key, kf);
+            match key.interp {
+                Interpolation::Hold => Interpolation::Hold,
+                _ if ease_out || ease_in => Interpolation::Bezier,
+                _ => Interpolation::Linear,
+            }
+        });
+        sum += integrate_segment(&eval, cur, last, interp);
+        if last == b {
             return sum;
         }
-        let interp = idx.checked_sub(1).map(|j| param.keyframes[j].interp);
-        sum += integrate_segment(&eval, cur, ku, interp);
-        cur = ku;
+        cur = last;
     }
     if cur < b {
         sum += eval(b) * (b - cur) as f64;
@@ -626,9 +644,22 @@ mod time_remap_tests {
         clip.source_in += clip.remapped_source_offset(delta);
         clip.start += delta;
         clip.duration -= delta;
-        clip.shift_time_remap_for_in_trim(source_in, delta);
+        clip.rebase_time_remap(source_in, delta);
 
         let after = clip.source_time_at(probe_t);
         assert!((after.0 - before.0).abs() <= 10, "content shifted under In trim: {before:?} -> {after:?}");
+    }
+
+    #[test]
+    fn linear_key_followed_by_ease_in_integrates_the_incoming_handle() {
+        let mut clip = sample_video_clip(1);
+        let source_in = clip.source_in;
+        let duration = clip.duration;
+        let p = clip.effect_mut("time_remap").unwrap().param_mut("speed").unwrap();
+        p.put_keyframe(source_in, ParamValue::Float(400.0));
+        p.put_keyframe(source_in + duration, ParamValue::Float(100.0));
+        p.keyframes[1].interp = Interpolation::EaseIn;
+        let expected = Tick(TICKS_PER_SECOND * 9 / 4);
+        assert!((clip.remapped_source_offset(duration) - expected).0.abs() <= 100);
     }
 }

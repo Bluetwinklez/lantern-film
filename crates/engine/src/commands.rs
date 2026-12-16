@@ -9,7 +9,7 @@ use lantern_film_edit::{Edge, TrimMode};
 use lantern_film_media::Generator;
 use lantern_film_media::generators::GeneratorSource;
 use lantern_film_project::{
-    ClipId, ItemId, ItemKind, Label, Marker, MarkerId, MarkerKind, MediaClip, MediaRef, ParamValue, Project, SequenceSettings, Track, TrackId, TrackKind,
+    ClipId, ItemId, ItemKind, Label, Marker, MarkerId, MarkerKind, MediaClip, MediaRef, ParamValue, Project, Sequence, SequenceSettings, Track, TrackId, TrackKind,
     Transition, TransitionAlign, TransitionId, resolve_auto_points,
 };
 use lantern_film_time::{FrameRate, TICKS_PER_SECOND, Tick, TimeRange, parse_timecode};
@@ -3879,12 +3879,9 @@ fn build() -> Vec<CommandSpec> {
                 }
                 let (keyframes, value) = s.edit_sequence_as("Change Effect Parameter", merge.as_deref(), |q, _, _| {
                     let (_, it) = q.find_item_mut(c).ok_or(lantern_film_edit::EditError::NoItem(c))?;
-                    let mt = it.effect_time_at(at.unwrap_or_else(|| ph.clamp(it.start, (it.end() - Tick(1)).max(it.start))));
-                    let e = match &eff {
-                        Value::Number(n) => it.effects.get_mut(n.as_u64().unwrap_or(0) as usize),
-                        Value::String(sid) => it.effects.iter_mut().find(|e| &e.effect == sid),
-                        _ => None,
-                    }
+                    let idx = effect_index(it, &eff);
+                    let mt = effect_key_time(it, idx, &pq, at.unwrap_or_else(|| ph.clamp(it.start, (it.end() - Tick(1)).max(it.start))));
+                    let e = idx.and_then(|idx| it.effects.get_mut(idx))
                     .ok_or_else(|| bad("effects.setParam", "no such effect on clip"))?;
                     // the parameter's definition (a mask's own parameters have none)
                     let def = if pq.get("mask").is_none_or(Value::is_null) { e.def().and_then(|d| d.param(&pid)) } else { None };
@@ -3947,6 +3944,9 @@ fn build() -> Vec<CommandSpec> {
                             }
                         }
                     }
+                    if pq.get("mask").is_none_or(Value::is_null) && e.effect == "time_remap" {
+                        sync_linked_time_remap(q, c);
+                    }
                     Ok((keyframes, accepted_value))
                 })?;
                 // 0 keyframes: the value is static (`time` was not used)
@@ -3960,12 +3960,9 @@ fn build() -> Vec<CommandSpec> {
             let ph = s.playhead();
             s.edit_sequence("Toggle Animation", |q, _, _| {
                 let (_, it) = q.find_item_mut(c).ok_or(lantern_film_edit::EditError::NoItem(c))?;
-                let mt = it.effect_time_at(ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)));
-                let e = match &eff {
-                    Value::Number(n) => it.effects.get_mut(n.as_u64().unwrap_or(0) as usize),
-                    Value::String(sid) => it.effects.iter_mut().find(|e| &e.effect == sid),
-                    _ => None,
-                }
+                let idx = effect_index(it, &eff);
+                let mt = effect_key_time(it, idx, p, ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)));
+                let e = idx.and_then(|idx| it.effects.get_mut(idx))
                 .ok_or_else(|| bad("effects.toggleAnimation", "no such effect"))?;
                 // a parameter an older instance lacks (added to the effect later) starts from its
                 // default, as the UI shows it, without touching an existing one
@@ -3976,6 +3973,9 @@ fn build() -> Vec<CommandSpec> {
                     e.params.insert(pid.clone(), lantern_film_project::Param::new(d.default.clone()));
                 }
                 crate::masks::target_param(e, p, &pid).ok_or_else(|| bad("effects.toggleAnimation", "no such param"))?.toggle_animation(mt);
+                if p.get("mask").is_none_or(Value::is_null) && e.effect == "time_remap" {
+                    sync_linked_time_remap(q, c);
+                }
                 Ok(())
             })?;
             Ok(Value::Null)
@@ -3987,6 +3987,9 @@ fn build() -> Vec<CommandSpec> {
                 let (_, it) = q.find_item_mut(c).ok_or(lantern_film_edit::EditError::NoItem(c))?;
                 if let Some(e) = it.effects.get_mut(idx) {
                     e.enabled = !e.enabled;
+                    if e.effect == "time_remap" {
+                        sync_linked_time_remap(q, c);
+                    }
                 }
                 Ok(())
             })?;
@@ -4000,9 +4003,12 @@ fn build() -> Vec<CommandSpec> {
             let ph = s.playhead();
             s.edit_sequence("Reset Effect", |q, _, _| {
                 let (_, it) = q.find_item_mut(c).ok_or(lantern_film_edit::EditError::NoItem(c))?;
-                let mt = it.effect_time_at(ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)));
+                let mt = effect_key_time(it, Some(idx), &Value::Null, ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)));
                 if let Some(e) = it.effects.get_mut(idx) {
                     reset_params(e, None, frame, source, mt);
+                    if e.effect == "time_remap" {
+                        sync_linked_time_remap(q, c);
+                    }
                 }
                 Ok(())
             })?;
@@ -4017,15 +4023,15 @@ fn build() -> Vec<CommandSpec> {
             let ph = s.playhead();
             s.edit_sequence("Reset Parameter", |q, _, _| {
                 let (_, it) = q.find_item_mut(c).ok_or(lantern_film_edit::EditError::NoItem(c))?;
-                let mt = it.effect_time_at(ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)));
-                let e = match &eff {
-                    Value::Number(n) => it.effects.get_mut(n.as_u64().unwrap_or(0) as usize),
-                    Value::String(sid) => it.effects.iter_mut().find(|e| &e.effect == sid),
-                    _ => None,
-                }
+                let idx = effect_index(it, &eff);
+                let mt = effect_key_time(it, idx, p, ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)));
+                let e = idx.and_then(|idx| it.effects.get_mut(idx))
                 .ok_or_else(|| bad("effects.resetParam", "no such effect on clip"))?;
                 if !reset_params(e, Some(&pid), frame, source, mt) {
                     return Err(bad("effects.resetParam", format!("no param `{pid}`")));
+                }
+                if e.effect == "time_remap" {
+                    sync_linked_time_remap(q, c);
                 }
                 Ok(())
             })?;
@@ -4322,11 +4328,44 @@ fn build() -> Vec<CommandSpec> {
     v
 }
 
-/// Put `e`'s parameters (all of them, or only `only`) back to their defaults, as Premiere's reset
-/// buttons do: a parameter that is not animated gets its default as its static value, and an
-/// animated one keeps its keyframes and gets the default as a keyframe at media time `mt`.
-/// Masks are left alone. Returns whether any parameter was reset. "Auto" points are centred as
-/// when the effect was added: a standard effect's in the clip's `source` picture it runs on.
+fn effect_index(it: &lantern_film_project::TrackItem, effect: &Value) -> Option<usize> {
+    match effect {
+        Value::Number(n) => Some(n.as_u64().unwrap_or(0) as usize),
+        Value::String(id) => it.effects.iter().position(|e| &e.effect == id),
+        _ => None,
+    }
+}
+
+fn effect_key_time(it: &lantern_film_project::TrackItem, effect: Option<usize>, params: &Value, timeline: Tick) -> Tick {
+    if params.get("mask").is_none_or(Value::is_null) && effect.and_then(|i| it.effects.get(i)).is_some_and(|e| e.effect == "time_remap") {
+        it.time_remap_key_time(timeline)
+    } else {
+        it.effect_time_at(timeline)
+    }
+}
+
+/// Copy an edited video curve to its matching, unlocked sound in the same undo step. A J/L cut,
+/// independently slipped clip, or manually linked clip can have a different source mapping.
+pub(crate) fn sync_linked_time_remap(q: &mut Sequence, clip: ClipId) {
+    let Some(video) = q.video_tracks.iter().find_map(|t| t.item(clip)) else { return };
+    let Some(link) = video.link else { return };
+    let Some(effect) = video.effect("time_remap").cloned() else { return };
+    let active = video.has_time_remap();
+    let (item, start, duration, source_in, speed, reverse) = (video.item, video.start, video.duration, video.source_in, video.speed, video.reverse);
+    for audio in q.audio_tracks.iter_mut().filter(|t| !t.locked).flat_map(|t| t.items.iter_mut()).filter(|a| a.link == Some(link)) {
+        if (audio.item, audio.start, audio.duration, audio.source_in, audio.speed, audio.reverse) != (item, start, duration, source_in, speed, reverse) {
+            continue;
+        }
+        if let Some(old) = audio.effect_mut("time_remap") {
+            *old = effect.clone();
+        } else if active {
+            audio.effects.push(effect.clone());
+        }
+    }
+}
+
+/// Reset the effect's parameters, or just `only`. Animated parameters keep their keys and
+/// receive the default at `mt`. Masks are left alone and automatic points are resolved as on apply.
 fn reset_params(e: &mut lantern_film_project::EffectInstance, only: Option<&str>, frame: (u32, u32), source: (u32, u32), mt: Tick) -> bool {
     let Some(d) = e.def() else { return false };
     let mut fresh = d.instance();
@@ -4389,12 +4428,9 @@ fn keyframe_op(s: &mut Session, p: &Value, op: &str) -> Result<Value> {
     s.edit_sequence_as(label, merge.as_deref(), |q, _, _| {
         let mut reply = Value::Null;
         let (_, it) = q.find_item_mut(c).ok_or(lantern_film_edit::EditError::NoItem(c))?;
-        let mt_now = it.effect_time_at(at.unwrap_or_else(|| playhead.clamp(it.start, (it.end() - Tick(1)).max(it.start))));
-        let e = match &eff {
-            Value::Number(n) => it.effects.get_mut(n.as_u64().unwrap_or(0) as usize),
-            Value::String(sid) => it.effects.iter_mut().find(|e| &e.effect == sid),
-            _ => None,
-        }
+        let idx = effect_index(it, &eff);
+        let mt_now = effect_key_time(it, idx, p, at.unwrap_or_else(|| playhead.clamp(it.start, (it.end() - Tick(1)).max(it.start))));
+        let e = idx.and_then(|idx| it.effects.get_mut(idx))
         .ok_or_else(|| bad("keyframe", "no such effect"))?;
         // the parameter's hard range, as `effects.setParam` checks it (a mask's own parameters have no definition)
         let range = if p.get("mask").is_none_or(Value::is_null) {
@@ -4462,6 +4498,9 @@ fn keyframe_op(s: &mut Session, p: &Value, op: &str) -> Result<Value> {
                 let k = prm.keyframes.iter_mut().find(|k| k.time == at).ok_or_else(|| bad("keyframe", "no keyframe at that time"))?;
                 k.interp = interp;
             }
+        }
+        if p.get("mask").is_none_or(Value::is_null) && e.effect == "time_remap" {
+            sync_linked_time_remap(q, c);
         }
         Ok(reply)
     })

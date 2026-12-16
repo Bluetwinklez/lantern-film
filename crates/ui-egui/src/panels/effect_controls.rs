@@ -102,9 +102,14 @@ pub(crate) fn select_all_keyframes(app: &mut LanternFilmApp) -> bool {
     }
     let mut keys = Vec::new();
     let ph = app.session.playhead();
-    for (clip, it, _) in selected_clips(app) {
+    let clips = selected_clips(app);
+    let video_shown = clips.first().is_some_and(|(_, _, kind)| *kind == TrackKind::Video);
+    for (clip, it, kind) in clips {
         let mt = effect_time_now(&it, ph);
         for (effect, e) in it.effects.iter().enumerate() {
+            if video_shown && kind == TrackKind::Audio && e.effect == "time_remap" {
+                continue;
+            }
             let key = |param: &str, mask, time| KeyframeRef { clip: clip.0, effect, param: param.to_string(), mask, time };
             // not a disabled row's (Scale Width while Uniform Scale is on)
             for (param, p) in e.params.iter().filter(|(param, _)| !ignored_by_uniform_scale(&it, e, param, mt)) {
@@ -285,12 +290,16 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
                 app.auto.add("effectControls.graphicTimeHint", ir, hint);
             }
             let mt_now = effect_time_now(it, ph);
+            let video_shown = clips.first().is_some_and(|(_, _, kind)| *kind == TrackKind::Video);
             // Premiere lists the fixed effects (Motion, Opacity, Time Remapping / Volume…) first.
             let mut order: Vec<usize> = (0..it.effects.len()).collect();
             order.sort_by_key(|i| !it.effects[*i].def().is_some_and(|d| d.intrinsic));
             let mut after_fixed = false;
             for idx in order {
                 let e = &it.effects[idx];
+                if video_shown && *kind == TrackKind::Audio && e.effect == "time_remap" {
+                    continue;
+                }
                 let Some(def) = e.def() else { continue };
                 // the first effect added from the library after the fixed ones gets a line on top
                 // (#2328); drawn on its edge, so no row moves
@@ -375,7 +384,12 @@ pub fn show(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
                 }
                 for pd in &def.params {
                     let mut rows = |bui: &mut egui::Ui| {
-                        param_row(app, bui, body, clip, idx, e, None, pd, mt_now, &mut actions, &lane, &lx, it, &mut keys);
+                        let mt = if e.effect == "time_remap" {
+                            it.time_remap_key_time(ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)))
+                        } else {
+                            mt_now
+                        };
+                        param_row(app, bui, body, clip, idx, e, None, pd, mt, &mut actions, &lane, &lx, it, &mut keys);
                         if app.ui.expanded_fx.contains(&graph_key(clip, idx, pd.id))
                             && let Some(param) = e.params.get(pd.id)
                             && param.is_animated()
@@ -551,7 +565,7 @@ fn keyframe_nav(
     at: Pos2,
     param: Option<&lantern_film_project::Param>,
     mt: Tick,
-    it: &TrackItem,
+    to_timeline: impl Fn(Tick) -> Tick,
     id: egui::Id,
     auto: &str,
     tip: &str,
@@ -572,7 +586,7 @@ fn keyframe_nav(
             if resp.clicked()
                 && let Some(k) = target
             {
-                actions.push(("playhead.set".into(), json!({"time": timeline_time_of(it, k).0})));
+                actions.push(("playhead.set".into(), json!({"time": to_timeline(k).0})));
             }
         }
     }
@@ -613,7 +627,7 @@ fn properties_nav(
     };
     let at = pos2(row.max.x - PROPS_NAV_X, row.center().y);
     let id = egui::Id::unique(("props-nav", effect, param, clip.0));
-    if keyframe_nav(app, ui, at, prm, mt, it, id, &format!("properties.{effect}.{param}"), tip, actions) {
+    if keyframe_nav(app, ui, at, prm, mt, |k| timeline_time_of(it, k), id, &format!("properties.{effect}.{param}"), tip, actions) {
         if it.effect(effect).is_none() {
             actions.push(("effects.apply".into(), json!({"clips": [clip.0], "effect": effect})));
         }
@@ -744,10 +758,13 @@ pub(crate) fn param_row(
     }
     // keyframe navigator ◀ ◆ ▶ (when animated)
     let eff_json = json!(idx);
+    let to_timeline = |k| {
+        if mask.is_none() && e.effect == "time_remap" { it.timeline_at_time_remap_key(k) } else { timeline_time_of(it, k) }
+    };
     if pd.animatable && param.is_animated() {
         let at = pos2(r.max.x - 42.0, r.center().y);
         let auto = format!("effectControls.{}.{}", e.effect, pkey);
-        if keyframe_nav(app, ui, at, Some(param), mt, it, egui::Id::unique(("knav", clip.0, idx, pkey)), &auto, "Add/Remove Keyframe", actions) {
+        if keyframe_nav(app, ui, at, Some(param), mt, to_timeline, egui::Id::unique(("knav", clip.0, idx, pkey)), &auto, "Add/Remove Keyframe", actions) {
             actions.push(("effects.addKeyframe".into(), with_mask(json!({"clip": clip.0, "effect": eff_json, "param": pd.id}))));
         }
     }
@@ -767,7 +784,7 @@ pub(crate) fn param_row(
         let y = r.center().y;
         let dur = it.duration.0.max(1) as f64;
         for k in &param.keyframes {
-            let tl = timeline_time_of(it, k.time);
+            let tl = to_timeline(k.time);
             let f = ((tl - it.start).0 as f64 / dur) as f32;
             if !(-0.01..=1.01).contains(&f) {
                 continue;
@@ -1451,7 +1468,9 @@ pub(crate) fn graph_rows(
     row_line(ui, velr, lane, &t);
     let speed = it.speed.abs().max(1e-6);
     let dur = it.duration.0.max(1) as f64;
-    let to_media = |f: f64| it.source_in + Tick((f * dur * speed) as i64);
+    let remap = mask.is_none() && it.effects.get(idx).is_some_and(|e| e.effect == "time_remap");
+    let to_media = |f: f64| it.source_in + Tick((f * dur * if remap { 1.0 } else { speed }) as i64);
+    let key_time = |t| if remap { it.time_remap_key_time(t) } else { it.effect_time_at(t) };
     let x_of = |f: f32| lane.min.x + f * lane.width();
     // samples: one row of curve values per sample (a point's NaN "auto" coordinate is skipped)
     let n = (lane.width() / 2.0).max(8.0) as usize;
@@ -1500,7 +1519,7 @@ pub(crate) fn graph_rows(
         }
         // Sampled where the command stores the keyframe (a reversed clip runs backwards from its
         // out point, which `to_media` doesn't model).
-        let sampled = graph_components(&param.value_at(it.effect_time_at(timeline)));
+        let sampled = graph_components(&param.value_at(key_time(timeline)));
         let value = if sampled.len() <= 1 {
             Some(json!(v_of(pos.y)))
         } else if sampled.iter().all(|v| v.is_finite()) {
@@ -1532,7 +1551,7 @@ pub(crate) fn graph_rows(
                 body["keyframe"] = json!(true);
                 actions.push(("effects.setParam".into(), with_mask(body)));
             }
-            None if !param.keyframes.iter().any(|k| k.time == it.effect_time_at(timeline)) => {
+            None if !param.keyframes.iter().any(|k| k.time == key_time(timeline)) => {
                 actions.push(("effects.addKeyframe".into(), with_mask(body)));
             }
             None => {}
@@ -1583,12 +1602,12 @@ pub(crate) fn graph_rows(
     p.text(pos2(velr.max.x - 30.0, varea.min.y + 6.0), Align2::RIGHT_CENTER, format!("{vmax:.1}/s"), Tokens::ui(10.0), t.text_dim);
     let p = p.clone();
     // keyframes + handles
-    draw_graph_keyframes(app, ui, &p, clip, idx, mask, pd, param, it, lane, lo, hi, area, actions);
+    draw_graph_keyframes(app, ui, &p, clip, idx, mask, pd, param, it, lane, lo, hi, area, false, actions);
 }
 
 /// One parameter's keyframe diamonds on its graph, with the Bezier influence handles.
 #[allow(clippy::too_many_arguments)]
-fn draw_graph_keyframes(
+pub(super) fn draw_graph_keyframes(
     app: &mut LanternFilmApp,
     ui: &mut egui::Ui,
     p: &egui::Painter,
@@ -1602,10 +1621,12 @@ fn draw_graph_keyframes(
     lo: f64,
     hi: f64,
     area: Rect,
+    in_timeline: bool,
     actions: &mut Vec<(String, Value)>,
 ) {
     let t = app.tokens;
-    let speed = it.speed.abs().max(1e-6);
+    let remap = mask.is_none() && it.effects.get(idx).is_some_and(|e| e.effect == "time_remap");
+    let speed = if remap { 1.0 } else { it.speed.abs().max(1e-6) };
     let dur = it.duration.0.max(1) as f64;
     let to_f = |m: Tick| ((m - it.source_in).0 as f64 / speed / dur) as f32;
     let x_of = |f: f32| lane.min.x + f * lane.width();
@@ -1634,21 +1655,27 @@ fn draw_graph_keyframes(
             if !v.is_finite() {
                 continue;
             }
-            let id = egui::Id::unique(("kfg", clip.0, idx, mask, pd.id, k.time.0));
+            let id = egui::Id::unique(("kfg", in_timeline, clip.0, idx, mask, pd.id, k.time.0));
             let id = if ci == 0 { id } else { id.with(ci) };
             let dy: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(0.0);
-            let c = pos2(x_of(f), y_of(v) + dy);
+            let origin = pos2(x_of(f), y_of(v));
+            if in_timeline && !p.clip_rect().expand(7.0).contains(origin) {
+                continue;
+            }
+            let y = origin.y + dy;
+            let c = pos2(origin.x, if in_timeline { y.clamp(area.top(), area.bottom()) } else { y });
             let r = Rect::from_center_size(c, vec2(10.0, 10.0));
             let resp = ui.interact(r.expand(2.0), id, Sense::click_and_drag());
             resp.context_menu(|ui| {
                 keyframe_menu(app, ui, KeyframeRef { clip: clip.0, effect: idx, param: pd.id.to_string(), mask, time: k.time }, k.interp, actions);
             });
             let auto_id = match (comps.len(), ci) {
+                _ if in_timeline => format!("timeline.clip.{}.speedRamp.keyframe.{}", clip.0, k.time.0),
                 (1, _) => format!("effectControls.{}.graph.keyframe.{}", pd.id, k.time.0),
                 (_, 0) => format!("effectControls.{}.graph.keyframe.{}.x", pd.id, k.time.0),
                 _ => format!("effectControls.{}.graph.keyframe.{}.y", pd.id, k.time.0),
             };
-            app.auto.add(&auto_id, r, "keyframe value");
+            app.auto.add(&auto_id, r, if in_timeline { tl!("Speed") } else { "keyframe value" });
             // influence handles: flat (ease) tangents with length ∝ influence × neighbouring segment;
             // a point's sit on its X curve only, as both coordinates share the influence
             let (eases_out, eases_in) = (ci == 0 && eases_out, ci == 0 && eases_in);
@@ -1693,7 +1720,13 @@ fn draw_graph_keyframes(
             } else if resp.drag_stopped_by(egui::PointerButton::Primary) {
                 ui.data_mut(|d| d.remove::<f32>(id));
                 let nv = v_of(c.y);
-                let nv = if let ParamKind::Float { min, max, .. } = pd.kind { nv.clamp(min, max) } else { nv };
+                let nv = if in_timeline {
+                    nv.clamp(1.0, hi)
+                } else if let ParamKind::Float { min, max, .. } = pd.kind {
+                    nv.clamp(min, max)
+                } else {
+                    nv
+                };
                 let value = if comps.len() == 1 {
                     json!(nv)
                 } else {

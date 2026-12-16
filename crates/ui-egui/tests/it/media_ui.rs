@@ -470,6 +470,51 @@ fn aic_movie(path: &Path) {
     std::fs::write(path, b).unwrap();
 }
 
+#[test]
+fn unreadable_badge_opens_the_proxy_picker_for_that_item() {
+    let root = tmp_dir("unreadable-proxy");
+    let original = root.join("original.mov");
+    let proxy = root.join("proxy.mov");
+    aic_movie(&original);
+    make_movie(&proxy, DemoScene::OceanSunset, 64, 32, 2);
+
+    let mut session = Session::default();
+    let imported = session.execute("file.import", json!({"paths":[original.to_string_lossy()]})).unwrap();
+    let item = imported["items"][0].as_u64().unwrap();
+    let id = lantern_film_engine::project::ItemId(item);
+    let mut d = Driver::new(session);
+    let (requests, asked) = std::sync::mpsc::channel();
+    let (answer, paths) = std::sync::mpsc::channel();
+    let mut paths = Some(paths);
+    d.app().hooks.run_dialog = Some(Box::new(move |dialog| {
+        requests.send(dialog).unwrap();
+        paths.take().expect("one picker request")
+    }));
+    d.ok("ui.panel.show", json!({"panel":"Project"}));
+    d.ok("ui.set", json!({"focused":"Project"}));
+    d.exec("project.view.set", json!({"view":"icon"}));
+    d.exec("project.select", json!({"items":[]}));
+    let badge = format!("project.item.{item}.offline");
+    let attach = format!("{badge}.attachProxy");
+    d.wait_for(&attach);
+    d.click(&attach);
+    let lantern_film_ui_egui::native_dialogs::FileDialog::Relink { hint, .. } = asked.recv_timeout(std::time::Duration::from_secs(5)).expect("picker opened") else {
+        panic!("expected a relink picker");
+    };
+    assert_eq!(hint.command, "media.attachProxies");
+    assert_eq!(hint.params["item"], item);
+    answer.send(vec![proxy.to_string_lossy().into_owned()]).unwrap();
+    d.wait_until("the selected proxy to attach", |d| {
+        d.app().session.project.item(id).and_then(|it| it.as_media()).is_some_and(|m| m.proxy.is_some())
+    });
+    assert!(d.app().session.state.project_selection.is_empty());
+    d.wait_for(&format!("{badge}.enableProxies"));
+    d.click(&format!("{badge}.enableProxies"));
+    assert!(d.app().session.media.use_proxies());
+    drop(d);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 /// #3646: a movie in a codec Lantern Film cannot decode (Apple Intermediate Codec) imports under the
 /// codec's name, and its Unreadable badge says why on hover, in Icon view and in List view, where a
 /// name longer than the Name column is cut short with "…" to keep the badge in view and shows

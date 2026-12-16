@@ -120,6 +120,10 @@ fn groups() -> Vec<(&'static str, Vec<CommandSpec>)> {
                     s.state.show_duplicate_frame_markers = bool_p(p, "on").unwrap_or(!s.state.show_duplicate_frame_markers);
                     Ok(json!({"showDuplicateFrameMarkers": s.state.show_duplicate_frame_markers}))
                 }),
+                spec("sequence.showSpeedRamps", "Show Speed Ramps", &[], None, r#"{"on":bool?}"#, always, |s, p| {
+                    s.state.show_speed_ramps = bool_p(p, "on").unwrap_or(!s.state.show_speed_ramps);
+                    Ok(json!({"showSpeedRamps": s.state.show_speed_ramps}))
+                }),
                 query("sequence.duplicateFrames", "List Duplicate Frames", "{}", |s, _| {
                     let q = s.active_sequence().ok_or(EngineError::NoSequence)?;
                     Ok(Value::Array(

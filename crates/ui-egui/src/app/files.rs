@@ -65,6 +65,10 @@ impl LanternFilmApp {
                             && !errs.is_empty()
                         {
                             app.ui.status = errs.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("; ");
+                        } else if v.get("documents").and_then(Value::as_array).is_some_and(|docs| {
+                            docs.iter().any(|doc| doc["format"] == "PRPROJ" && doc["report"].as_array().is_some_and(|notes| !notes.is_empty()))
+                        }) {
+                            app.ui.status = tl!("Import finished with warnings. See Events.").into();
                         } else if let Some(presets) = v.get("presets").and_then(Value::as_array)
                             && !presets.is_empty()
                         {

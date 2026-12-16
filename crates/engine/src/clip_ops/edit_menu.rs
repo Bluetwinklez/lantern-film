@@ -250,6 +250,11 @@ pub(super) fn paste_attributes(s: &mut Session, p: &Value) -> Result<Value> {
                 n += 1;
             }
         }
+        if src_v.as_ref().is_some_and(|it| it.effect("time_remap").is_some()) && sel.intrinsic.contains(&"time_remap") {
+            for &clip in &targets {
+                crate::commands::sync_linked_time_remap(q, clip);
+            }
+        }
         Ok(n)
     })?;
     Ok(json!({"clips": n}))

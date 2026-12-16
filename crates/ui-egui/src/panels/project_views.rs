@@ -43,6 +43,8 @@ pub struct Badge {
     pub offline_text: &'static str,
     /// Why an Unreadable item cannot be read: the error the media pool recorded, shown on hover.
     pub offline_reason: Option<String>,
+    codec_detail: Option<String>,
+    proxy_target: Option<ItemId>,
     pub proxy: bool,
     /// Proxies are enabled (the badge is lit).
     pub proxy_on: bool,
@@ -52,13 +54,8 @@ pub struct Badge {
 /// offline, with the word the badge shows and, for an Unreadable file, the error the media pool
 /// recorded; then whether a proxy is attached and whether proxies are on.
 pub fn media_badge(app: &LanternFilmApp, it: &lantern_film_project::ProjectItem) -> Badge {
-    let mut b = Badge { offline: false, offline_text: "", offline_reason: None, proxy: false, proxy_on: false };
-    let target = match &it.kind {
-        ItemKind::Subclip { parent, .. } => app.session.project.item(*parent),
-        _ => Some(it),
-    };
-    let Some(m) = target.and_then(|t| t.as_media()) else { return b };
-    let id = target.map(|t| t.id).unwrap_or(it.id);
+    let mut b = Badge { offline: false, offline_text: "", offline_reason: None, codec_detail: None, proxy_target: None, proxy: false, proxy_on: false };
+    let Some((id, m, _)) = app.session.project.resolve_media(it.id) else { return b };
     if m.offline {
         (b.offline, b.offline_text) = (true, tl!("Offline"));
     } else if app.session.offline.missing.contains(&id) {
@@ -68,6 +65,15 @@ pub fn media_badge(app: &LanternFilmApp, it: &lantern_film_project::ProjectItem)
         if st.reason == lantern_film_render::offline::OfflineReason::Unreadable {
             b.offline_text = tl!("Unreadable");
             b.offline_reason = Some(st.error).filter(|e| !e.is_empty());
+            if matches!(m.media, lantern_film_project::MediaRef::File { .. })
+                && m.info.kind == lantern_film_media::MediaKind::Movie
+                && let Some(video) = &m.info.video
+            {
+                b.proxy_target = Some(id);
+                if (video.codec.starts_with("H.264") || video.codec == "HEVC") && video.pixel_format == "YUV 4:2:2 10-bit" {
+                    b.codec_detail = Some(format!("{} · {}", video.codec, video.pixel_format));
+                }
+            }
         } else {
             b.offline_text = tl!("Media missing");
         }
@@ -116,9 +122,39 @@ fn name_room(b: &Badge, name_r: Rect) -> (Rect, bool) {
 /// Register the offline badge drawn at `rect`. An Unreadable badge shows on hover why the file
 /// cannot be read, such as "no decoder for Apple Intermediate Codec video" (#3646).
 fn offline_badge(app: &mut LanternFilmApp, ui: &egui::Ui, rect: Rect, pre: &str, id: ItemId, badge: &Badge) {
-    app.auto.add(&format!("{pre}.item.{}.offline", id.0), rect, badge.offline_text);
-    if let Some(why) = &badge.offline_reason {
-        ui.interact(rect, egui::Id::unique((pre, "offline", id.0)), Sense::hover()).on_hover_text(why);
+    let auto_id = format!("{pre}.item.{}.offline", id.0);
+    app.auto.add(&auto_id, rect, badge.offline_text);
+    let action = badge.proxy_target.and_then(|item| {
+        if badge.proxy && !badge.proxy_on {
+            Some(("enableProxies", "media.toggleProxies", tl!("Toggle Proxies"), json!({"enabled":true})))
+        } else if super::media_dialogs::proxy_picker("media.attachProxies", item).available(&app.hooks) {
+            Some(("attachProxy", "media.attachProxies", tl!("Attach Proxies…"), json!({"item":item.0})))
+        } else {
+            None
+        }
+    });
+    if action.is_none() && badge.offline_reason.is_none() && badge.codec_detail.is_none() {
+        return;
+    }
+    let response = ui.interact(rect, egui::Id::unique((pre, "offline", id.0)), if action.is_some() { Sense::click() } else { Sense::hover() });
+    let response = response.on_hover_ui(|ui| {
+        if let Some(why) = &badge.offline_reason {
+            ui.label(why);
+        }
+        if let Some(detail) = &badge.codec_detail {
+            ui.label(detail);
+        }
+        if let Some((_, _, label, _)) = &action {
+            ui.label(*label);
+        }
+    });
+    if let Some((key, command, label, params)) = action {
+        app.auto.add(&format!("{auto_id}.{key}"), rect, label);
+        if response.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+            && let Err(error) = crate::menus::invoke(app, ui.ctx(), command, params)
+        {
+            app.ui.status = error;
+        }
     }
 }
 
