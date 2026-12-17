@@ -23,6 +23,8 @@ use crate::{Error, Format, ImportOptions, Imported, Report, Result};
 const MAX_DECOMPRESSED_BYTES: usize = 128 * 1024 * 1024;
 /// Maximum bin traversal depth to guard against cyclic `ObjectURef` graphs.
 const MAX_BIN_DEPTH: usize = 64;
+/// Maximum total number of bins created from one `.prproj` document.
+const MAX_IMPORTED_BINS: usize = 10_000;
 
 /// Return true if `bytes` look like a `.prproj` document (uncompressed XML or gzipped XML
 /// containing `<PremiereData`).
@@ -168,14 +170,24 @@ struct ImportCtx<'a, 'input, 'r> {
 impl<'a, 'input, 'r> ImportCtx<'a, 'input, 'r> {
     fn import_root_bins(&mut self) {
         let mut visited = HashSet::new();
+        let mut seen_nodes = HashSet::new();
+        let mut bin_count = 0usize;
         for &proj in &self.index.projects {
             if let Some(root_item) = self.index.resolve_child(proj, "RootProjectItem") {
-                self.walk_bin_children(root_item, None, 0, &mut visited);
+                self.walk_bin_children(root_item, None, 0, &mut visited, &mut seen_nodes, &mut bin_count);
             }
         }
     }
 
-    fn walk_bin_children(&mut self, container: Node<'a, 'input>, parent_bin: Option<BinId>, depth: usize, visited: &mut HashSet<&'a str>) {
+    fn walk_bin_children(
+        &mut self,
+        container: Node<'a, 'input>,
+        parent_bin: Option<BinId>,
+        depth: usize,
+        visited: &mut HashSet<&'a str>,
+        seen_nodes: &mut HashSet<roxmltree::NodeId>,
+        bin_count: &mut usize,
+    ) {
         if depth >= MAX_BIN_DEPTH {
             return;
         }
@@ -187,11 +199,27 @@ impl<'a, 'input, 'r> ImportCtx<'a, 'input, 'r> {
             {
                 continue;
             }
+            // Dedupe by node identity so items without an `ObjectUID` cannot be revisited
+            // (self-referencing `ObjectRef` items would otherwise recurse exponentially).
+            if !seen_nodes.insert(target.id()) {
+                if target.tag_name().name() == "BinProjectItem" {
+                    self.report.warn("project bin is referenced more than once or forms a cycle; repeated references were skipped");
+                }
+                continue;
+            }
             match target.tag_name().name() {
                 "BinProjectItem" => {
+                    if *bin_count >= MAX_IMPORTED_BINS {
+                        if *bin_count == MAX_IMPORTED_BINS {
+                            *bin_count += 1;
+                            self.report.warn(format!("project has more than {MAX_IMPORTED_BINS} bins; the remaining bins were skipped"));
+                        }
+                        continue;
+                    }
+                    *bin_count += 1;
                     let name = project_item_name(target).unwrap_or("Bin");
                     let bin_id = self.builder.bin(name, parent_bin);
-                    self.walk_bin_children(target, Some(bin_id), depth + 1, visited);
+                    self.walk_bin_children(target, Some(bin_id), depth + 1, visited, seen_nodes, bin_count);
                 }
                 "ClipProjectItem" => {
                     self.register_clip_project_item(target, parent_bin);
@@ -1011,5 +1039,33 @@ mod tests {
         let bad = [0x1f, 0x8b, 0x08, 0x00, 0xff, 0xff];
         let err = super::import(&bad, &ImportOptions::default(), &mut report).unwrap_err();
         assert!(err.to_string().contains("parse error"));
+    }
+
+    #[test]
+    fn self_referencing_bins_without_uid_import_in_bounded_time() {
+        let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<PremiereData Version="3">
+  <Project ObjectID="1">
+    <RootProjectItem ObjectRef="2"/>
+  </Project>
+  <RootProjectItem ObjectID="2">
+    <Items>
+      <Item Index="0" ObjectRef="3"/>
+    </Items>
+  </RootProjectItem>
+  <BinProjectItem ObjectID="3">
+    <ProjectItem><Name>Loop</Name></ProjectItem>
+    <Items>
+      <Item Index="0" ObjectRef="3"/>
+      <Item Index="1" ObjectRef="3"/>
+    </Items>
+  </BinProjectItem>
+</PremiereData>"#;
+        let mut report = Report::default();
+        let started = std::time::Instant::now();
+        let _ = super::import(xml.as_bytes(), &ImportOptions::default(), &mut report);
+        assert!(started.elapsed().as_secs() < 10, "import must finish in bounded time");
+        assert!(report.has_warnings());
+        assert!(report.mentions("referenced more than once"));
     }
 }
