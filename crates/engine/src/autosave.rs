@@ -20,7 +20,7 @@
 use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::thread::JoinHandle;
@@ -668,6 +668,43 @@ pub(crate) struct Sent {
     pub path: Option<String>,
 }
 
+/// One lock around every write of the project file, shared by the session's Save / Save As and
+/// the worker's "Auto Save also saves the current project". The mark it guards says which file the
+/// session now saves to and the newest revision committed there, so a background write of an
+/// older snapshot cannot land after a newer manual save, nor rewrite a path the session has left.
+#[derive(Default)]
+pub(crate) struct SaveGate(Mutex<SaveMark>);
+
+impl SaveGate {
+    /// Hold this while writing the project file (a panic elsewhere does not disable saving).
+    pub(crate) fn lock(&self) -> MutexGuard<'_, SaveMark> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct SaveMark {
+    /// The session's project file (`None` = untitled).
+    path: Option<String>,
+    /// Newest revision saved or made clean (revisions only grow within a session).
+    saved: u64,
+}
+
+impl SaveMark {
+    /// The session's file is now `path` and `saved` is committed (the mark never goes back).
+    pub(crate) fn note(&mut self, path: Option<&str>, saved: u64) {
+        if self.path.as_deref() != path {
+            self.path = path.map(str::to_string);
+        }
+        self.saved = self.saved.max(saved);
+    }
+
+    /// May a background save write `revision` to `path`?
+    pub(crate) fn allows(&self, path: &str, revision: u64) -> bool {
+        self.path.as_deref() == Some(path) && revision > self.saved
+    }
+}
+
 struct Snapshot {
     project: Arc<Project>,
     /// The media pool the project's stored paths resolve through ([`crate::doc_path`]).
@@ -757,6 +794,8 @@ pub struct Persistence {
     pub candidates: Vec<RecoveryCandidate>,
     pub status: Status,
     pub(crate) last_sent: Option<Sent>,
+    /// Shared with the worker; [`crate::commands`] holds it while writing the project file.
+    pub(crate) save_gate: Arc<SaveGate>,
     lock: Option<File>,
     tx: Sender<Msg>,
     events: Receiver<WorkerEvent>,
@@ -784,7 +823,9 @@ impl Persistence {
         let (tx, rx) = channel();
         let (etx, events) = channel();
         let failure = Arc::new(WorkerFailure { reported: AtomicBool::new(false), events: etx.clone() });
+        let save_gate = Arc::new(SaveGate::default());
         let mut w = Worker {
+            save_gate: save_gate.clone(),
             data_dir: cfg.data_dir.clone(),
             session_dir: session_dir.clone(),
             local_offset: cfg.local_offset,
@@ -813,6 +854,7 @@ impl Persistence {
             candidates,
             status: Status::default(),
             last_sent: None,
+            save_gate,
             lock: Some(lock),
             tx,
             events,
@@ -967,6 +1009,7 @@ struct Worker {
     debounce: Duration,
     prefs: AutoSavePrefs,
     events: Sender<WorkerEvent>,
+    save_gate: Arc<SaveGate>,
     /// Newest unsaved state (None = clean).
     latest: Option<Snapshot>,
     /// Revision currently in the journal (0 = none) / last auto-saved revision.
@@ -1142,11 +1185,24 @@ impl Worker {
                     && let Some(p) = &s.path
                 {
                     let stored = crate::doc_path::project_for_document(&s.project, Some(p.as_str()), |x| s.media.follow(x));
-                    match lantern_film_format::atomic_write(Path::new(p), &lantern_film_format::encode(&stored, false)) {
-                        Ok(()) => {
-                            let _ = self.events.send(WorkerEvent::SavedProject { path: p.clone(), revision: s.revision });
+                    let bytes = lantern_film_format::encode(&stored, false);
+                    // Check and write under the save lock: a manual Save of a newer revision, or a
+                    // Save As to another file, that got there first wins.
+                    let mut mark = self.save_gate.lock();
+                    if mark.allows(p, s.revision) {
+                        match lantern_film_format::atomic_write(Path::new(p), &bytes) {
+                            Ok(()) => {
+                                mark.note(Some(p.as_str()), s.revision);
+                                drop(mark);
+                                let _ = self.events.send(WorkerEvent::SavedProject { path: p.clone(), revision: s.revision });
+                            }
+                            Err(e) => {
+                                drop(mark);
+                                self.error(format!("saving {p}: {e}"));
+                            }
                         }
-                        Err(e) => self.error(format!("saving {p}: {e}")),
+                    } else {
+                        log::info!("auto-save: skipped saving {p} at revision {}: a newer save or another path took over", s.revision);
                     }
                 }
                 Ok(path)

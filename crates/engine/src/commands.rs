@@ -5481,6 +5481,10 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
     // keeps its own paths
     let stored = crate::doc_path::project_for_document(&s.project, Some(path), |p| s.media.follow(p));
     let bytes = lantern_film_format::encode_with_view(&stored, Some(&view), false);
+    // One save lock with the auto-save worker: its background save of an older snapshot cannot
+    // land after this one, and after Save As it no longer writes the old path (F3).
+    let gate = s.persistence.as_ref().map(|p| p.save_gate.clone());
+    let mut mark = gate.as_ref().map(|g| g.lock());
     let mut backup = None;
     if adopt && s.path.as_deref() == Some(path) && s.loaded_schema < lantern_film_format::SCHEMA_VERSION {
         let b = schema_backup_path(path, s.loaded_schema);
@@ -5493,6 +5497,10 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
     }
     s.services.write_file(path, &bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     if adopt {
+        if let Some(mark) = mark.as_mut() {
+            mark.note(Some(path), s.revision);
+        }
+        drop(mark);
         s.path = Some(path.to_string());
         s.previews_follow_path();
         s.note_recent_project();

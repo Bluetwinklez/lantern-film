@@ -377,6 +377,80 @@ fn auto_save_ring_rotates_and_can_save_the_project() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// A worker that still holds revision R (its snapshot raced the manual save) must not
+/// replace the saved R+1 on disk (F3).
+#[test]
+fn background_save_does_not_overwrite_a_newer_manual_save() {
+    let d = temp_dir("bg-save-older-revision");
+    let proj = d.join("race.lfilm").to_string_lossy().to_string();
+    let mut s = demo();
+    start(&mut s, &d);
+    s.execute("prefs.set", json!({"key": "autoSave.saveCurrentProject", "value": true})).unwrap();
+    s.execute("file.saveAs", json!({"path": proj})).unwrap();
+    s.execute("sequence.addEdit", json!({"seconds": 1.0})).unwrap();
+    // The worker now holds revision R.
+    let (held, media, r) = (s.project.clone(), s.media.clone(), s.revision);
+    s.execute("sequence.addEdit", json!({"seconds": 2.0})).unwrap();
+    s.execute("file.save", json!({})).unwrap();
+    assert!(s.revision > r && !s.is_dirty());
+    let saved = std::fs::read(&proj).unwrap();
+    // Revision R reaches the worker after the manual save of R+1.
+    s.persistence.as_ref().unwrap().send_dirty(held, media, r, Some(proj.clone()));
+    let copy = s.persistence.as_ref().unwrap().auto_save_now().unwrap();
+    assert!(copy.is_some_and(|p| p.is_file()), "the timestamped auto-save copy is still written");
+    s.poll_persistence();
+    assert_eq!(std::fs::read(&proj).unwrap(), saved, "revision R must not replace the saved R+1");
+    assert!(!s.is_dirty());
+    let mut t = Session::default();
+    t.execute("file.open", json!({"path": proj})).unwrap();
+    assert_eq!(*t.project, *s.project);
+    s.shutdown();
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// After Save As the background save writes the new file only; the old one (here a legacy
+/// `.fcproj`) is never rewritten, not even with a revision newer than the last save (F3).
+#[test]
+fn background_save_does_not_rewrite_the_path_left_by_save_as() {
+    let d = temp_dir("bg-save-old-path");
+    let old = d.join("before.fcproj").to_string_lossy().to_string();
+    let new = d.join("after.lfilm").to_string_lossy().to_string();
+    let mut s = demo();
+    start(&mut s, &d);
+    s.execute("prefs.set", json!({"key": "autoSave.saveCurrentProject", "value": true})).unwrap();
+    s.execute("file.saveAs", json!({"path": old})).unwrap();
+    s.execute("sequence.addEdit", json!({"seconds": 1.0})).unwrap();
+    // The worker holds this revision for the old path.
+    let (held, media, r) = (s.project.clone(), s.media.clone(), s.revision);
+    s.execute("file.saveAs", json!({"path": new})).unwrap();
+    assert_eq!(s.path.as_deref(), Some(new.as_str()));
+    let old_bytes = std::fs::read(&old).unwrap();
+    let new_bytes = std::fs::read(&new).unwrap();
+    let per = s.persistence.as_ref().unwrap();
+    per.send_dirty(held.clone(), media.clone(), r, Some(old.clone()));
+    per.auto_save_now().unwrap();
+    per.send_dirty(held, media, s.revision + 1, Some(old.clone()));
+    per.auto_save_now().unwrap();
+    s.poll_persistence();
+    assert_eq!(std::fs::read(&old).unwrap(), old_bytes, "the path left by Save As is not rewritten");
+    assert_eq!(std::fs::read(&new).unwrap(), new_bytes);
+    // Later edits still reach the new file.
+    s.execute("sequence.addEdit", json!({"seconds": 3.0})).unwrap();
+    s.execute("file.autoSaveNow", json!({})).unwrap();
+    wait_for("new path saved", || {
+        s.poll_persistence();
+        !s.is_dirty()
+    });
+    assert_eq!(std::fs::read(&old).unwrap(), old_bytes);
+    let mut t = Session::default();
+    t.execute("file.open", json!({"path": new})).unwrap();
+    assert_eq!(*t.project, *s.project);
+    let mut legacy = Session::default();
+    legacy.execute("file.open", json!({"path": old})).unwrap();
+    s.shutdown();
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 #[test]
 fn scan_keeps_snapshot_when_session_metadata_is_unreadable() {
     // #894: a stale session with a snapshot must not be deleted because session.json is missing

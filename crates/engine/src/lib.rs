@@ -816,6 +816,10 @@ impl Session {
         if p.last_sent.as_ref() == Some(&cur) {
             return;
         }
+        // New / Open / Save change the file a background save may write, and what it must not undo.
+        if p.last_sent.as_ref().is_none_or(|l| l.path != cur.path || l.saved_revision != cur.saved_revision) {
+            p.save_gate.lock().note(cur.path.as_deref(), cur.saved_revision);
+        }
         if dirty {
             p.send_dirty(self.project.clone(), self.media.clone(), self.revision, self.path.clone());
         } else {
