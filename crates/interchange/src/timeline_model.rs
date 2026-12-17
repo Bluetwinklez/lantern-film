@@ -829,15 +829,41 @@ fn export_shared(
 /// lantern-libs fix without jumping hundreds of commits. Scan the document here so the
 /// already-landed interchange test, and a lossy import, see the warning.
 fn report_unusable_fcpxml_lanes(text: &str, report: &mut crate::Report) {
+    scan_unusable_fcpxml_lanes(text, report);
+}
+
+/// Single forward pass behind `report_unusable_fcpxml_lanes`. Tracks the last `<` and whether a
+/// `>` followed it as the scan advances, instead of back-scanning from every `lane=` (which was
+/// quadratic). Returns the number of steps taken (bytes advanced plus one per `lane=` match) so
+/// tests can assert a linear bound.
+fn scan_unusable_fcpxml_lanes(text: &str, report: &mut crate::Report) -> usize {
+    let bytes = text.as_bytes();
+    let mut steps = 0usize;
     let mut search_from = 0;
+    // Bytes of `text[..scanned]` have been folded into `last_lt` / `gt_after_lt`.
+    let mut scanned = 0usize;
+    let mut last_lt: Option<usize> = None;
+    let mut gt_after_lt = false;
     while let Some(rel) = text[search_from..].find("lane=") {
         let attr_at = search_from + rel;
         search_from = attr_at + 5;
-        let before = &text[..attr_at];
-        let Some(lt) = before.rfind('<') else {
+        steps += 1;
+        while scanned < attr_at {
+            match bytes[scanned] {
+                b'<' => {
+                    last_lt = Some(scanned);
+                    gt_after_lt = false;
+                }
+                b'>' => gt_after_lt = true,
+                _ => {}
+            }
+            scanned += 1;
+            steps += 1;
+        }
+        let Some(lt) = last_lt else {
             continue;
         };
-        if before[lt + 1..].contains('>') {
+        if gt_after_lt {
             continue;
         }
         // `plane="` / `foo-lane="` should not count as the `lane` attribute.
@@ -847,7 +873,7 @@ fn report_unusable_fcpxml_lanes(text: &str, report: &mut crate::Report) {
                 continue;
             }
         }
-        let tag_body = &before[lt + 1..];
+        let tag_body = &text[lt + 1..attr_at];
         if tag_body.starts_with('!') || tag_body.starts_with('?') || tag_body.starts_with('/') {
             continue;
         }
@@ -872,6 +898,7 @@ fn report_unusable_fcpxml_lanes(text: &str, report: &mut crate::Report) {
         }
         report.warn(format!("<{tag}> has lane \"{lane_attr}\", which is not a lane a sequence can have; skipped"));
     }
+    steps
 }
 
 /// Warning #2300 / #2218 uses when FCPXML `adjust-conform type="fill"` is imported as fit.
@@ -1109,6 +1136,20 @@ mod tests {
                 r#"<asset-clip> has lane "x", which is not a lane a sequence can have; skipped"#,
             ]
         );
+    }
+
+    #[test]
+    fn lane_scan_is_linear_for_many_lane_attributes() {
+        let mut xml = String::from("<spine>");
+        for _ in 0..20_000 {
+            xml.push_str(r#"<asset-clip lane="x"/>"#);
+        }
+        xml.push_str("</spine>");
+        let mut report = crate::Report::default();
+        let steps = scan_unusable_fcpxml_lanes(&xml, &mut report);
+        // One step per byte plus one per `lane=` match; a quadratic scan would need ~10^9.
+        assert!(steps <= xml.len() + 20_001, "lane scan took {steps} steps for {} bytes", xml.len());
+        assert!(report.has_warnings());
     }
 
     #[test]
