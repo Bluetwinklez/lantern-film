@@ -248,6 +248,7 @@ pub(super) static CATEGORIES: &[Category] = &[
                 true,
             ),
             f("general.atStartup", "At Startup", Kind::Choice(STARTUP), true),
+            b("general.checkUpdatesAtStartup", "Check for updates at startup", true),
             f("general.whenOpeningProject", "When Opening a Project", Kind::Choice(OPENING), false),
             Row::Group(
                 "Bins",

@@ -14,6 +14,9 @@ pub struct GeneralPrefs {
     pub interface_language: String,
     /// "At Startup": `showHome` (Lantern Film: the demo project), `openMostRecent`, `emptyProject`.
     pub at_startup: String,
+    /// "Check for updates at startup": off by default (offline-first); Help ▸ Check for Updates
+    /// always works. `LANTERN_FILM_NO_UPDATE_CHECK` turns the startup check off whatever this says.
+    pub check_updates_at_startup: bool,
     /// "When Opening a Project": `showOpenDialog` | `showHome`.
     pub when_opening_project: String,
     /// Bins ▸ Double-click / + Cmd / + Opt: `openInPlace` | `openNewTab` | `openNewWindow`.
@@ -40,6 +43,7 @@ impl Default for GeneralPrefs {
         Self {
             interface_language: "system".into(),
             at_startup: "showHome".into(),
+            check_updates_at_startup: false,
             when_opening_project: "showOpenDialog".into(),
             bins_double_click: "openInPlace".into(),
             bins_cmd_double_click: "openNewTab".into(),

@@ -52,6 +52,17 @@ impl Default for Runtime {
     }
 }
 
+/// Environment variable that turns the check at startup off whatever the setting says (any value
+/// but empty or `0`). Help ▸ Check for Updates still works.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) const NO_UPDATE_CHECK_ENV: &str = "LANTERN_FILM_NO_UPDATE_CHECK";
+
+/// Whether the check at startup may run: the setting is on and the kill switch is not set.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn startup_check_allowed(setting: bool, kill_switch: Option<&std::ffi::OsStr>) -> bool {
+    setting && !kill_switch.is_some_and(|v| !v.is_empty() && v != "0")
+}
+
 impl LanternFilmApp {
     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
     #[cfg(not(target_arch = "wasm32"))]
@@ -91,6 +102,7 @@ pub(crate) fn check(app: &mut LanternFilmApp) -> Result<Value, String> {
 pub(crate) fn tick(app: &mut LanternFilmApp, ctx: &egui::Context) {
     #[cfg(not(target_arch = "wasm32"))]
     {
+        let startup_allowed = startup_check_allowed(app.session.prefs.general.check_updates_at_startup, std::env::var_os(NO_UPDATE_CHECK_ENV).as_deref());
         let rt = &mut app.updates_rt;
         rt.repaint = Some(ctx.clone());
         if rt.disabled {
@@ -99,7 +111,7 @@ pub(crate) fn tick(app: &mut LanternFilmApp, ctx: &egui::Context) {
         let foreground = ctx.input(|input| input.viewport().visible() != Some(false) && input.viewport().focused.unwrap_or(input.raw.focused));
         if std::mem::take(&mut rt.check_requested) {
             rt.updater.check_now();
-        } else if std::mem::take(&mut rt.startup_check) {
+        } else if std::mem::take(&mut rt.startup_check) && startup_allowed {
             rt.updater.check_at_start();
         }
         // A quiet startup check only presents its result in the window. Let the worker finish
@@ -367,5 +379,33 @@ mod nightly_tests {
         app.set_startup_update_check(true);
         app.disable_updates();
         assert!(super::check(&mut app).unwrap_err().contains("Lantern"));
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod startup_check_tests {
+    use super::startup_check_allowed;
+    use std::ffi::OsStr;
+
+    #[test]
+    fn default_settings_do_not_start_the_check() {
+        let prefs = lantern_film_engine::settings::GeneralPrefs::default();
+        assert!(!prefs.check_updates_at_startup);
+        assert!(!startup_check_allowed(prefs.check_updates_at_startup, None));
+    }
+
+    #[test]
+    fn the_setting_enables_it_and_the_kill_switch_overrides() {
+        assert!(startup_check_allowed(true, None));
+        assert!(startup_check_allowed(true, Some(OsStr::new(""))));
+        assert!(startup_check_allowed(true, Some(OsStr::new("0"))));
+        assert!(!startup_check_allowed(true, Some(OsStr::new("1"))));
+        assert!(!startup_check_allowed(false, Some(OsStr::new("1"))));
+    }
+
+    #[test]
+    fn an_old_settings_file_without_the_key_loads_with_the_check_off() {
+        let general: lantern_film_engine::settings::GeneralPrefs = serde_json::from_str(r#"{"atStartup":"showHome"}"#).unwrap();
+        assert!(!general.check_updates_at_startup);
     }
 }

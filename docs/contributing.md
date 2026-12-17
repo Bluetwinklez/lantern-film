@@ -42,7 +42,10 @@ cargo xtask web --serve 8765                          # the web app on http://12
 | `LANTERN_FILM_CPU_COMPOSITE=1` | Disables the GPU compositor |
 | `LANTERN_FILM_DEV_DESKTOP_ENTRY=1` | Linux, opt-in: a run from a source tree installs a user-level desktop entry (and the icons from `assets/app-icon`) so the taskbar shows the Lantern Film icon. Nothing is written without it; packaged runs never write one |
 | `LANTERN_FILM_DATA_DIR` | Same as `--data-dir <dir>`: auto-save, crash recovery, settings and logs |
+| `LANTERN_FILM_NO_UPDATE_CHECK=1` | Kill switch: no update check at startup, whatever Settings ▸ General says (Help ▸ Check for Updates still works) |
 | `RUST_LOG` | Log levels for standard error and the log file (see [Logs](#logs)) |
+
+Lantern Film does not contact the network at startup by default. Settings ▸ General ▸ "Check for updates at startup" (off by default) makes it ask for a newer release when it starts; Help ▸ Check for Updates checks on request.
 
 `lantern-film --help` lists the app's options. An option it does not know, or a control port that is
 not a number (from `--control` or from `LANTERN_FILM_CONTROL_PORT`), is an error on stderr with exit
