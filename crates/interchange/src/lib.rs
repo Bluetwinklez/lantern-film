@@ -329,7 +329,13 @@ pub struct ImportOptions {
     pub edl_frame_rate: Option<FrameRate>,
     /// Name for documents without a title (EDL without `TITLE:`).
     pub name: Option<String>,
+    /// AAF / OMF: the most bytes of WAV files extracted from embedded audio, all files together
+    /// (default [`MAX_EMBEDDED_AUDIO_BYTES`]). A document over the limit fails to import.
+    pub max_embedded_audio_bytes: Option<u64>,
 }
+
+/// Default limit on the WAV bytes extracted from one AAF / OMF document's embedded audio.
+pub const MAX_EMBEDDED_AUDIO_BYTES: u64 = 2 << 30;
 
 /// Import a document. `base_dir` resolves relative media paths.
 pub fn import(bytes: &[u8], format: Format, base_dir: Option<&str>) -> Result<(Imported, Report)> {

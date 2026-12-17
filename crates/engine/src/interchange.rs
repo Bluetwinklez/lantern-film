@@ -72,15 +72,21 @@ pub fn import(s: &mut Session, path: &str, bytes: &[u8], format: Format, bin: Op
             let r = if format == Format::Aaf { lantern_film_interchange::aaf::import(bytes, &opts) } else { lantern_film_interchange::omf::import(bytes, &opts) };
             let (mut fragment, extracted, report) = r.map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
             crate::doc_path::absolutize(&mut fragment.project, Some(path), crate::doc_path::FindMedia::of(s));
+            // One file per embedded stream: every media item that references it (`item` and
+            // `shared_by`) points at that one file.
             for m in extracted {
-                let media = fragment
-                    .project
-                    .item_mut(m.item)
-                    .and_then(|item| item.as_media_mut())
-                    .ok_or_else(|| EngineError::Other(format!("{}: embedded audio has no media item", m.path)))?;
+                for &id in std::iter::once(&m.item).chain(&m.shared_by) {
+                    if fragment.project.item(id).and_then(|item| item.as_media()).is_none() {
+                        return Err(EngineError::Other(format!("{}: embedded audio has no media item", m.path)));
+                    }
+                }
                 let written_path = write_embedded_audio(s, &m.path, &m.wav)?;
                 if written_path != m.path {
-                    media.media = MediaRef::File { path: written_path };
+                    for &id in std::iter::once(&m.item).chain(&m.shared_by) {
+                        if let Some(media) = fragment.project.item_mut(id).and_then(|item| item.as_media_mut()) {
+                            media.media = MediaRef::File { path: written_path.clone() };
+                        }
+                    }
                 }
             }
             (fragment, report)

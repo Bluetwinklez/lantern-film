@@ -245,6 +245,48 @@ fn aaf_embedded_trimmed_audio() {
     assert_eq!(structure(&imp.project, n, TrackKind::Video), structure(&p, s, TrackKind::Video));
 }
 
+/// K master mobs whose essence is one stream (the same embedded bytes): the stream is written to
+/// one WAV file that all K media items point at, and the total extracted size has a limit.
+#[test]
+fn aaf_embedded_stream_shared_by_k_items_is_extracted_once_and_capped() {
+    let (p, s) = sample(FrameRate::FPS_25, false);
+    let needs = audio_needs(&p, s, &NeedOptions::default());
+    assert!(needs.len() >= 2);
+    let frames = needs.iter().map(|n| ((n.end - n.start).0 / (lantern_film_time::TICKS_PER_SECOND / 48_000)) as u64).max().unwrap();
+    let pcm = pcm_ramp(frames as usize, 2, 5);
+    let essence: Vec<AudioEssence> = needs
+        .iter()
+        .map(|n| AudioEssence {
+            key: n.key,
+            channel: None,
+            start: n.start,
+            frames,
+            sample_rate: 48_000,
+            bits: 16,
+            channels: 2,
+            data: EssenceData::Embedded(pcm.clone()),
+            effects_rendered: false,
+        })
+        .collect();
+    let opts = AafOptions { media: MediaOptions { essence, ..Default::default() }, ..Default::default() };
+    let (imp, extracted, rep) = aaf_rt(&p, s, &opts);
+    assert_eq!(extracted.len(), 1, "one WAV for one stream: {rep}");
+    let e = &extracted[0];
+    assert_eq!(e.shared_by.len(), needs.len() - 1, "{rep}");
+    assert_eq!(lantern_film_interchange::wav::parse_wav(&e.wav).unwrap().0, pcm);
+    for id in std::iter::once(e.item).chain(e.shared_by.iter().copied()) {
+        let it = imp.project.item(id).unwrap().as_media().unwrap();
+        assert!(matches!(&it.media, MediaRef::File { path } if *path == e.path), "{id:?}");
+    }
+    // the limit counts the extracted bytes: one byte short fails, the exact size imports
+    let (bytes, _) = aaf::export(&p, s, &opts).expect("export");
+    let wav_len = e.wav.len() as u64;
+    let capped = |max: u64| aaf::import(&bytes, &ImportOptions { base_dir: Some("/proj".into()), name: Some("rt".into()), max_embedded_audio_bytes: Some(max), ..Default::default() });
+    let err = capped(wav_len - 1).err().expect("over the limit");
+    assert!(err.to_string().contains("limit"), "{err}");
+    assert_eq!(capped(wav_len).expect("at the limit").1.len(), 1);
+}
+
 #[test]
 fn aaf_linked_consolidated_audio_and_mixdown() {
     let (p, s) = sample(FrameRate::FPS_25, false);

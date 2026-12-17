@@ -669,6 +669,16 @@ pub struct ExtractedMedia {
     pub path: String,
     /// A complete WAV file.
     pub wav: Vec<u8>,
+    /// Other media items whose path is also `path`: they reference the same embedded stream,
+    /// which is extracted once.
+    pub shared_by: Vec<ItemId>,
+}
+
+/// One embedded stream as a WAV file holds it: PCM bytes, channels, sample rate, bits.
+type StreamKey<'a> = (&'a [u8], u32, u32, u16);
+
+fn stream_key(s: &Source) -> Option<StreamKey<'_>> {
+    s.embedded.as_deref().map(|d| (d, s.file_channels.max(1), s.sample_rate, s.bits))
 }
 
 pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Report) -> crate::Result<(Imported, Vec<ExtractedMedia>)> {
@@ -678,7 +688,14 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
     let name = opts.name.clone().unwrap_or_else(|| doc.compositions[0].name.clone());
     let mut b = Builder::new(&name);
     let media_bin = b.bin("Media", None);
-    let mut extracted = Vec::new();
+    let mut extracted: Vec<ExtractedMedia> = Vec::new();
+    let cap = opts.max_embedded_audio_bytes.unwrap_or(crate::MAX_EMBEDDED_AUDIO_BYTES);
+    let mut extracted_bytes: u64 = 0;
+    // The reader yields a copy of an embedded stream for every (file mob, slot, master mob) that
+    // references it. Identical streams are one stream: the first source carrying it names it, and
+    // it is written to one WAV file (`wav_of`: the stream → its index in `extracted`).
+    let mut stream_of: HashMap<StreamKey<'_>, usize> = HashMap::new();
+    let mut wav_of: HashMap<StreamKey<'_>, usize> = HashMap::new();
     // one media item per (key, path)
     let mut item_of: HashMap<usize, ItemId> = HashMap::new();
     let mut groups: Vec<((String, Option<String>), Vec<usize>)> = Vec::new();
@@ -686,7 +703,8 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
         if s.nested.is_some() {
             continue; // a nested composition, not media: a sequence (below)
         }
-        let k = (s.key.clone(), s.path.clone().or_else(|| s.embedded.is_some().then(|| format!("embedded:{i}"))));
+        let embedded_key = stream_key(s).map(|k| format!("embedded:{}", *stream_of.entry(k).or_insert(i)));
+        let k = (s.key.clone(), s.path.clone().or(embedded_key));
         match groups.iter_mut().find(|(g, _)| *g == k) {
             Some((_, v)) => v.push(i),
             None => groups.push((k, vec![i])),
@@ -714,11 +732,16 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
         if pic.is_some_and(|p| p.is_still()) {
             spec.kind = Some(MediaKind::Still);
         }
-        let embedded = snd.and_then(|s| s.embedded.as_ref().map(|d| (*s, d)));
-        let (resolved, display) = match (path.as_deref(), embedded) {
-            (_, Some((s, _))) => {
+        let embedded = snd.and_then(|s| stream_key(*s).map(|k| (*s, k)));
+        // the WAV file already extracted for this stream (by another master mob), if any
+        let shared = embedded.and_then(|(_, k)| wav_of.get(&k).copied());
+        let (resolved, display) = match (path.as_deref(), embedded, shared) {
+            (_, Some(_), Some(e)) => (extracted[e].path.clone(), first.name.clone()),
+            (_, Some(_), None) => {
+                // the channel in the file name, when every sound source of the item is that channel
+                let channel = srcs.iter().filter(|x| x.kind == CKind::Sound).map(|x| x.channel).reduce(|a, b| if a == b { a } else { None }).flatten();
                 let safe: String = first.name.chars().map(|c| if c.is_alphanumeric() || " -_.".contains(c) { c } else { '_' }).collect();
-                let base = format!("{doc_stem} Media/{}{}", safe.trim(), s.channel.map(|c| format!(" ch{}", c + 1)).unwrap_or_default());
+                let base = format!("{doc_stem} Media/{}{}", safe.trim(), channel.map(|c| format!(" ch{}", c + 1)).unwrap_or_default());
                 let mut rel = format!("{base}.wav");
                 let mut n = 1;
                 while !used_paths.insert(rel.to_ascii_lowercase()) {
@@ -727,10 +750,10 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
                 }
                 (crate::common::resolve_path(&rel, opts.base_dir.as_deref()), first.name.clone())
             }
-            (Some(p), None) => {
+            (Some(p), None, _) => {
                 (crate::common::resolve_path(p, opts.base_dir.as_deref()), if first.name.is_empty() { file_name(p).to_string() } else { first.name.clone() })
             }
-            (None, None) => (String::new(), first.name.clone()),
+            (None, None, _) => (String::new(), first.name.clone()),
         };
         let display = if display.is_empty() { file_stem(&resolved).to_string() } else { display };
         let key = format!("{}|{}", first.key, resolved);
@@ -748,12 +771,27 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
         if let Some(m) = b.p.item_mut(id).and_then(|i| i.as_media_mut()) {
             m.markers = mk;
         }
-        if let Some((s, data)) = embedded {
-            extracted.push(ExtractedMedia {
-                item: id,
-                path: resolved.clone(),
-                wav: crate::wav::wav_file(data, u16::try_from(s.file_channels.max(1)).unwrap_or(u16::MAX), s.sample_rate, s.bits),
-            });
+        if let Some((s, k)) = embedded {
+            match shared {
+                Some(e) => {
+                    let e = &mut extracted[e];
+                    if e.item != id && !e.shared_by.contains(&id) {
+                        e.shared_by.push(id);
+                    }
+                }
+                None => {
+                    // a WAV file is its PCM plus a header of 44 bytes (and a pad byte when odd)
+                    let pcm = k.0.len() as u64;
+                    let size = pcm.saturating_add(44 + (pcm & 1));
+                    if extracted_bytes.saturating_add(size) > cap {
+                        return Err(crate::Error::Other(format!("embedded audio exceeds the {cap}-byte limit for extracted audio files")));
+                    }
+                    let wav = crate::wav::wav_file(k.0, u16::try_from(s.file_channels.max(1)).unwrap_or(u16::MAX), s.sample_rate, s.bits);
+                    extracted_bytes = extracted_bytes.saturating_add(size);
+                    wav_of.insert(k, extracted.len());
+                    extracted.push(ExtractedMedia { item: id, path: resolved.clone(), wav, shared_by: Vec::new() });
+                }
+            }
         }
         for &i in members {
             item_of.insert(i, id);
