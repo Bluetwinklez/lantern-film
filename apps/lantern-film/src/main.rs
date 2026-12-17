@@ -73,19 +73,55 @@ fn app_icon() -> egui::IconData {
     eframe::icon_data::from_png_bytes(png).unwrap_or_default()
 }
 
-/// Print `text` (stdout, or stderr for an error). A Windows release build has no console
-/// (`windows_subsystem = "windows"`), so there it is also shown in a message box: otherwise `--help`
-/// would print nothing and a bad option would quit without a word.
-fn tell(text: &str, error: bool) {
+/// Print `text` (stdout, or stderr for an error).
+fn print_text(text: &str, error: bool) {
     if error {
         eprint!("{text}");
     } else {
         print!("{text}");
     }
+}
+
+/// Show a usage error in a message box. A Windows release build has no console
+/// (`windows_subsystem = "windows"`), so a bad option would otherwise quit without a word. Only
+/// errors get a box: `--help` and `--version` just print and exit, so scripts and installers
+/// never wait on an invisible dialog.
+fn usage_error_dialog(text: &str) {
     #[cfg(all(target_os = "windows", not(debug_assertions)))]
     {
-        let level = if error { rfd::MessageLevel::Error } else { rfd::MessageLevel::Info };
-        let _ = rfd::MessageDialog::new().set_level(level).set_title(lantern_film_ui_egui::os_window::name()).set_description(text).show();
+        let _ = rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title(lantern_film_ui_egui::os_window::name()).set_description(text).show();
+    }
+    #[cfg(not(all(target_os = "windows", not(debug_assertions))))]
+    let _ = text;
+}
+
+/// What the parsed command line means for the rest of `main`.
+#[derive(Debug, PartialEq)]
+enum Startup {
+    Run(Box<Launch>),
+    /// Exit now with this code, before any logging file, window or other start-up work.
+    Exit(i32),
+}
+
+/// Answer `--help`, `--version` and usage errors. `print` writes to stdout (`false`) or stderr
+/// (`true`); `dialog` is the message box, called for a usage error only, never for help or version.
+fn answer_cli(parsed: Result<Cli, String>, version: &str, print: &mut dyn FnMut(&str, bool), dialog: &mut dyn FnMut(&str)) -> Startup {
+    match parsed {
+        Ok(Cli::Run(launch)) => Startup::Run(Box::new(launch)),
+        Ok(Cli::Help) => {
+            print(args::USAGE, false);
+            Startup::Exit(0)
+        }
+        Ok(Cli::Version) => {
+            print(&format!("lantern-film {version}\n"), false);
+            Startup::Exit(0)
+        }
+        Err(e) => {
+            let text = format!("lantern-film: {e}\n\n{}", args::USAGE);
+            print(&text, true);
+            dialog(&text);
+            Startup::Exit(2)
+        }
     }
 }
 
@@ -231,20 +267,10 @@ fn main() -> eframe::Result {
     // A Nightly start inherits no stable control server: the Launcher protocol has no per-launch
     // options, and a nightly must never share stable's socket or port.
     let env_port = if nightly { None } else { std::env::var_os("LANTERN_FILM_CONTROL_PORT").map(|p| p.to_string_lossy().into_owned()) };
-    let launch = match args::parse(env_port, arguments.clone()) {
-        Ok(Cli::Run(l)) => l,
-        Ok(Cli::Help) => {
-            tell(args::USAGE, false);
-            return Ok(());
-        }
-        Ok(Cli::Version) => {
-            tell(&format!("lantern-film {}\n", version_text()), false);
-            return Ok(());
-        }
-        Err(e) => {
-            tell(&format!("lantern-film: {e}\n\n{}", args::USAGE), true);
-            std::process::exit(2);
-        }
+    let launch = match answer_cli(args::parse(env_port, arguments.clone()), version_text(), &mut print_text, &mut usage_error_dialog) {
+        Startup::Run(launch) => *launch,
+        Startup::Exit(0) => return Ok(()),
+        Startup::Exit(code) => std::process::exit(code),
     };
     if nightly && (launch.control_port.is_some() || launch.control_input_only) {
         eprintln!("lantern-film: a nightly-v1 start does not start the stable control server; drive Lantern Film Nightly through Lantern");
@@ -1031,5 +1057,51 @@ mod refusal_dialog_tests {
         assert!(!refusal_dialog(BuildFlavor::NightlyV1, true, true), "macOS has no run loop yet: the modal would hang");
         assert!(!refusal_dialog(BuildFlavor::NightlyV1, false, false), "a headless session has no box");
         assert!(!refusal_dialog(BuildFlavor::Stable, true, false), "only a nightly refusal explains itself in a box");
+    }
+}
+
+#[cfg(test)]
+mod cli_answer_tests {
+    use super::{Startup, answer_cli};
+    use crate::args;
+    use std::ffi::OsString;
+
+    fn run(argv: &[&str]) -> (Startup, Vec<(String, bool)>, usize) {
+        let parsed = args::parse(None, argv.iter().map(OsString::from));
+        let mut printed = Vec::new();
+        let mut dialogs = 0;
+        let outcome = answer_cli(parsed, "9.9.9", &mut |t, e| printed.push((t.to_owned(), e)), &mut |_| dialogs += 1);
+        (outcome, printed, dialogs)
+    }
+
+    #[test]
+    fn version_and_help_print_and_exit_without_a_dialog() {
+        let (outcome, printed, dialogs) = run(&["--version"]);
+        assert_eq!(outcome, Startup::Exit(0));
+        assert_eq!(printed, [("lantern-film 9.9.9\n".to_owned(), false)]);
+        assert_eq!(dialogs, 0, "--version must never wait on a message box");
+        for flag in ["--help", "-h"] {
+            let (outcome, printed, dialogs) = run(&[flag]);
+            assert_eq!(outcome, Startup::Exit(0));
+            assert_eq!(printed, [(args::USAGE.to_owned(), false)]);
+            assert_eq!(dialogs, 0, "{flag} must never wait on a message box");
+        }
+    }
+
+    #[test]
+    fn a_usage_error_prints_to_stderr_shows_the_dialog_and_exits_2() {
+        let (outcome, printed, dialogs) = run(&["--bogus"]);
+        assert_eq!(outcome, Startup::Exit(2));
+        assert_eq!(printed.len(), 1);
+        assert!(printed[0].1, "usage errors go to stderr");
+        assert_eq!(dialogs, 1);
+    }
+
+    #[test]
+    fn a_normal_start_runs() {
+        let (outcome, printed, dialogs) = run(&["--empty"]);
+        assert!(matches!(outcome, Startup::Run(_)));
+        assert!(printed.is_empty());
+        assert_eq!(dialogs, 0);
     }
 }
