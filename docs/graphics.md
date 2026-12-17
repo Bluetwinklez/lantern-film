@@ -218,14 +218,14 @@ the postroll, with linear acceleration over Ease In and deceleration over Ease O
 
 These settings are `TrackItem::graphic` (`GraphicMeta`, schema v12).
 
-## Graphics templates (`.fcgt`)
+## Graphics templates (`.lfilmgt`)
 
-Lantern Film's equivalent of motion graphics templates is its **own** format: a `.fcgt` file is
-documented, versioned JSON (`lantern_film_project::gtemplate`):
+Lantern Film's equivalent of motion graphics templates is its **own** format: a `.lfilmgt` file is
+documented, versioned JSON (`lantern_film_project::gtemplate`). Existing `.fcgt` templates with the `filmcraft.graphicsTemplate` tag still load.
 
 | Field | Meaning |
 |---|---|
-| `format`, `version` | `"filmcraft.graphicsTemplate"`, `1` (newer versions are refused) |
+| `format`, `version` | `"lantern-film.graphicsTemplate"`, `1` (newer versions are refused) |
 | `id`, `name`, `category`, `description`, `author`, `license`, `tags` | library information |
 | `canvas`, `duration` | frame size it was designed for, default clip length (ticks) |
 | `layers` | the graphic's layers, exactly as in a project file, each with a `uid` |
@@ -250,10 +250,10 @@ engine at runtime.
 | Command | Menu | Params |
 |---|---|---|
 | `graphics.template.list` | (query) | `query`, `category`, `source` (builtin / user) |
-| `graphics.template.apply` | Browse tab: drag or double-click | `template` (id, name or `.fcgt` path), `values` {control: value}, `time`, `track` |
+| `graphics.template.apply` | Browse tab: drag or double-click | `template` (id, name or `.lfilmgt` path), `values` {control: value}, `time`, `track` |
 | `graphics.template.export` | Graphics ▸ Export As Motion Graphics Template… | `clip`, `name`, `category`, `description`, `controls` [{`layer`, `param`, `name`, `kind`, `min`, `max`}], `path` (default: the user folder), `embedFonts` |
 | `file.exportGraphicsTemplate` | File ▸ Export ▸ Motion Graphics Template… | as above |
-| `graphics.template.install` | Graphics ▸ Install Motion Graphics Template… | `path` (a `.fcgt`) |
+| `graphics.template.install` | Graphics ▸ Install Motion Graphics Template… | `path` (a `.lfilmgt`) |
 | `graphics.template.remove` | Browse tab | `template` (user templates) |
 | `graphics.template.set` / `graphics.template.controls` | Essential Graphics ▸ Edit | `clip`, `control`, `value` / `values` |
 | `graphics.template.thumbnail` | (query) | `template`, `width`, `path` (PNG) |
@@ -263,7 +263,7 @@ User templates live in `<data dir>/Graphics Templates/`.
 **Essential Graphics panel.** *Browse* lists the built-in and user templates as cards with
 engine-rendered thumbnails, a search field and a category filter; click selects, double-click or
 Apply places the template at the playhead, dragging a card onto a video track places it there,
-Install… picks a `.fcgt`, Remove deletes a user template. *Edit* is the graphic editor; for a graphic
+Install… picks a `.lfilmgt`, Remove deletes a user template. *Edit* is the graphic editor; for a graphic
 made from a template it starts with **Template Properties** (one editor per control). With no layer
 selected it shows **Responsive Design – Time** (intro / outro, Roll with its options); with a layer
 selected, **Responsive Design – Position** (Pin To and the pinned edges). With characters selected

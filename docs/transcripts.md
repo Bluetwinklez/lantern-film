@@ -66,13 +66,24 @@ underlying media once, preserving any existing transcript, and includes the new 
 the placement's undo step. Undo/Redo and opening or recovering a project do not run recognition.
 If recognition fails, the clips stay placed and a warning appears in the Events panel and a toast.
 
-Without `speech-download`, `transcript.downloadModel` is disabled the same way. Transcripts can
-still be imported with `transcript.set` and edited with every other command. Hosts and tests can
+The Text panel opens Media Analysis & Transcription for setup if speech recognition or the selected
+model is unavailable. Transcripts can be imported with `transcript.set` and edited with every other command. Hosts and tests can
 install any recogniser in `Session::transcriber`, which enables transcription in any build.
+
+Manual transcription in the desktop UI runs in the background. Watch or cancel it in Progress.
+Commands retain their immediate transcript report by default. To queue a job in a persistent
+desktop or headless session, pass `wait: false` and poll `jobs.list`. A completed job applies its
+transcript in one undo step if the original media and transcript are still current.
+Custom vocabulary in Media Analysis & Transcription provides hints for names and terms. A caller
+can supply `initialPrompt` to override the preference for one run.
 
 ### Models
 
-Weights are **never** bundled or committed. They are downloaded on request into
+Weights are **never** bundled or committed. In builds with `speech-download`, enable internet model
+downloads in Media Analysis & Transcription, save the preference, then click Download Selected
+Model. The default is off. `transcript.downloadModel` requires the same preference and returns a
+job ID. It can be cancelled in Progress or with `jobs.cancel`. The transfer sends no project media.
+Models are downloaded into
 `<data dir>/models/<id>/` (see `lantern_film_engine::autosave::default_data_dir`), each file pinned to a
 revision of OpenAI's Hugging Face repositories and checked against its SHA-256:
 
@@ -94,7 +105,8 @@ Apple-silicon laptop CPU).
 
 ## Limits
 
-- Transcription runs synchronously inside the command (no background job or progress bar yet).
+- Automatic transcription on import or placement is synchronous so generated transcripts stay in
+  the same undo step as the original edit. Cancellation of manual work is cooperative.
 - Track items that refer to a subclip are looked up by the subclip's id, so a transcript made for
   the parent media is not shown through subclip clips yet.
 - Word bounds are only moved across pauses. A start that the alignment places late inside

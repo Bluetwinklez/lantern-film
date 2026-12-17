@@ -14,7 +14,7 @@ only). "Tested" names the evidence.
 | Format | Premiere | Read | Write | Tested | % |
 |---|---|---|---|---|---|
 | **Premiere project `.prproj`** | native | **no** | **no** | — | **0%** ([G2](gaps.md#g2-premieres-prproj-cannot-be-opened)) |
-| Our project `.fcproj` | — | yes, schema migrations | yes, atomic, auto-save, recovery journal | migration tests | — |
+| Our project `.lfilm` (also reads `.fcproj`) | — | yes, schema migrations | yes, atomic, auto-save, recovery journal | migration tests | — |
 | FCP7 XML (`xmeml`) | read + write | yes | yes | round-trip tests; Premiere-exported XML slow (#461) | 75% |
 | FCPXML | read (via XtoCC) | yes | yes | round-trip tests | 80% |
 | AAF (Edit Protocol) | read + write | yes | yes (embedded / linked / consolidated) | own CFB; **never opened in Media Composer / Pro Tools** | 55% |
@@ -23,9 +23,9 @@ only). "Tested" names the evidence.
 | OpenTimelineIO | read + write (26.0) | yes | yes | tests | 80% |
 | Avid Log Exchange (ALE) | write | no | yes | — | 70% |
 | Marker CSV / text | write | — | yes (#454) | — | 80% |
-| Selection as project | Premiere project | — | `.fcproj` only | — | 50% |
+| Selection as project | Premiere project | — | `.lfilm` | — | 50% |
 | Templates (`.prproj` templates) | yes | — | our templates | — | 70% |
-| Motion Graphics templates `.mogrt` | read + write | **refused by design** (clean-room, standards/clean-room.md); our `.fcgt` instead | `.fcgt` | — | n/a |
+| Motion Graphics templates `.mogrt` | read + write | **refused by design** (clean-room, standards/clean-room.md); our `.lfilmgt` and `.fcgt` | `.lfilmgt` | — | n/a |
 | Effect presets `.prfpset` | read + write | yes (plain XML and gzip `.prfpset`, bin folders, keyframes, Bezier easing, Motion / Opacity / Transform / Crop / Blur / Color / Keying / Distort / Stylize / Time / Transition / Audio effects, `<data dir>/Effect Presets` drop folder) | our JSON presets | unit tests | 80% |
 | Keyboard shortcuts `.kys` | read + write | no | our presets incl. a Premiere layout | — | 60% |
 | Export presets `.epr` | read + write | no | our presets (import / export) | — | 50% |

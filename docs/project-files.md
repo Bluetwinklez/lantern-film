@@ -1,13 +1,15 @@
 # Project files
 
-Lantern Film projects are `.fcproj` files: UTF-8 JSON with an explicit schema version. Reading and
-writing them is `crates/format` (`lantern-film-format`); the engine's `file.*` commands use it.
+Lantern Film saves new projects as `.lfilm` files. They are UTF-8 JSON with an explicit schema
+version. Projects saved as `.fcproj` still open, including documents with the
+`filmcraft.project` tag and projects that predate format tags. Save updates an open project at
+its existing path. To create a `.lfilm` beside a legacy original, use Save As.
 
 ## Format
 
 ```json
 {
-  "format": "filmcraft.project",
+  "format": "lantern-film.project",
   "schema_version": 19,
   "generator": "Lantern Film 0.12.0",
   "project": { "name": "…", "settings": { … }, "root": { … }, "items": { … }, "next_id": 48 },
@@ -80,7 +82,7 @@ build would load the file but silently drop new fields on its next save.
 
 When you open an older file Lantern Film says so ("Upgraded project from schema v1 to v2"). The file
 on disk is unchanged until you save. The **first save over it** keeps the original next to it as
-`<name> (schema v1 backup).fcproj`, so an older Lantern Film can still open your work.
+`<name> (schema v1 backup).<original extension>`, so an older Lantern Film can still open your work.
 
 ### Newer files
 
@@ -139,10 +141,10 @@ like Premiere's:
 | Update it at least every N second(s) | `autoSave.recoveryIntervalSeconds` | 5 (1–600) |
 
 At each interval, if the project changed since the last auto-save, a copy is written to the
-`Auto-Save` folder next to the project as `<name>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.fcproj` (local time, then the real time that orders
+`Auto-Save` folder next to the project as `<name>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.lfilm` (local time, then the real time that orders
 the copies, so a clock change at the end of daylight saving time cannot reorder them). An
 unsaved project uses `<data dir>/Auto-Save/`. After each write the oldest copies beyond the limit are
-deleted. Only files named exactly `<name>-<timestamp>.fcproj` or `<name>-<timestamp>-<unix seconds>.fcproj` are ever deleted. An auto-save is an
+deleted. Rotation recognises both `.lfilm` and legacy `.fcproj` backups and filters them by project name and timestamp. An auto-save is an
 ordinary project file: open it with File ▸ Open Project. `file.listAutoSaves` lists them, newest
 first.
 
@@ -463,7 +465,7 @@ stays attached to its corresponding take.
 - **dryRun** returns the plan and the disk-space estimate (`originalBytes`, `resultBytes`, `files`)
   without writing anything.
 
-The copy runs as a job. The project file (`<destination>/<name>.fcproj`) is written last, with the
+The copy runs as a job. The project file (`<destination>/<name>.lfilm`) is written last, with the
 new paths and fingerprints, so it opens with no missing media.
 
 Dialog ids: `pm.seq.<id>`, `pm.mode.<collect|consolidate>`, `pm.preset.<id>`, `pm.excludeUnused`,
@@ -475,13 +477,13 @@ Dialog ids: `pm.seq.<id>`, `pm.mode.<collect|consolidate>`, `pm.preset.<id>`, `p
 Effect presets (Effects panel ▸ Presets; Effect Controls ▸ right-click an effect ▸ Save Preset…) are
 not part of the project. Built-in presets are defined in code (`lantern_film_engine::presets`); user
 presets live in `<data dir>/effect-presets.json`, and `presets.export` / `presets.import` read and
-write the same JSON format:
+write the same JSON format. The export dialog suggests `.lfilmefx` and import still accepts legacy `.json` files:
 
 ```json
-{"format": "filmcraft.effect-presets", "version": 1, "presets": [
+{"format": "lantern-film.effect-presets", "version": 1, "presets": [
   {"name": "My Vignette", "description": "", "keyframes": "AnchorToIn",
    "source_duration": 2540160000000, "source_size": [1920, 1080],
-   "effects": [ /* EffectInstance, exactly as in .fcproj: effect, enabled, params, masks */ ]}
+   "effects": [ /* EffectInstance, exactly as in .lfilm: effect, enabled, params, masks */ ]}
 ]}
 ```
 

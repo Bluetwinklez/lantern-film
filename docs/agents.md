@@ -9,7 +9,7 @@ Lantern Film from an agent. Part 2 covers developing Lantern Film as an agent.
 
 `lantern-film-cli mcp` serves a project-scoped headless session over stdio. Both
 `--automation-read-root` and `--automation-write-root` are required. Add `--demo` for the
-built-in example or `--project p.fcproj` to load a project within the read root.
+built-in example or `--project p.lfilm` to load a project within the read root.
 
 For setup in Codex, Claude Code, Antigravity and Gemini CLI, see
 [Connect an MCP client](mcp-clients.md). The repository's `.mcp.json` starts a headless demo
@@ -208,15 +208,15 @@ failures; any other stdout write error is reported and makes the status 1.
 lantern-film-cli commands razor                     # find ids (add --json for machine output)
 lantern-film-cli describe timeline.razor            # one command: menu, shortcut, params, enabled now
 lantern-film-cli --demo inspect sequence            # project / sequence as JSON
-lantern-film-cli --project p.fcproj --save exec timeline.razor seconds=3.5
-lantern-film-cli --project p.fcproj exec effects.apply '{"effect":"Gaussian Blur"}'
-lantern-film-cli --project p.fcproj exec markers.exportCsv path=review.csv
-lantern-film-cli --project p.fcproj --save import a.mov b.wav
-lantern-film-cli --project p.fcproj export out.mp4  # format from the extension; waits for the job
-lantern-film-cli --project p.fcproj export out --preset "YouTube 1080p Full HD" --start 0 --end 10
+lantern-film-cli --project p.lfilm --save exec timeline.razor seconds=3.5
+lantern-film-cli --project p.lfilm exec effects.apply '{"effect":"Gaussian Blur"}'
+lantern-film-cli --project p.lfilm exec markers.exportCsv path=review.csv
+lantern-film-cli --project p.lfilm --save import a.mov b.wav
+lantern-film-cli --project p.lfilm export out.mp4  # format from the extension; waits for the job
+lantern-film-cli --project p.lfilm export out --preset "YouTube 1080p Full HD" --start 0 --end 10
 lantern-film-cli export --list-presets prores       # built-in + user presets (--data-dir for another library)
-lantern-film-cli --project p.fcproj exec export.queue.add preset="Apple ProRes 422 HQ" path=renders/ start=true wait=true
-echo '{"id":"file.newBin","params":{"name":"Selects"}}' | lantern-film-cli --project p.fcproj --save run -
+lantern-film-cli --project p.lfilm exec export.queue.add preset="Apple ProRes 422 HQ" path=renders/ start=true wait=true
+echo '{"id":"file.newBin","params":{"name":"Selects"}}' | lantern-film-cli --project p.lfilm --save run -
 lantern-film-cli --bridge 127.0.0.1:9886 exec window.workspace.color   # the running app
 ```
 

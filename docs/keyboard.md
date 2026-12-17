@@ -5,7 +5,7 @@ Premiere's default keyboard (macOS). The table lives in `crates/engine/src/short
 `PREMIERE` (application-wide keys and a few panel keys) and `PREMIERE_PANEL` (panel-scoped keys
 that Lantern Film Default uses as well). `presets::premiere()` is the whole preset.
 
-Keyboard Shortcuts ▸ Export… / Import… write and read Lantern Film's own JSON preset files. An imported
+Keyboard Shortcuts ▸ Export… / Import… write and read Lantern Film `.lfilmkeys` presets. Import also accepts legacy `.json` presets. An imported
 file becomes a custom preset named after the set in it (or the file), with " (Imported)" added when
 that is a built-in preset's name, so an exported built-in set comes back as its own entry (#2489).
 Premiere's `.kys` files can't be imported yet: choosing one says so.

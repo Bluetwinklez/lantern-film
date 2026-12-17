@@ -145,11 +145,13 @@ fn mogrt_files_are_never_read() {
     std::fs::write(&m, b"PK\x03\x04whatever").unwrap();
     let e = s.execute("graphics.template.install", json!({"path": m.to_string_lossy()})).unwrap_err().to_string();
     assert!(e.contains(".mogrt"), "{e}");
-    // a ZIP renamed to .fcgt is refused too
-    let z = d.join("renamed.fcgt");
-    std::fs::write(&z, b"PK\x03\x04whatever").unwrap();
-    let e = s.execute("graphics.template.install", json!({"path": z.to_string_lossy()})).unwrap_err().to_string();
-    assert!(e.contains("does not read"), "{e}");
+    // A ZIP renamed to either native extension is still refused.
+    for ext in super::gtemplate::TEMPLATE_EXTENSIONS {
+        let z = d.join(format!("renamed.{ext}"));
+        std::fs::write(&z, b"PK\x03\x04whatever").unwrap();
+        let e = s.execute("graphics.template.install", json!({"path": z.to_string_lossy()})).unwrap_err().to_string();
+        assert!(e.contains("ZIP archive"), "{e}");
+    }
 }
 
 #[test]

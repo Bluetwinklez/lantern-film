@@ -10,7 +10,7 @@ media and output paths resolve from the read root. The server rejects paths outs
 and refuses symbolic links, hard-linked files, Windows junctions and other reparse points in
 project paths.
 
-`--demo` opens a fresh example in each client process. Use `--project <path.fcproj>` to open your
+`--demo` opens a fresh example in each client process. Use `--project <path.lfilm>` to open your
 own project, and save it explicitly through `file.saveAs`. A saved project can reference media
 outside the selected folder, which remains offline in this session.
 

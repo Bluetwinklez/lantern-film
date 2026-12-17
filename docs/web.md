@@ -122,7 +122,7 @@ with the method's `result`, errors reject.
 | `lantern-film.screenshot(params)` | `{pngBase64, width, height}` of the canvas (or `{panel}`), and the same PNG as `data` |
 | `lantern-film.importFiles(files)` | import `File` / `FileList` / `File[]`; resolves `{items, errors, paths}` |
 | `lantern-film.importUrl(url, name?)` | fetch a URL and import it (tests) |
-| `lantern-film.openProject(fileOrUrl)` | open a `.fcproj` |
+| `lantern-film.openProject(fileOrUrl)` | open a `.lfilm` or `.fcproj` project |
 | `lantern-film.files()` | the virtual files: `{path, size, kind}` |
 | `lantern-film.readFile(path)` | a file's bytes (`Uint8Array`), e.g. an export |
 | `lantern-film.info()` | backend, compositor, isolation, OPFS, WebCodecs support and counters, start-up time |
