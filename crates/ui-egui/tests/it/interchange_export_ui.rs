@@ -32,7 +32,8 @@ fn session() -> Session {
     let inter: Vec<f32> = (0..48_000)
         .flat_map(|i| {
             let x = (i as f32 * 440.0 * std::f32::consts::TAU / 48_000.0).sin() * 0.5;
-            [x, x]
+            // AAF import extracts identical PCM streams to a single WAV.
+            [x, x * 0.5]
         })
         .collect();
     let bytes: Arc<[u8]> = lantern_film_engine::previews::write_wav_f32(&inter, 48_000).into();
@@ -95,8 +96,10 @@ fn aaf_and_omf_export_dialogs() {
     assert!(lantern_film_interchange::aaf::sniff(&aaf));
     let (imp, extracted, _) = lantern_film_interchange::aaf::import(&aaf, &Default::default()).unwrap();
     assert_eq!(extracted.len(), 2, "embedded, broken out to two mono essences");
-    let (_, ch, sr, bits) = lantern_film_interchange::wav::parse_wav(&extracted[0].wav).unwrap();
-    assert_eq!((ch, sr, bits), (1, 48_000, 24));
+    for media in &extracted {
+        let (_, ch, sr, bits) = lantern_film_interchange::wav::parse_wav(&media.wav).unwrap();
+        assert_eq!((ch, sr, bits), (1, 48_000, 24));
+    }
     assert_eq!(imp.sequences.len(), 1);
 
     // OMF: cancel leaves nothing behind; OK with separate AIFF files
