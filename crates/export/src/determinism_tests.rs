@@ -317,11 +317,15 @@ struct Noting<'a> {
     inner: &'a SourceMap,
     most: AtomicUsize,
     threads: std::sync::Mutex<std::collections::HashSet<std::thread::ThreadId>>,
+    /// Hold the first `N` calls together so fast frames do not finish on 1-3 threads before the
+    /// rest of the pool wakes up.
+    gate: Option<(std::sync::Barrier, usize, AtomicUsize)>,
 }
 
 impl<'a> Noting<'a> {
-    fn new(inner: &'a SourceMap) -> Self {
-        Self { inner, most: AtomicUsize::new(0), threads: Default::default() }
+    fn new(inner: &'a SourceMap, gate_threads: usize) -> Self {
+        let gate = (gate_threads > 1).then(|| (std::sync::Barrier::new(gate_threads), gate_threads, AtomicUsize::new(0)));
+        Self { inner, most: AtomicUsize::new(0), threads: Default::default(), gate }
     }
 }
 
@@ -329,6 +333,11 @@ impl SourceProvider for Noting<'_> {
     fn source(&self, item: ItemId) -> Option<SharedSource> {
         self.most.fetch_max(rayon::current_num_threads(), Ordering::SeqCst);
         self.threads.lock().unwrap().insert(std::thread::current().id());
+        if let Some((barrier, count, n)) = &self.gate
+            && n.fetch_add(1, Ordering::SeqCst) < *count
+        {
+            barrier.wait();
+        }
         self.inner.source(item)
     }
 }
@@ -337,7 +346,8 @@ impl SourceProvider for Noting<'_> {
 /// biggest pool a frame was asked on and how many different threads asked.
 fn threads_used(outer: usize, max_threads: u32, name: &str) -> (usize, usize) {
     let (p, seq, m) = project();
-    let noting = Noting::new(&m);
+    let gate_threads = if max_threads == 0 && outer >= 4 { 4 } else { 0 };
+    let noting = Noting::new(&m, gate_threads);
     let settings = ExportSettings { format: Format::Mjpeg, path: tmp(name), include_audio: false, max_threads, ..Default::default() };
     pool(outer).install(|| export(&p, seq, &settings, &noting, &Progress::default())).unwrap();
     (noting.most.load(Ordering::SeqCst), noting.threads.lock().unwrap().len())
