@@ -275,9 +275,9 @@ media, sidecar and `ATTRIBUTION.md` entry.
 
 ## 4. Orientation, in this order
 
-1. [AGENTS.md](../AGENTS.md): the shared rules and the facts about this repository.
+1. AGENTS.md: the shared rules and the facts about this repository.
 2. [contributing.md](contributing.md): setup, checks and commits.
-3. [ROADMAP.md](../ROADMAP.md) for the summary, then [gaps.md](gaps.md) (the ranked shortfalls) first,
+3. ROADMAP.md for the summary, then [gaps.md](gaps.md) (the ranked shortfalls) first,
    [target-app-parity.md](target-app-parity.md) and [roadmap.md](roadmap.md) (milestones, current focus).
 4. [architecture.md](architecture.md), then the README and tests of the crate you'll touch.
 5. [contributing.md](contributing.md) (how to add things, gates) and [testing.md](testing.md).

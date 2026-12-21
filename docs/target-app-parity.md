@@ -7,7 +7,7 @@
 > **Naming update (2026-11-08):** First-party feature labels now follow the selected Lantern naming scheme in [PR #1880](upstream issue 1880). Capabilities, estimates and parity scores were not re-measured.
 
 The authoritative assessment of how close Lantern Film is to Premiere Pro, and how much work is left.
-[ROADMAP.md](../ROADMAP.md) summarizes it; [gaps.md](gaps.md) lists every shortfall one at a time.
+ROADMAP.md summarizes it; [gaps.md](gaps.md) lists every shortfall one at a time.
 The deep checklists are [file-format-parity.md](file-format-parity.md),
 [codec-parity.md](codec-parity.md), [hardware-parity.md](hardware-parity.md),
 [ui-parity.md](ui-parity.md) and [localization-parity.md](localization-parity.md).

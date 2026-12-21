@@ -340,7 +340,7 @@ mode.
 
 The perf tests check bit-exactness before they time anything. Results go in the crate README's
 performance table, with machine and thread count. Headline numbers go in
-[ROADMAP.md](../ROADMAP.md). Measure on an idle machine: parallel agent builds distort timings.
+ROADMAP.md. Measure on an idle machine: parallel agent builds distort timings.
 
 ### Playback benchmark
 

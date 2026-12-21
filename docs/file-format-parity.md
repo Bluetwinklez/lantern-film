@@ -98,3 +98,13 @@ validation in Avid and Pro Tools, DVD / Blu-ray / DCP / broadcast MXF delivery.
 | 2026-10-21 | minor | PSD stills: 8/16-bit grayscale and RGB import of the flattened composite, merged transparency unblended from white (#2116) |
 | 2026-10-26 | minor | GIF exports preserve binary transparency when requested; synthetic decode tests cover alpha threshold and animation disposal (#3396); estimates unchanged |
 | 2026-11-09 | minor | Stills: uncompressed and PackBits YCbCr TIFF apply their Orientation tag; DNG not yet |
+
+## Saving over older files
+
+A project opened from a legacy `.fcproj` keeps that name and its legacy format tag when it is saved
+(Save As onto an existing `.fcproj` writes that file), so builds from before the rename still
+recognise it. The first save over a file written in an older schema keeps the original beside it as
+`<name> (schema vN backup).<extension>`, whether the save is manual or the background auto-save.
+Auto-save rings are kept per file name including the legacy extension, so `Cut.fcproj` and
+`Cut.lfilm` do not prune each other's copies. Graphics templates use `.lfilmgt`; an older `.fcgt` of
+the same name is replaced when the template is saved again.

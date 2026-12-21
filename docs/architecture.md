@@ -17,7 +17,7 @@ Design principles:
 5. **CPU reference, GPU fast path.** The CPU compositor is the oracle. The GPU path is tested
    against it.
 6. **Pure Rust, clean-room.** Codecs and containers are written from public specifications
-   (see [AGENTS.md](../AGENTS.md)).
+   (see AGENTS.md).
 
 ## 1. Layers
 
