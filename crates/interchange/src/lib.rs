@@ -248,6 +248,9 @@ pub struct Report {
 /// every level is a native recursion in the FCP7 and FCPXML readers.
 pub const MAX_NESTING_DEPTH: usize = 64;
 
+/// Tracks of one AAF/OMF composition that are imported; a crafted file can declare far more.
+pub const MAX_IMPORTED_TRACKS: usize = 512;
+
 /// Distinct messages a report keeps; a document can produce one per element, so beyond this
 /// they collapse into a single counted entry (the lookup in [`Report::push`] stays bounded too).
 pub const MAX_REPORT_ENTRIES: usize = 2000;

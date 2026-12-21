@@ -188,10 +188,16 @@ impl Ctx<'_> {
     }
 }
 
+/// Most events one EDL import lays on the timeline; a larger list is refused rather than built.
+pub const MAX_EDL_EVENTS: usize = 200_000;
+
 pub(crate) fn import(text: &str, opts: &ImportOptions, report: &mut Report) -> Result<Imported> {
     let parsed = parse(text, report);
     if parsed.events.is_empty() {
         return Err(crate::Error::parse(Format::Edl, "no events found"));
+    }
+    if parsed.events.len() > MAX_EDL_EVENTS {
+        return Err(crate::Error::parse(Format::Edl, format!("{} events; at most {MAX_EDL_EVENTS} are imported", parsed.events.len())));
     }
     let rate = match opts.edl_frame_rate {
         Some(r) => r,

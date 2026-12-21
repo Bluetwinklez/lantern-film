@@ -699,15 +699,19 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
     // one media item per (key, path)
     let mut item_of: HashMap<usize, ItemId> = HashMap::new();
     let mut groups: Vec<((String, Option<String>), Vec<usize>)> = Vec::new();
+    let mut group_of: HashMap<(String, Option<String>), usize> = HashMap::new();
     for (i, s) in doc.sources.iter().enumerate() {
         if s.nested.is_some() {
             continue; // a nested composition, not media: a sequence (below)
         }
         let embedded_key = stream_key(s).map(|k| format!("embedded:{}", *stream_of.entry(k).or_insert(i)));
         let k = (s.key.clone(), s.path.clone().or(embedded_key));
-        match groups.iter_mut().find(|(g, _)| *g == k) {
-            Some((_, v)) => v.push(i),
-            None => groups.push((k, vec![i])),
+        match group_of.get(&k) {
+            Some(&at) => groups[at].1.push(i),
+            None => {
+                group_of.insert(k.clone(), groups.len());
+                groups.push((k, vec![i]));
+            }
         }
     }
     // This becomes a directory name for embedded AAF/OMF audio. `ImportOptions::name` normally
@@ -841,7 +845,11 @@ fn build_sequence(
     let mut seq = crate::common::empty_sequence(settings);
     seq.start_timecode = comp.start_tc;
     seq.markers = comp.markers.iter().map(|m| marker_in(b, m)).collect();
-    for t in &comp.tracks {
+    for (n, t) in comp.tracks.iter().enumerate() {
+        if n >= crate::MAX_IMPORTED_TRACKS {
+            report.warn(format!("\"{}\" has {} tracks; only the first {} are imported", comp.name, comp.tracks.len(), crate::MAX_IMPORTED_TRACKS));
+            break;
+        }
         let kind = if t.kind == CKind::Picture { TrackKind::Video } else { TrackKind::Audio };
         let idx = seq.tracks(kind).len();
         let mut track = b.track(kind, idx);

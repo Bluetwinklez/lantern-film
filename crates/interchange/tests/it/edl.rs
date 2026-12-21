@@ -514,3 +514,30 @@ fn extreme_start_timecode_exports_without_overflow() {
     p.sequence_mut(s).unwrap().start_timecode = i64::MAX;
     assert!(export(&p, s, Format::Edl, &ExportOptions::default()).is_ok());
 }
+
+fn long_edl(events: usize) -> String {
+    use std::fmt::Write as _;
+    let tc = |frame: usize| format!("{:02}:{:02}:{:02}:{:02}", 1 + frame / (24 * 3600), frame / (24 * 60) % 60, frame / 24 % 60, frame % 24);
+    let mut text = String::from("TITLE: Long\nFCM: NON-DROP FRAME\n\n");
+    for i in 0..events {
+        let _ = writeln!(text, "{:06}  AX       V     C        00:00:00:00 00:00:00:01 {} {}", i + 1, tc(i), tc(i + 1));
+    }
+    text
+}
+
+#[test]
+fn a_long_edl_imports_in_bounded_time() {
+    let text = long_edl(50_000);
+    let started = std::time::Instant::now();
+    let (imp, _) = import(text.as_bytes(), Format::Edl, None).expect("50k events import");
+    assert!(started.elapsed() < std::time::Duration::from_secs(60), "took {:?}", started.elapsed());
+    let seq = imp.sequences.first().and_then(|id| imp.project.sequence(*id)).unwrap();
+    assert_eq!(seq.video_tracks[0].items.len(), 50_000);
+}
+
+#[test]
+fn an_edl_over_the_event_cap_is_refused() {
+    let text = long_edl(200_001);
+    let error = import(text.as_bytes(), Format::Edl, None).unwrap_err().to_string();
+    assert!(error.contains("events"), "{error}");
+}

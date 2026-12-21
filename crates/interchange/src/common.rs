@@ -650,18 +650,21 @@ pub(crate) fn unscaled(d: Tick, speed: f64) -> Tick {
 }
 
 /// Overwrite `item` onto `track` (EDL record semantics): whatever was under it is trimmed/split.
+///
+/// The track is kept sorted by start with no overlaps, so what the new item covers is one run of
+/// items found by binary search and replaced in place: a long EDL costs `O(log n)` searches plus the
+/// splice, not a rebuild and a sort of the whole track per event.
 pub(crate) fn overwrite(track: &mut Track, item: TrackItem, alloc: &mut dyn FnMut() -> u64) {
     let (s, e) = (item.start, item.end());
-    let mut out = Vec::with_capacity(track.items.len() + 2);
-    for o in track.items.drain(..) {
-        if o.end() <= s || o.start >= e {
-            out.push(o);
-            continue;
-        }
+    let lo = track.items.partition_point(|o| o.end() <= s);
+    let hi = track.items.partition_point(|o| o.start < e).max(lo);
+    let mut left = None;
+    let mut right = None;
+    for o in &track.items[lo..hi] {
         if o.start < s {
             let mut l = o.clone();
             l.duration = s - o.start;
-            out.push(l);
+            left = Some(l);
         }
         if o.end() > e {
             let mut r = o.clone();
@@ -669,12 +672,11 @@ pub(crate) fn overwrite(track: &mut Track, item: TrackItem, alloc: &mut dyn FnMu
             r.source_in = o.source_in + scaled(e - o.start, o.speed);
             r.start = e;
             r.duration = o.end() - e;
-            out.push(r);
+            right = Some(r);
         }
     }
-    out.push(item);
-    track.items = out;
-    track.sort();
+    let replacement: Vec<TrackItem> = left.into_iter().chain(std::iter::once(item)).chain(right).collect();
+    drop(track.items.splice(lo..hi, replacement));
 }
 
 // ---------------------------------------------------------------------------------------------
