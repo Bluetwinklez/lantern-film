@@ -25,6 +25,14 @@ fn report_json(r: &lantern_film_interchange::Report) -> Vec<String> {
     r.entries.iter().map(|e| if e.count > 1 { format!("{} (×{})", e.message, e.count) } else { e.message.clone() }).collect()
 }
 
+/// Largest document (EDL, XML, AAF, OMF) read for import: a mistyped or hostile path cannot make
+/// the editor read a huge file into memory.
+pub const MAX_DOCUMENT_BYTES: u64 = 512 << 20;
+
+/// Most media files a document may make the editor open and probe at import; the rest stay offline
+/// (Link Media finds them later). Each probe parses a container, so the count is parser attack surface.
+const MAX_PROBED_MEDIA: usize = 5_000;
+
 fn is_file_media(item: &lantern_film_project::ProjectItem) -> bool {
     matches!(&item.kind, ItemKind::Media(m) if matches!(m.media, MediaRef::File { .. }))
 }
@@ -129,7 +137,11 @@ pub fn import(s: &mut Session, path: &str, bytes: &[u8], format: Format, bin: Op
     s.media.add_stored_paths(new_media.iter().map(|(_, p)| p.clone()), Some(path));
     let mut linked = 0;
     let mut offline = Vec::new();
-    for (id, mpath) in new_media {
+    for (n, (id, mpath)) in new_media.into_iter().enumerate() {
+        if n >= MAX_PROBED_MEDIA {
+            offline.push(mpath);
+            continue;
+        }
         let file = match s.media.follow(&mpath) {
             Ok(file) => file,
             Err(why) => {

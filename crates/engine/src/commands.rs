@@ -1884,7 +1884,7 @@ fn build() -> Vec<CommandSpec> {
                 }
                 // Media files through the host's reader (no whole-file read) when it has one.
                 let streamed = lantern_film_media::is_importable(std::path::Path::new(&path)) && s.services.reader(&path).is_some();
-                let read = if streamed { Ok(Vec::new()) } else { s.services.read_file(&path) };
+                let read = if streamed { Ok(Vec::new()) } else { s.services.read_file_bounded(&path, crate::interchange::MAX_DOCUMENT_BYTES) };
                 match read {
                     Ok(_) if streamed => match import_streamed(s, &path, bin) {
                         Ok(id) => ids.push(id.0),
