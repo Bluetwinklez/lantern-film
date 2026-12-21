@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 use tokio::sync::Mutex;
 
@@ -14,8 +14,20 @@ use crate::AutomationError;
 
 /// How often a blocking export's app job is polled.
 const JOB_POLL: Duration = Duration::from_millis(250);
+/// Longest reply line read from the app (a full-size picture as base64 is the largest reply). A
+/// program that is not the app, holding the port, cannot make the client buffer more than this.
+const MAX_REPLY_BYTES: u64 = 1 << 30;
 /// Idle connections kept for reuse; the app serves at most 16 at once.
 const MAX_IDLE: usize = 4;
+
+/// One line of at most `limit` bytes into `buf`; a longer one comes back cut at `limit`, without
+/// its newline.
+async fn read_bounded_line<R>(reader: &mut R, limit: u64, buf: &mut String) -> std::io::Result<usize>
+where
+    R: tokio::io::AsyncBufRead + tokio::io::AsyncRead + Unpin,
+{
+    reader.take(limit).read_line(buf).await
+}
 
 /// After a socket error, the app may already have applied the request. Retry only queries.
 fn retryable(method: &str, params: &Value) -> bool {
@@ -102,7 +114,7 @@ impl BridgeClient {
                     }
                 })?;
                 let mut buf = String::new();
-                let n = tokio::time::timeout(Duration::from_secs(90), conn.0.read_line(&mut buf))
+                let n = tokio::time::timeout(Duration::from_secs(90), read_bounded_line(&mut conn.0, MAX_REPLY_BYTES, &mut buf))
                     .await
                     .map_err(|_| AutomationError::Bridge("timeout".into()))?
                     .map_err(|e| {
@@ -114,6 +126,9 @@ impl BridgeClient {
                     })?;
                 if n == 0 {
                     return Err(AutomationError::Bridge(format!("{} closed the connection without a reply", self.addr)));
+                }
+                if n as u64 >= MAX_REPLY_BYTES && !buf.ends_with('\n') {
+                    return Err(AutomationError::Bridge(format!("{} sent a reply over {MAX_REPLY_BYTES} bytes; it is not the app", self.addr)));
                 }
                 let v: Value = serde_json::from_str(&buf).map_err(|_| AutomationError::Bridge(Self::wrong_server(&self.addr)))?;
                 // A reply the app never sends (another program on the port, e.g. a different
@@ -441,5 +456,17 @@ mod tests {
         assert_eq!(seen.len(), 2);
         assert!(seen.iter().all(|request| request["token"] == token));
         assert_eq!(seen[1]["params"]["params"]["path"], "/owner/project.fcproj");
+    }
+
+    #[tokio::test]
+    async fn a_reply_line_is_read_only_up_to_the_limit() {
+        let mut long = BufReader::new(&b"0123456789abcdef\nnext\n"[..]);
+        let mut buf = String::new();
+        assert_eq!(read_bounded_line(&mut long, 8, &mut buf).await.unwrap(), 8);
+        assert_eq!(buf, "01234567");
+        let mut short = BufReader::new(&b"ok\nnext\n"[..]);
+        let mut buf = String::new();
+        assert_eq!(read_bounded_line(&mut short, 8, &mut buf).await.unwrap(), 3);
+        assert_eq!(buf, "ok\n");
     }
 }
