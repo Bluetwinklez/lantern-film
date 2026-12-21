@@ -157,12 +157,18 @@ pub fn is_legacy_project_path(path: &Path) -> bool {
 /// [`encode_with_view`] for a file at `path`: a legacy `.fcproj` keeps the format tag it was
 /// created with, so builds from before the rename still recognise the file; every other path gets
 /// the current tag.
-pub fn encode_for_path(project: &Project, view: Option<&ProjectView>, pretty: bool, path: &Path) -> Vec<u8> {
+///
+/// Unlike [`encode`], an encoding error is returned: a save never writes empty bytes over a project.
+pub fn encode_for_path(project: &Project, view: Option<&ProjectView>, pretty: bool, path: &Path) -> Result<Vec<u8>, FormatError> {
     let tag = if is_legacy_project_path(path) { lantern_fcproj_format::FORMAT_ID } else { FORMAT_ID };
-    encode_tagged(project, view, pretty, tag)
+    try_encode_tagged(project, view, pretty, tag)
 }
 
 fn encode_tagged(project: &Project, view: Option<&ProjectView>, pretty: bool, format: &'static str) -> Vec<u8> {
+    try_encode_tagged(project, view, pretty, format).unwrap_or_default()
+}
+
+fn try_encode_tagged(project: &Project, view: Option<&ProjectView>, pretty: bool, format: &'static str) -> Result<Vec<u8>, FormatError> {
     #[derive(Serialize)]
     struct Envelope<'a> {
         format: &'static str,
@@ -174,7 +180,7 @@ fn encode_tagged(project: &Project, view: Option<&ProjectView>, pretty: bool, fo
     }
     let envelope = Envelope { format, schema_version: SCHEMA_VERSION, generator: generator(), project, view };
     let result = if pretty { serde_json::to_vec_pretty(&envelope) } else { serde_json::to_vec(&envelope) };
-    result.unwrap_or_default()
+    result.map_err(|e| FormatError::Corrupt(format!("the project could not be encoded: {e}")))
 }
 
 /// Detect the schema version of a parsed project with either format tag.
@@ -336,8 +342,8 @@ mod tests {
     #[test]
     fn saving_to_a_legacy_extension_keeps_the_legacy_tag() {
         let p = Project::new("Legacy");
-        let old = encode_for_path(&p, None, false, Path::new("a/old.fcproj"));
-        let new = encode_for_path(&p, None, false, Path::new("a/new.lfilm"));
+        let old = encode_for_path(&p, None, false, Path::new("a/old.fcproj")).unwrap();
+        let new = encode_for_path(&p, None, false, Path::new("a/new.lfilm")).unwrap();
         let tag = |bytes: &[u8]| serde_json::from_slice::<Value>(bytes).unwrap()["format"].as_str().unwrap().to_string();
         assert_eq!(tag(&old), "filmcraft.project");
         assert_eq!(tag(&new), FORMAT_ID);

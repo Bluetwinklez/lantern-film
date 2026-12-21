@@ -594,15 +594,30 @@ pub fn recovery_root(data_dir: &Path) -> PathBuf {
     data_dir.join("Recovery")
 }
 
+/// Has the session directory been there for more than half a minute (not one a starting session
+/// is still setting up)?
+fn dir_is_old(dir: &Path) -> bool {
+    fs::metadata(dir).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age > Duration::from_secs(30))
+}
+
 /// Is the session directory's lock free (owner gone)?
 fn lock_is_stale(dir: &Path) -> bool {
-    let Ok(f) = File::options().read(true).write(true).open(dir.join(LOCK)) else { return true };
+    let f = match File::options().read(true).write(true).open(dir.join(LOCK)) {
+        Ok(f) => f,
+        // No lock file: a session that has not made it yet (its folder is new) or one that never
+        // had it. Only a folder that has been there a while is a leftover.
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return dir_is_old(dir),
+        // Any other failure (permissions, a sharing violation) means we cannot tell: in use.
+        Err(_) => return false,
+    };
     match f.try_lock() {
         Ok(()) => true,
         Err(fs::TryLockError::WouldBlock) => false,
-        // Locking unsupported on this file system: fall back to the meta's pid being gone is not
-        // knowable portably, so treat as stale (the snapshot is offered, never deleted silently).
-        Err(fs::TryLockError::Error(_)) => true,
+        // Locking unsupported on this file system: the owner's lock cannot be seen, so the snapshot
+        // is offered (never deleted silently).
+        Err(fs::TryLockError::Error(e)) if e.kind() == io::ErrorKind::Unsupported => true,
+        // Any other lock error: treat the session as in use rather than delete a live journal.
+        Err(fs::TryLockError::Error(_)) => false,
     }
 }
 
@@ -1193,7 +1208,14 @@ impl Worker {
         // auto-save directory, and the project file when Auto Save also saves the project (#3067).
         let dst = dir.join(names::auto_save_name(&name, unix, (self.local_offset)(unix)));
         let stored = crate::doc_path::project_for_document(&s.project, dst.to_str(), |p| s.media.follow(p));
-        let bytes = lantern_film_format::encode(&stored, false);
+        let bytes = match lantern_film_format::encode_for_path(&stored, None, false, &dst) {
+            Ok(bytes) => bytes,
+            Err(e) => {
+                let m = format!("auto-save to {}: {e}", dir.display());
+                self.error(m.clone());
+                return Err(m);
+            }
+        };
         let serialize_ms = t0.elapsed().as_secs_f64() * 1000.0;
         let t1 = Instant::now();
         let r = names::write_auto_save(&dir, &name, unix, (self.local_offset)(unix), &bytes, self.prefs.max_versions as usize);
@@ -1206,7 +1228,13 @@ impl Worker {
                     && let Some(p) = &s.path
                 {
                     let stored = crate::doc_path::project_for_document(&s.project, Some(p.as_str()), |x| s.media.follow(x));
-                    let bytes = lantern_film_format::encode_for_path(&stored, None, false, Path::new(p));
+                    let bytes = match lantern_film_format::encode_for_path(&stored, None, false, Path::new(p)) {
+                        Ok(bytes) => bytes,
+                        Err(e) => {
+                            self.error(format!("saving {p}: {e}"));
+                            return Ok(path);
+                        }
+                    };
                     // Check and write under the save lock: a manual Save of a newer revision, or a
                     // Save As to another file, that got there first wins.
                     let mut mark = self.save_gate.lock();
@@ -1245,6 +1273,22 @@ impl Worker {
 #[cfg(test)]
 mod durability_tests {
     use super::*;
+
+    #[test]
+    fn a_session_folder_without_a_lock_yet_is_not_a_leftover() {
+        let d = std::env::temp_dir().join(format!("fc-recover-fresh-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        // a folder a starting session has just made, before its lock file exists
+        assert!(!lock_is_stale(&d), "a new folder was taken for a leftover");
+        // with the lock held by its owner it is in use; once the owner is gone it is a leftover
+        let lock = File::options().create(true).truncate(false).read(true).write(true).open(d.join(LOCK)).unwrap();
+        lock.try_lock().unwrap();
+        assert!(!lock_is_stale(&d));
+        drop(lock);
+        assert!(lock_is_stale(&d));
+        let _ = fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn recovery_keeps_original_when_worker_has_stopped() {

@@ -39,6 +39,15 @@ fn parent_dir(path: &Path) -> PathBuf {
 /// `fsync` the directory so the rename itself survives a power cut. If anything fails the temp file
 /// is removed and `path` is untouched.
 pub fn atomic_write(path: &Path, data: &[u8]) -> io::Result<()> {
+    // A project reached through a symlink is replaced where the link points: renaming over the
+    // link would swap the link itself for a plain file.
+    let resolved;
+    let path = if fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink()) {
+        resolved = fs::canonicalize(path)?;
+        resolved.as_path()
+    } else {
+        path
+    };
     // `rename` replaces the inode, so a new staging file must inherit an existing project's
     // access mode instead of silently broadening a private file to the process default.
     let permissions = match fs::metadata(path) {
@@ -60,11 +69,24 @@ pub fn atomic_write(path: &Path, data: &[u8]) -> io::Result<()> {
         fs::rename(&tmp, path)
     })();
     if let Err(e) = r {
-        let _ = fs::remove_file(&tmp);
+        remove_staged(&tmp);
         return Err(e);
     }
     sync_dir(&parent_dir(path));
     Ok(())
+}
+
+/// Delete a staging file, also when it inherited a read-only mode from the file it was to replace.
+fn remove_staged(tmp: &Path) {
+    if fs::remove_file(tmp).is_err()
+        && let Ok(meta) = fs::metadata(tmp)
+    {
+        let mut permissions = meta.permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        permissions.set_readonly(false);
+        let _ = fs::set_permissions(tmp, permissions);
+        let _ = fs::remove_file(tmp);
+    }
 }
 
 /// Replace `path` with `data` atomically without writing through an alias at the destination.
@@ -151,6 +173,20 @@ fn sync_dir(dir: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_project_keeps_its_link() {
+        let d = tmpdir("symlink");
+        let target = d.join("real.lfilm");
+        let link = d.join("link.lfilm");
+        fs::write(&target, b"old").unwrap();
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        atomic_write(&link, b"new").unwrap();
+        assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "the link was replaced");
+        assert_eq!(fs::read(&target).unwrap(), b"new");
+        fs::remove_dir_all(&d).unwrap();
+    }
 
     fn tmpdir(tag: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("lantern-film-atomic-{tag}-{}", std::process::id()));
