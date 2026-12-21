@@ -79,3 +79,14 @@ This is because egui reports numpad digits as the main-row digit keys (it does n
 - `0` is bound to **Multi-Camera Record On/Off Toggle** in the Premiere-compatible preset; rebind it if you rely on numpad `0` for something else (Edit ▸ Keyboard Shortcuts…).
 
 See [#2645](upstream issue 2645) for upstream egui tracking.
+
+## Moving focus with the keyboard
+
+Tab and Shift+Tab move the focus through the controls in the order the window builds them: the
+menu bar, then the panels of the dock in the order they are laid out (left to right, top to
+bottom), then the timeline. The focused control is outlined in the highlight colour; icon buttons
+carry their tooltip as the name a screen reader announces.
+
+Settings > Appearance has two switches for people who need them: "Accessible color contrast"
+(brighter secondary text and borders, at least 4.5:1 on the panels) and "Animate zoom, scrolling and
+menus" (turn it off to reduce motion).

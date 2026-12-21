@@ -376,6 +376,19 @@ impl Tokens {
         self
     }
 
+    /// WCAG contrast ratio (1 to 21) between two opaque colours.
+    pub fn contrast_ratio(a: Color32, b: Color32) -> f32 {
+        let luminance = |c: Color32| {
+            let lin = |v: u8| {
+                let v = f32::from(v) / 255.0;
+                if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+            };
+            0.2126 * lin(c.r()) + 0.7152 * lin(c.g()) + 0.0722 * lin(c.b())
+        };
+        let (la, lb) = (luminance(a), luminance(b));
+        (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+    }
+
     /// Mono font for timecode.
     pub fn mono(size: f32) -> FontId {
         FontId::new(size, FontFamily::Monospace)
@@ -739,5 +752,28 @@ mod tests {
                 assert!(defs.families.values().flatten().all(|name| !name.starts_with("lantern:")));
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod contrast_tests {
+    use super::*;
+
+    #[test]
+    fn contrast_ratio_matches_the_wcag_extremes() {
+        let ratio = Tokens::contrast_ratio(Color32::BLACK, Color32::WHITE);
+        assert!((ratio - 21.0).abs() < 0.01, "{ratio}");
+        assert!((Tokens::contrast_ratio(Color32::GRAY, Color32::GRAY) - 1.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn accessible_contrast_makes_every_text_level_readable_on_the_panels() {
+        for kind in [ThemeKind::Dark, ThemeKind::Medium, ThemeKind::Light] {
+            let t = Tokens::for_kind(kind).with_appearance(None, true);
+            for (name, color) in [("text", t.text), ("text_dim", t.text_dim), ("text_faint", t.text_faint)] {
+                let ratio = Tokens::contrast_ratio(color, t.panel_bg);
+                assert!(ratio >= 4.5, "{kind:?} {name}: {ratio:.2}:1 on the panel background");
+            }
+        }
     }
 }
