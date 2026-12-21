@@ -600,3 +600,18 @@ fn project_captured_folder_outside_the_project_is_not_used() {
     assert!(s.execute("file.projectSettings.scratchDisks", json!({"captured": "file://192.0.2.1/s/cap"})).is_err());
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn a_running_session_with_a_snapshot_is_never_offered_to_a_second_instance() {
+    let d = temp_dir("live-session-scan");
+    let mut s = Session::default();
+    start(&mut s, &d);
+    let dir = s.persistence.as_ref().unwrap().session_dir.clone();
+    // the journal of the live session, as the worker writes it (its lock file is held)
+    std::fs::write(dir.join("snapshot.fcproj"), lantern_film_format::encode(&lantern_film_project::Project::default(), false)).unwrap();
+    // another instance sharing the data folder scans for leftovers
+    assert!(autosave::scan_candidates(&d, None).is_empty(), "a live session's journal was offered for recovery");
+    assert!(dir.join("snapshot.fcproj").is_file(), "the scan touched a live session's snapshot");
+    s.shutdown();
+    let _ = std::fs::remove_dir_all(&d);
+}
