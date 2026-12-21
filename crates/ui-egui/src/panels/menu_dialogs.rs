@@ -225,7 +225,7 @@ pub fn route(app: &mut LanternFilmApp, ctx: &egui::Context, id: &str, params: &V
                 return Some(Err(e));
             }
             let (filter, ext, name) = if id == "file.exportAle" {
-                (tl!("Avid Log Exchange"), "ale", format!("{}.ale", app.session.project.name))
+                (tl!("Log Exchange (ALE)"), "ale", format!("{}.ale", app.session.project.name))
             } else {
                 (tl!("Lantern Film Project"), lantern_film_engine::PROJECT_EXTENSION, tlf!("{name} Selection.lfilm", name = app.session.project.name))
             };

@@ -256,10 +256,10 @@ impl LanternFilmApp {
 pub(crate) const EXPORT_SAVE_DIALOGS: [(&str, &str, &str); 7] = [
     ("markers.exportCsv", "Marker report (CSV)", "csv"),
     ("file.exportEdl", "EDL", "edl"),
-    ("file.exportFcp7Xml", "Final Cut Pro XML", "xml"),
+    ("file.exportFcp7Xml", "Timeline XML (xmeml)", "xml"),
     ("file.exportFcpxml", "FCPXML", "fcpxml"),
     ("file.exportOtio", "OpenTimelineIO", "otio"),
-    ("file.exportAle", "Avid Log Exchange", "ale"),
+    ("file.exportAle", "Log Exchange (ALE)", "ale"),
     ("file.exportSelectionProject", "Lantern Film Project", lantern_film_engine::PROJECT_EXTENSION),
 ];
 

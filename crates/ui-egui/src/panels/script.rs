@@ -667,7 +667,7 @@ fn guide_contents(app: &mut LanternFilmApp, ui: &mut egui::Ui, prefix: &str) {
             "export",
             tl!("0. Export Script text"),
             tl!(
-                "Final Draft export:\n    • macOS: File → Export → Script → Avid Script-Based Editing (.txt).\n    • Windows: File → Export → Document → Save as Type → Avid Script-Based Editing (.txt)."
+                "Export the script as plain text (.txt) from your screenwriting software, choosing its script-based editing text format when it offers one."
             ),
         ),
         ("import", tl!("1. Import Text"), tl!("Save your .txt file as UTF-8 plain text, then choose Import Text… above. Or choose New to write a script.")),

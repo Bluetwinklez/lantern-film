@@ -62,7 +62,7 @@
 	Audio…	Audio…
 	Auto Save…	Automatisch speichern…
 	Automate to Sequence…	Automatisch in Sequenz einfügen…
-	Avid Log Exchange…	Avid Log Exchange…
+	Log Exchange (ALE)…	Log Exchange (ALE)…
 	Bars and Tone…	Farbbalken und Ton…
 	Bin	Ablage
 	Bin From Selection	Ablage aus Auswahl
@@ -151,7 +151,7 @@
 	Fill frame	Bild füllen
 	Lantern Film Help…	Lantern Film-Hilfe…
 	Lantern Film on GitHub	Lantern Film auf GitHub
-	Final Cut Pro XML…	Final Cut Pro XML…
+	Timeline XML (xmeml)…	Timeline XML (xmeml)…
 	Find Next	Weitersuchen
 	Find…	Suchen…
 	Fit	Einpassen
@@ -2320,7 +2320,6 @@
 	Relief	Relief
 	Remaining	Verbleibend
 	Remove Fringe	Farbsaum entfernen
-	Render Edit in Audition files to:	In Audition bearbeitete Dateien rendern nach:
 	Render audio when rendering video	Beim Rendern von Video auch Audio rendern
 	Repair	Reparieren
 	Repeat Edge Pixels	Randpixel wiederholen
@@ -2760,7 +2759,7 @@
 	Flash Cue Marker	Flash-Cue-Marker
 	System Compatibility Report	Systemkompatibilitätsbericht
 	no GPU adapter: the CPU compositor is used	kein GPU-Adapter: der CPU-Compositor wird verwendet
-	Avid Log Exchange	Avid Log Exchange
+	Log Exchange (ALE)	Log Exchange (ALE)
 	Lantern Film Project	Lantern Film-Projekt
 	{name} Selection.lfilm	{name} Auswahl.lfilm
 	{name} (Simplified)	{name} (vereinfacht)

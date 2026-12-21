@@ -1993,7 +1993,7 @@ fn build() -> Vec<CommandSpec> {
             q["format"] = json!("edl");
             crate::interchange::export(s, &q)
         }),
-        cmd!("file.exportFcp7Xml", "Final Cut Pro XML…", ["File", "Export"], None, r#"{"path":str}"#, has_seq, |s, p| {
+        cmd!("file.exportFcp7Xml", "Timeline XML (xmeml)…", ["File", "Export"], None, r#"{"path":str}"#, has_seq, |s, p| {
             let mut q = p.clone();
             q["format"] = json!("xml");
             crate::interchange::export(s, &q)
@@ -5904,4 +5904,20 @@ fn auto_save_dir(s: &Session) -> std::path::PathBuf {
 
 fn auto_save_name(s: &Session) -> String {
     s.path.as_deref().and_then(|p| std::path::Path::new(p).file_stem()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| s.project.name.clone())
+}
+
+#[cfg(test)]
+mod neutral_name_tests {
+    /// Menu labels name what a command does, never another company's product. (Shortcut-set and
+    /// codec names wait for RFC-0029.)
+    #[test]
+    fn command_labels_and_menus_carry_no_product_names() {
+        const BANNED: [&str; 5] = ["premiere", "final cut", "avid", "audition", "final draft"];
+        for c in super::command_specs() {
+            for text in std::iter::once(c.label).chain(c.menu.iter().copied()) {
+                let lower = text.to_lowercase();
+                assert!(!BANNED.iter().any(|b| lower.contains(b)), "{}: {text}", c.id);
+            }
+        }
+    }
 }

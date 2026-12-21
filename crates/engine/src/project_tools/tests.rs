@@ -80,7 +80,7 @@ fn file_edit_clip_menu_order_and_shortcuts_match_premiere() {
         ("file.importFromMediaBrowser", "Import from Media Browser", Some("Cmd+Alt+I")),
         ("file.mediaProperties", "Selection…", Some("Cmd+Shift+H")),
         ("file.exportSelectionProject", "Selection as Lantern Film Project…", None),
-        ("file.exportAle", "Avid Log Exchange…", None),
+        ("file.exportAle", "Log Exchange (ALE)…", None),
         ("edit.find", "Find…", Some("Cmd+F")),
         ("edit.editOriginal", "Edit Original", Some("Cmd+E")),
         ("clip.sceneEditDetection", "Scene Edit Detection…", None),

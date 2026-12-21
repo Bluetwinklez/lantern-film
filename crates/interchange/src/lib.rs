@@ -128,7 +128,7 @@ impl Format {
     pub fn name(self) -> &'static str {
         match self {
             Format::Edl => "CMX 3600 EDL",
-            Format::Fcp7Xml => "Final Cut Pro XML",
+            Format::Fcp7Xml => "Timeline XML (xmeml)",
             Format::Fcpxml => "FCPXML",
             Format::Otio => "OpenTimelineIO",
             Format::Aaf => "AAF",

@@ -316,7 +316,7 @@ pub(super) static CATEGORIES: &[Category] = &[
                     sub("audio.minimumTimeMs", "Minimum time", int(1.0, 10_000.0, "milliseconds"), "audio.minimumTimeIntervalThinning", true),
                 ],
             ),
-            Row::Group("Render Edit in Audition files to:", &[f("audio.editInAuditionLocation", "Location", Kind::Choice(AUDITION), false)]),
+            Row::Group("Render external audio editor files to:", &[f("audio.editInAuditionLocation", "Location", Kind::Choice(AUDITION), false)]),
         ],
     },
     Category {

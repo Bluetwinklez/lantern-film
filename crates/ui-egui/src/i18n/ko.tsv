@@ -331,8 +331,8 @@
 	Avid DNxHR HQ	Avid DNxHR HQ
 	Avid DNxHR LB	Avid DNxHR LB
 	Avid DNxHR SQ	Avid DNxHR SQ
-	Avid Log Exchange	Avid Log Exchange
-	Avid Log Exchange…	Avid Log Exchange…
+	Log Exchange (ALE)	Log Exchange (ALE)
+	Log Exchange (ALE)…	Log Exchange (ALE)…
 	Avid-style OP-Atom: DNxHR HQ picture file plus one 24-bit 48 kHz PCM file per channel (_A1, _A2…)	Avid 방식 OP-Atom: DNxHR HQ 영상 파일 + 채널별 24비트 48 kHz PCM 파일(_A1, _A2…)
 	Background	배경
 	Background Color	배경 색상
@@ -1177,7 +1177,7 @@
 	Filter and EQ	필터 및 EQ
 	Filter Frequency	필터 주파수
 	Filter Resonance	필터 공진
-	Final Cut Pro XML…	Final Cut Pro XML…
+	Timeline XML (xmeml)…	Timeline XML (xmeml)…
 	Final Delay	최종 지연
 	Find	찾기
 	Find Edges	가장자리 찾기
@@ -2522,7 +2522,6 @@
 	Render Audio	오디오 렌더
 	Render audio clip effects	오디오 클립 효과 렌더
 	Render audio when rendering video	비디오 렌더 시 오디오도 렌더
-	Render Edit in Audition files to:	Audition에서 편집 파일 렌더 위치:
 	Render Effects In to Out	시작~끝 효과 렌더
 	Render In to Out	시작~끝 렌더
 	Render Selection	선택 영역 렌더

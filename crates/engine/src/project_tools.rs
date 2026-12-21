@@ -10,7 +10,7 @@
 //! | `file.saveAsTemplate` | File ▸ Save as Template… (`file.templates`, `file.newProjectFromTemplate`) |
 //! | `file.importFromMediaBrowser` | File ▸ Import from Media Browser (⌥⌘I) |
 //! | `file.exportSelectionProject` | File ▸ Export ▸ Selection as Lantern Film Project… |
-//! | `file.exportAle` | File ▸ Export ▸ Avid Log Exchange… |
+//! | `file.exportAle` | File ▸ Export ▸ Log Exchange (ALE)… |
 //! | `file.mediaPropertiesFile` / `file.mediaProperties` | File ▸ Get Media File Properties for ▸ File… / Selection… (⇧⌘H) |
 //! | `file.projectSettings.general` / `.scratchDisks` | File ▸ Project Settings ▸ General… / Scratch Disks… |
 //! | `edit.find` / `edit.findNext` | Edit ▸ Find… (⌘F) / Find Next |
@@ -132,7 +132,7 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
             has_project_selection,
             export_selection,
         ),
-        spec("file.exportAle", "Avid Log Exchange…", &["File", "Export"], None, r#"{"path":str,"items":[id]?}"#, has_loggable, export_ale),
+        spec("file.exportAle", "Log Exchange (ALE)…", &["File", "Export"], None, r#"{"path":str,"items":[id]?}"#, has_loggable, export_ale),
         query("file.mediaPropertiesFile", "File…", &["File", "Get Media File Properties for"], None, r#"{"path":str}"#, always, media_properties_file),
         query(
             "file.mediaProperties",
