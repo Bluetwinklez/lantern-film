@@ -188,6 +188,7 @@ impl Ctx<'_> {
             self.t.text_faint
         };
         icons::paint(ui.painter(), sw, Icon::Stopwatch, tint);
+        icons::mark_button(ui, &resp, self.t.accent, &tl!("Toggle animation"));
         self.autos.push((format!("graphics.prop.{id}.stopwatch"), sw, "Toggle animation".to_string()));
         if resp.clicked() {
             self.actions.push(("effects.toggleAnimation".into(), json!({"clip": self.clip.0, "effect": self.eidx, "param": id})));
@@ -476,6 +477,7 @@ fn layers_section(
                 }
                 let (dr, dresp) = ui.allocate_exact_size(vec2(24.0, 22.0), Sense::click());
                 icons::paint(ui.painter(), dr.shrink(4.0), Icon::Trash, if dresp.hovered() { t.text } else { t.text_dim });
+                icons::mark_button(ui, &dresp, t.accent, &tl!("Delete Layer"));
                 autos.push(("graphics.deleteLayer".into(), dr, "Delete Layer".into()));
                 if dresp.on_hover_text(tl!("Delete Layer")).clicked() {
                     actions.push(("graphics.deleteLayer".into(), json!({"clip": clip.0, "layer": l})));
@@ -498,6 +500,7 @@ fn layers_section(
             let er = Rect::from_center_size(pos2(r.max.x - 14.0, r.center().y), vec2(16.0, 16.0));
             let eresp = ui.interact(er, egui::Id::unique(("gfx-eye", clip.0, li)), Sense::click());
             icons::paint(ui.painter(), er.shrink(2.0), if e.enabled { Icon::Eye } else { Icon::EyeOff }, t.text_dim);
+            icons::mark_button(ui, &eresp, t.accent, &tl!("Toggle visibility"));
             autos.push((format!("graphics.layers.{li}.visible"), er, "Toggle visibility".into()));
             autos.push((format!("graphics.layers.{li}"), r, layer_display_name(e, li)));
             if eresp.clicked() {
@@ -527,6 +530,7 @@ fn text_section_header(
     let wr = Rect::from_center_size(pos2(head.max.x - 16.0, head.center().y), vec2(22.0, 22.0));
     let wresp = ui.interact(wr, egui::Id::unique(("gfx-text-props", clip.0, l)), Sense::click());
     icons::paint(ui.painter(), wr.shrink(4.0), Icon::Wrench, if wresp.hovered() { t.text } else { t.text_dim });
+    icons::mark_button(ui, &wresp, t.accent, &tl!("Text Properties"));
     autos.push(("graphics.textProperties".into(), wr, "Text Properties".into()));
     if wresp.on_hover_text(tl!("Text Properties")).clicked() {
         let flag = |id: &str| pv(e, id, mt).as_bool().unwrap_or(false);

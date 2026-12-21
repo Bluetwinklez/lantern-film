@@ -71,6 +71,7 @@ fn tool_button(app: &mut LanternFilmApp, ui: &mut egui::Ui, r: Rect, icon: Icon,
         ui.painter().rect_filled(r, 3.0, t.hover);
     }
     icons::paint(ui.painter(), r.shrink(5.0), icon, if enabled { t.icon } else { t.text_faint });
+    icons::mark_button(ui, &resp, t.accent, label);
     app.auto.add(id, r, label);
     resp.on_hover_text(label).clicked() && enabled
 }
@@ -99,6 +100,7 @@ fn captions(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
             let resp = ui.interact(r, egui::Id::unique(id), Sense::click());
             ui.painter().rect_filled(r, 13.0, if i == 0 { if resp.hovered() { t.accent_hover } else { t.accent } } else { t.field_bg });
             ui.painter().text(r.center(), Align2::CENTER_CENTER, label, Tokens::semibold(12.0), if i == 0 { Color32::WHITE } else { t.text });
+            icons::mark_button(ui, &resp, t.accent, &label);
             app.auto.add(id, r, label);
             if resp.clicked() {
                 actions.push((cmd.into(), json!({})));
@@ -588,6 +590,7 @@ fn transcript(app: &mut LanternFilmApp, ui: &mut egui::Ui, rect: Rect) {
         let label = if available { tl!("Transcribe") } else { tl!("Set Up Transcription") };
         ui.painter().rect_filled(r, 13.0, fill);
         ui.painter().text(r.center(), Align2::CENTER_CENTER, label, Tokens::semibold(12.0), Color32::WHITE);
+        icons::mark_button(ui, &resp, t.accent, &label);
         app.auto.add("text.transcript.generate", r, label);
         if resp.clicked() {
             let command = if available { "transcript.generate" } else { "app.settings.mediaAnalysis" };

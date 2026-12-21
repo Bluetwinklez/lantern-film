@@ -815,6 +815,16 @@ pub fn button(ui: &mut egui::Ui, icon: Icon, size: f32, active: bool, t: &crate:
     if tooltip.is_empty() { resp } else { resp.on_hover_text(tooltip) }
 }
 
+/// For an icon drawn by hand over an `interact` response: the keyboard focus ring and the accessible
+/// name (what [`button`] does for its own).
+pub fn mark_button(ui: &egui::Ui, resp: &egui::Response, accent: egui::Color32, name: &str) {
+    if resp.has_focus() {
+        ui.painter().rect_stroke(resp.rect, 3.0, egui::Stroke::new(2.0, accent), egui::StrokeKind::Inside);
+    }
+    let enabled = ui.is_enabled();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, name));
+}
+
 #[cfg(test)]
 mod button_name_tests {
     use super::*;
@@ -829,6 +839,16 @@ mod button_name_tests {
         });
         assert!(harness.query_by_label("Razor tool").is_some());
         assert!(harness.query_by_label("Slip tool").is_some());
+    }
+
+    #[test]
+    fn hand_drawn_icon_buttons_are_named() {
+        let tokens = crate::theme::Tokens::for_kind(crate::theme::ThemeKind::default());
+        let harness = Harness::builder().with_size(egui::vec2(200.0, 100.0)).build_ui(move |ui| {
+            let (_, resp) = ui.allocate_exact_size(egui::vec2(24.0, 24.0), egui::Sense::click());
+            mark_button(ui, &resp, tokens.accent, "Toggle visibility");
+        });
+        assert!(harness.query_by_label("Toggle visibility").is_some());
     }
 }
 
