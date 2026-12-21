@@ -134,7 +134,7 @@ pub fn show(app: &mut LanternFilmApp, ctx: &egui::Context) {
                             return;
                         }
                         Err(e) => {
-                            app.ui.status = format!("Cannot check export destination: {e}");
+                            app.ui.status = tlf!("Cannot check export destination: {e}", e);
                             return;
                         }
                     }
@@ -155,7 +155,7 @@ pub fn show(app: &mut LanternFilmApp, ctx: &egui::Context) {
                 }
             });
         } else {
-            app.ui.status = "no save dialog available: run the command with a `path`".into();
+            app.ui.status = tl!("no save dialog available: run the command with a `path`").into();
         }
     }
     ctx.data_mut(|m| m.insert_temp(draft_id(), if close { None } else { Some(d) }));

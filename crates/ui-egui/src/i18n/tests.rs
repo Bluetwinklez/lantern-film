@@ -977,3 +977,22 @@ fn ukrainian_catalog_covers_the_sources_of_the_russian_one() {
     let missing = wanted.iter().filter(|(c, s, _)| !have.contains(&(c.to_string(), s.to_string()))).count();
     assert!(missing * 50 <= wanted.len(), "uk lacks {missing} of {} sources", wanted.len());
 }
+
+/// The dialogs and panels translated in B2-FILM-11 keep their visible text behind `tl!`/`tlf!`.
+#[test]
+fn translated_panels_have_no_bare_ui_literals() {
+    const FILES: [&str; 4] = ["frame_export.rs", "tts.rs", "caption_export.rs", "frame.rs"];
+    const BARE: [&str; 7] = ["label(\"", "button(\"", "on_hover_text(\"", "hint_text(\"", "Button::new(\"", "status = \"", "RichText::new(\""];
+    let mut found = Vec::new();
+    for (path, text) in sources() {
+        if !FILES.iter().any(|f| path.ends_with(f)) {
+            continue;
+        }
+        for (n, line) in text.lines().enumerate() {
+            if BARE.iter().any(|p| line.contains(p)) {
+                found.push(format!("{path}:{}: {}", n + 1, line.trim()));
+            }
+        }
+    }
+    assert!(found.is_empty(), "bare UI literals: {found:#?}");
+}
