@@ -459,3 +459,3266 @@
 	Show Speed Ramps	Показати криві швидкості
 	Import finished with warnings. See Events.	Імпорт завершено з попередженнями. Перегляньте «Події».
 	Check for updates at startup	Перевіряти оновлення під час запуску
+	Refresh Changed Media	Оновити змінені медіа
+	Medium	Середній
+	Recent	Нещодавні
+	Home	Головна
+	Import	Імпорт
+	{name} - Edited	{name} — змінено
+	Full screen	На весь екран
+	Volume	Гучність
+	Master volume: use the Audio Track Mixer	Гучність майстра задається в мікшері аудіодоріжок
+	Search	Пошук
+	Quick Export	Швидкий експорт
+	OK	OK
+	Interpret Footage	Інтерпретувати матеріал
+	Color Management · {n} item	Керування кольором · елементів: {n}
+	Color Management · {n} items	Керування кольором · елементів: {n}
+	Media colour space (from file metadata): {detected}	Колірний простір медіа (з метаданих файлу): {detected}
+	Override media colour space:	Перевизначити колірний простір медіа:
+	Use file metadata	Використовувати метадані файлу
+	Sequence Color Management	Керування кольором секвенції
+	Working Color Space	Робочий колірний простір
+	Wide gamut color (composite in BT.2020)	Широка колірна гама (компонування в BT.2020)
+	Auto tone map media (HDR and log into SDR)	Автоматичне тонове відображення медіа (HDR і лог у SDR)
+	Audio Gain	Підсилення аудіо
+	Set Gain to:	Задати підсилення:
+	Adjust Gain by:	Змінити підсилення на:
+	Normalize Max Peak to:	Нормалізувати максимальний пік до:
+	Normalize All Peaks to:	Нормалізувати всі піки до:
+	Peak Amplitude: {peak}	Амплітуда піка: {peak}
+	Standard	Стандартний
+	Adaptive	Адаптивний
+	Mono	Моно
+	Stereo	Стерео
+	Add Tracks	Додати доріжки
+	Amount	Кількість
+	Placement	Розміщення
+	Track type	Тип доріжки
+	Add video tracks	Додати відеодоріжки
+	Add audio tracks	Додати аудіодоріжки
+	Add audio submix tracks	Додати доріжки підміксу аудіо
+	After {name}	Після {name}
+	Before First Track	Перед першою доріжкою
+	Delete Tracks	Видалити доріжки
+	Video Tracks	Відеодоріжки
+	Audio Tracks	Аудіодоріжки
+	Delete Video Tracks	Видалити відеодоріжки
+	Delete Audio Tracks	Видалити аудіодоріжки
+	All Empty Tracks	Усі порожні доріжки
+	Caption Tracks	Доріжки субтитрів
+	Delete Caption Tracks	Видалити доріжки субтитрів
+	Delete Caption Track	Видалити доріжку субтитрів
+	Delete Empty Caption Tracks	Видалити порожні доріжки субтитрів
+	Version {version}	Версія {version}
+	A clean-room, pure-Rust non-linear video editor. Part of the Lantern family.	Нелінійний відеоредактор на чистому Rust, створений за принципом чистої кімнати. Частина родини Lantern.
+	Source code on GitHub	Вихідний код на GitHub
+	Report an issue	Повідомити про проблему
+	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Шрифти: Inter, Noto Serif і JetBrains Mono (SIL OFL 1.1).
+	just now	щойно
+	{n} s ago	{n} с тому
+	{n} min ago	{n} хв тому
+	{n} h ago	{n} год тому
+	All Events	Усі події
+	Warnings and Errors	Попередження й помилки
+	Errors Only	Лише помилки
+	Clear All	Очистити все
+	No events.	Подій немає.
+	Show finished jobs	Показувати завершені завдання
+	Cancelled	Скасовано
+	Failed: {e}	Помилка: {e}
+	No background jobs.	Фонових завдань немає.
+	Recover Unsaved Changes	Відновити незбережені зміни
+	Untitled	Без назви
+	Lantern Film was closed while “{name}” had unsaved changes.	Lantern Film було закрито, а в проєкті «{name}» лишалися незбережені зміни.
+	Lantern Film quit unexpectedly while “{name}” had unsaved changes.	Lantern Film несподівано завершився, а в проєкті «{name}» лишалися незбережені зміни.
+	Recover unsaved changes from {when}?	Відновити незбережені зміни від {when}?
+	The project had not been saved yet.	Проєкт ще не було збережено.
+	{n} sessions have unsaved changes:	Сеансів із незбереженими змінами: {n}
+	Discard	Відхилити
+	Recover	Відновити
+	Not Now	Не зараз
+	Are you sure you want to discard your changes to '{file}'?	Відхилити зміни у «{file}»?
+	Yes	Так
+	No	Ні
+	Add media to your project. Drop files or folders anywhere in the window, or choose a source below.	Додайте медіа до проєкту. Перетягніть файли або теки в будь-яке місце вікна чи виберіть джерело нижче.
+	Browse files…	Вибрати файли…
+	Movies, audio and stills from disk	Відео, аудіо й зображення з диска
+	Demo footage	Демонстраційний матеріал
+	Six procedural 1080p clips with sound	Шість процедурних кліпів 1080p зі звуком
+	Demo project	Демопроєкт
+	A cut sequence with transitions, effects and music	Змонтована секвенція з переходами, ефектами й музикою
+	Bars and Tone	Кольорові смуги й тон
+	SMPTE HD bars with 1 kHz reference tone	Смуги SMPTE HD з опорним тоном 1 кГц
+	Community	Спільнота
+	OMF Export Settings	Налаштування експорту OMF
+	AAF Export Settings	Налаштування експорту AAF
+	OMF Title:	Назва OMF:
+	Mixdown video	Звести відео
+	Audio:	Аудіо:
+	Encapsulate	Інкапсулювати
+	Separate Audio	Окреме аудіо
+	Embed	Вбудувати
+	Separate Files	Окремі файли
+	Link to Media	Зв’язати з медіа
+	Audio File Format:	Формат аудіофайлу:
+	Sample Rate:	Частота дискретизації:
+	Bits per Sample:	Розрядність:
+	Rendering:	Рендеринг:
+	Trim audio files	Підрізати аудіофайли
+	Handle Frames:	Кадри запасу:
+	Render audio clip effects	Рендерити ефекти аудіокліпів
+	Breakout to mono	Розділити на моно
+	Exported {path}	Експортовано: {path}
+	Select a clip to view its metadata.	Виберіть кліп, щоб побачити його метадані.
+	Clip: {name}	Кліп: {name}
+	Open	Відкрити
+	(no sequence)	(немає секвенції)
+	Show or hide {color} markers	Показати або приховати маркери «{color}»
+	{tc}  Chapter	{tc}  Розділ
+	No markers. Press M to add one.	Маркерів немає. Додати можна клавішею M.
+	All markers are hidden by the colour filter.	Фільтр за кольором приховує всі маркери.
+	Type:	Тип:
+	Video:	Відео:
+	Codec:	Кодек:
+	Duration:	Тривалість:
+	Settings:	Налаштування:
+	Playhead:	Курсор:
+	Video {n}:	Відео {n}:
+	Audio {n}:	Аудіо {n}:
+	UI:	Інтерфейс:
+	{fps} fps · {n} frames queued	{fps} кадр/с · кадрів у черзі: {n}
+	{panel} — coming in a later milestone	{panel} — з’явиться в наступному оновленні
+	Close Panel	Закрити панель
+	Close Other Timeline Panels	Закрити інші панелі монтажу
+	Close All	Закрити все
+	Maximize Frame	Розгорнути панель
+	Restore Frame	Відновити панель
+	Restore Workspace	Відновити робоче середовище
+	Reveal Sequence in Project	Показати секвенцію в проєкті
+	Video Thumbnails	Відеомініатюри
+	Audio Waveforms	Осцилограми аудіо
+	Delete Preset	Видалити пресет
+	Export Preset…	Експортувати пресет…
+	Import Presets…	Імпортувати пресети…
+	Effect presets	Пресети ефектів
+	Save Preset	Зберегти пресет
+	Name:	Назва:
+	Type	Тип
+	Scale	Масштаб
+	Anchor to In Point	Прив’язати до точки входу
+	Anchor to Out Point	Прив’язати до точки виходу
+	Without keyframes	Без ключових кадрів
+	Description:	Опис:
+	Saved preset “{name}”	Пресет «{name}» збережено
+	Current duration {seconds} s	Поточна тривалість: {seconds} с
+	Remix Properties	Властивості ремікса
+	Target Duration:	Цільова тривалість:
+	Segments:	Сегменти:
+	Fewer · More	Менше · Більше
+	Variations:	Варіанти:
+	Remixed to {seconds} s	Реміксовано до {seconds} с
+	{mode} · no clip	{mode} · без кліпу
+	{mode} · no sequence	{mode} · без секвенції
+	Remove Row	Видалити рядок
+	Add a timecode row	Додати рядок тайм-коду
+	Panner	Панорамування
+	Mute	Вимкнути звук
+	Send {n} Level	Рівень посилу {n}
+	Show Keyframes	Показати ключові кадри
+	Clip Keyframes	Ключові кадри кліпу
+	Track Keyframes	Ключові кадри доріжки
+	Untitled Workspace	Робоче середовище без назви
+	New Workspace	Нове робоче середовище
+	Edit Workspaces	Редагувати робочі середовища
+	Rename	Перейменувати
+	Restore Original	Відновити вихідне
+	Search effects	Пошук ефектів
+	Apply to Selected Clips	Застосувати до виділених кліпів
+	Metadata Display	Відображення метаданих
+	Save As New View Preset	Зберегти як новий пресет вигляду
+	Manage Saved View Presets	Керування збереженими пресетами вигляду
+	Freeform View Options	Параметри вільного вигляду
+	Save Arrangement	Зберегти розташування
+	Saves the view, columns, sort, thumbnail and font size.	Зберігає вигляд, стовпці, сортування, мініатюри й розмір шрифту.
+	Grid spacing:	Інтервал сітки:
+	Default clip size:	Типовий розмір кліпу:
+	Snap to grid	Прив’язка до сітки
+	Show clip names	Показувати назви кліпів
+	Show durations	Показувати тривалості
+	Show:	Показувати:
+	Search fields	Поля пошуку
+	Project Metadata	Метадані проєкту
+	Add Property…	Додати властивість…
+	Column order	Порядок стовпців
+	{n}. (empty)	{n}. (порожньо)
+	Restore	Відновити
+	Overwrite with Current View	Перезаписати поточним виглядом
+	Graphics text search arrives with M10.1–M10.2	Пошук тексту в графіці з’явиться в M10.1–M10.2
+	Open a sequence to work with captions	Відкрийте секвенцію, щоб працювати із субтитрами
+	Add captions	Додати субтитри
+	Create a caption track or import a caption file.	Створіть доріжку субтитрів або імпортуйте файл субтитрів.
+	Create new caption track	Створити нову доріжку субтитрів
+	Import captions file…	Імпортувати файл субтитрів…
+	New {format} track	Нова доріжка {format}
+	Add caption at playhead	Додати субтитр у позиції курсора
+	Split caption at playhead	Розділити субтитр у позиції курсора
+	Merge selected captions	Об’єднати виділені субтитри
+	Delete selected captions	Видалити виділені субтитри
+	No captions on this track. Press + to add one at the playhead.	На цій доріжці немає субтитрів. Клавіша + додає субтитр у позиції курсора.
+	No matching captions.	Відповідних субтитрів немає.
+	Open a sequence to see its transcript	Відкрийте секвенцію, щоб побачити її транскрипцію
+	Transcribe sequence	Транскрибувати секвенцію
+	Speech-to-text turns the dialogue into editable text.	Розпізнавання мовлення перетворює діалог на редагований текст.
+	This build has no speech-to-text; import a transcript with transcript.set.	У цій збірці немає розпізнавання мовлення; транскрипцію можна імпортувати через transcript.set.
+	Transcribe	Транскрибувати
+	Extract selected text	Витягнути виділений текст
+	Lift selected text	Підняти виділений текст
+	Remove filler words	Видалити слова-паразити
+	Create captions	Створити субтитри
+	Speaker	Мовець
+	Box	Рамка
+	Align	Вирівняти
+	Align left	За лівим краєм
+	Align center	По центру
+	Align right	За правим краєм
+	Position	Положення
+	Position: top	Положення: зверху
+	Position: middle	Положення: по центру
+	Position: bottom	Положення: знизу
+	(gap)	(проміжок)
+	Out: {name}	Вихід: {name}
+	In: {name}	Вхід: {name}
+	Previous: {name}	Попередній: {name}
+	Next: {name}	Наступний: {name}
+	Slip: {offset} frame	Зсув вмісту: {offset} кадр
+	Slip: {offset} frames	Зсув вмісту, кадрів: {offset}
+	at the media limit	на межі медіа
+	Play Around Edit (Space loops, Shift+K once)	Відтворити навколо склейки (пробіл — цикл, Shift+K — один раз)
+	Trim Backward Many	Підрізати назад на кілька кадрів
+	Trim Backward	Підрізати назад
+	Apply Default Transitions	Застосувати типові переходи
+	Apply Default Transitions to Selection (Shift+D)	Застосувати типові переходи до виділення (Shift+D)
+	Trim Forward	Підрізати вперед
+	Trim Forward Many	Підрізати вперед на кілька кадрів
+	Exit Trim Mode	Вийти з режиму підрізання
+	Voice-over record (right-click: Voice-Over Record Settings…)	Запис закадрового голосу (клацання правою кнопкою: налаштування запису закадрового голосу…)
+	Voice-Over Record Settings…	Налаштування запису закадрового голосу…
+	Recording voice-over…	Триває запис закадрового голосу…
+	Voice-over recorded: {p}	Закадровий голос записано: {p}
+	Voice-over recording stopped (nothing recorded)	Запис закадрового голосу зупинено (нічого не записано)
+	Post-roll	Постролл
+	● Recording	● Запис
+	Voice-Over Record Settings	Налаштування запису закадрового голосу
+	Source:	Джерело:
+	Default Input	Типовий вхід
+	Input:	Вхід:
+	Channel {n}	Канал {n}
+	Countdown Sound Cues	Звукові сигнали відліку
+	Pre-roll:	Преролл:
+	 seconds	 с
+	Post-roll:	Постролл:
+	Playback starts the pre-roll before the playhead (or the In point); with In/Out marked, recording punches in and out there.	Відтворення починається з преролла перед курсором відтворення (або точкою входу); якщо вхід і вихід позначено, запис вмикається й вимикається в цих точках.
+	Effect	Ефект
+	Clip Fx Editor	Редактор ефектів кліпу
+	Track Fx Editor	Редактор ефектів доріжки
+	Master Gain	Підсилення майстра
+	Reset	Скинути
+	Band {n}	Смуга {n}
+	Solo	Соло
+	Bypass	Обхід
+	Thr	Поріг
+	Ratio	Співвідношення
+	Att	Атака
+	Rel	Відн.
+	Gain	Підсилення
+	Output Gain	Вихідне підсилення
+	Limiter	Обмежувач
+	Link Channels	Зв’язати канали
+	Limiter Threshold	Поріг обмежувача
+	Limiter Release	Відновлення обмежувача
+	Auto Gate	Автогейт
+	Threshold	Поріг
+	Attack	Атака
+	Release	Відновлення
+	Hold	Утримання
+	Compressor	Компресор
+	Auto Makeup	Автокомпенсація
+	Makeup	Компенсація
+	Expander	Експандер
+	Soft Clip	М’яке обмеження
+	(no sequences)	(немає секвенцій)
+	(no clips)	(немає кліпів)
+	Show Transport Controls	Показати елементи керування відтворенням
+	Loop	Цикл
+	Multi-Camera Audio Follows Video	Аудіо мультикамери слідує за відео
+	Multi-Camera Record	Запис мультикамери
+	Multi-Camera Selection Top Down	Вибір мультикамери зверху вниз
+	Show Multi-Camera Preview Monitor	Показати монітор попереднього перегляду мультикамери
+	Auto-Adjust Multi-Camera Playback Quality	Автопідлаштування якості відтворення мультикамери
+	Transmit Multi-Camera View	Передавання вигляду мультикамери
+	Multi-Camera Layout	Розкладка мультикамери
+	Automatic	Автоматично
+	Edit Cameras…	Редагувати камери…
+	Add Marker (M)	Додати маркер (M)
+	Mark In (I)	Позначити вхід (I)
+	Mark Out (O)	Позначити вихід (O)
+	Go to In (Shift+I)	Перейти до входу (Shift+I)
+	Step Back 1 Frame (Left)	Крок назад на 1 кадр (Вліво)
+	Play-Stop Toggle (Space)	Відтворити/зупинити (Пробіл)
+	Step Forward 1 Frame (Right)	Крок уперед на 1 кадр (Вправо)
+	Go to Out (Shift+O)	Перейти до виходу (Shift+O)
+	Insert (,)	Вставити (,)
+	Overwrite (.)	Перезаписати (.)
+	Export Frame (Shift+E)	Експортувати кадр (Shift+E)
+	Lift (;)	Вилучити без зсуву (;)
+	Extract (')	Вилучити зі зсувом (')
+	Export Frame: use Export mode (M6)	Експорт кадру: використайте режим експорту (M6)
+	Button Editor	Редактор кнопок
+	More transport controls	Додаткові елементи керування відтворенням
+	Multi-Camera Record on	Мультикамерний запис увімкнено
+	Multi-Camera Record off	Мультикамерний запис вимкнено
+	{first} - Merged	{first} — об’єднаний
+	{first} Multicam	{first} мультикамера
+	In Points	Точки входу
+	Out Points	Точки виходу
+	Clip Marker	Маркер кліпу
+	Merge Clips	Об’єднати кліпи
+	Create Multi-Camera Source Sequence	Створити вихідну мультикамерну секвенцію
+	Synchronize Clips	Синхронізувати кліпи
+	Clip Name:	Назва кліпу:
+	Sequence Name:	Назва секвенції:
+	{n} clip(s): {names}	Кліпів: {n} — {names}
+	{n} clip(s) selected; the clip on the reference track stays put.	Вибрано кліпів: {n}; кліп на опорній доріжці залишається на місці.
+	Synchronize Point	Точка синхронізації
+	Ignore Hours	Ігнорувати години
+	first marker	перший маркер
+	Offset Audio by:	Зсув аудіо на:
+	Offset:	Зсув:
+	 frames	 кадрів
+	Reference track:	Опорна доріжка:
+	lowest (V1…)	найнижча (V1…)
+	Remove Audio from AV Clip	Видалити аудіо з AV-кліпу
+	Camera 1	Камера 1
+	All Cameras	Усі камери
+	Switch Audio	Перемкнути аудіо
+	Camera Names	Назви камер
+	Clip Names	Назви кліпів
+	Enumerate Cameras	Пронумерувати камери
+	Camera Angle Metadata	Метадані кута камери
+	Move source clips to Processed Clips bin	Переміщувати вихідні кліпи до контейнера Processed Clips
+	Synchronized {n} clip group(s)	Синхронізовано груп кліпів: {n}
+	Merged clip created	Об’єднаний кліп створено
+	Multi-camera source sequence with {n} camera(s)	Вихідна мультикамерна секвенція, камер: {n}
+	No multi-camera clip at the playhead	У позиції курсора відтворення немає мультикамерного кліпу
+	Camera {n} — {name}	Камера {n} — {name}
+	Page {page} of {pages}	Сторінка {page} з {pages}
+	Previous page	Попередня сторінка
+	Next page	Наступна сторінка
+	Multi-Camera Record On/Off (0)	Мультикамерний запис увімк./вимк. (0)
+	Record	Записати
+	Edit Cameras	Редагувати камери
+	Cameras shown in the Multi-Camera view (uncheck to hide).	Камери, що відображаються в мультикамерному режимі (зніміть прапорець, щоб приховати).
+	Recorded {n} multi-camera cut(s)	Записано мультикамерних склейок: {n}
+	Clamp Signal	Обмежити сигнал
+	Presets	Пресети
+	Parade ({kind})	Парад ({kind})
+	Waveform ({kind})	Осцилограма ({kind})
+	Parade Type	Тип параду
+	Waveform Type	Тип осцилограми
+	Vectorscope Targets	Цілі вектороскопа
+	Colour Space	Колірний простір
+	Brightness	Яскравість
+	Signal Scale	Масштаб сигналу
+	Histogram	Гістограма
+	Paste Attributes	Вставити атрибути
+	Remove Attributes	Видалити атрибути
+	New Offline File	Новий автономний файл
+	Nested Sequence Name	Назва вкладеної секвенції
+	Make Subclip	Створити підкліп
+	Edit Subclip	Редагувати підкліп
+	Modify Clip: Audio Channels	Змінити кліп: аудіоканали
+	Modify Clip: Timecode	Змінити кліп: таймкод
+	Frame Hold Options	Параметри стоп-кадру
+	Field Options	Параметри полів
+	Save Project	Зберегти проєкт
+	Motion	Рух
+	Opacity	Непрозорість
+	Time Remapping	Ремапінг часу
+	Channel Volume	Гучність каналу
+	In Point	Точка входу
+	Out Point	Точка виходу
+	Playhead	Курсор відтворення
+	Source Timecode	Таймкод джерела
+	Sequence Time	Час секвенції
+	Video Attributes	Атрибути відео
+	Audio Attributes	Атрибути аудіо
+	No effects	Немає ефектів
+	Scale Attribute Times	Масштабувати час атрибутів
+	File Name:	Назва файлу:
+	Tape Name:	Назва стрічки:
+	Contains:	Містить:
+	Video	Відео
+	Width:	Ширина:
+	Height:	Висота:
+	Frame Rate:	Частота кадрів:
+	Media Start:	Початок медіа:
+	Subclip: {name}	Підкліп: {name}
+	Start:	Початок:
+	End:	Кінець:
+	Restrict Trims To Subclip Boundaries	Обмежити підрізання межами підкліпу
+	Convert to Master Clip	Перетворити на майстер-кліп
+	Clip Channel Format:	Формат каналів кліпу:
+	Number of Audio Clips:	Кількість аудіокліпів:
+	Media Source Channels	Канали джерела медіа
+	Ch. {n}	Кан. {n}
+	Clip {n}	Кліп {n}
+	Source channels the selected audio clips play:	Канали джерела, які відтворюють вибрані аудіокліпи:
+	Set Timecode:	Задати таймкод:
+	Use the file's timecode	Використовувати таймкод файлу
+	Hold On	Стоп-кадр на
+	Timecode:	Таймкод:
+	Hold Filters	Утримувати фільтри
+	Reverse Field Dominance	Зворотне домінування полів
+	Processing Options	Параметри обробки
+	None	Немає
+	Always Deinterlace	Завжди прибирати черезрядковість
+	Flicker Removal	Усунення мерехтіння
+	Save changes to “{project_name}” before closing?	Зберегти зміни в «{project_name}» перед закриттям?
+	Don't Save	Не зберігати
+	All media is online.	Усі медіафайли доступні.
+	{name} (copy)	{name} (копія)
+	Offline	Автономно
+	Missing	Відсутній
+	Link Media	Зв’язати медіа
+	{n} clip(s) can't find their media. Locate them, search a folder, or leave them offline.	Кліпам, що не мають знайдених медіафайлів: {n}. Укажіть їхнє розташування, виконайте пошук у теці або залиште кліпи автономними.
+	Clip Name	Назва кліпу
+	File Name	Назва файлу
+	File Path	Шлях до файлу
+	Status	Стан
+	Match file properties:	Зіставляти властивості файлу:
+	File Extension	Розширення файлу
+	Clip ID (fingerprint)	ID кліпу (відбиток)
+	Media Start	Початок медіа
+	Frame Size / Rate	Розмір кадру / частота кадрів
+	Align Timecode	Вирівняти за таймкодом
+	Relink others automatically	Решту повторно зв’язати автоматично
+	Search in:	Шукати в:
+	Browse…	Огляд…
+	A file dialog is already open	Діалогове вікно вибору файлу вже відкрито
+	Exact name matches only	Лише точний збіг назви
+	No candidates yet — Search a folder or Locate the file.	Кандидатів поки немає — виконайте пошук у теці або вкажіть файл.
+	✔ same file	✔ той самий файл
+	✔ matches	✔ збігається
+	✖ different file	✖ інший файл
+	Preview	Перегляд
+	Offline All	Усе в автономні
+	Locate…	Вказати…
+	Linked {n} clip(s)	Зв’язано кліпів: {n}
+	Nothing found with that name.	За такою назвою нічого не знайдено.
+	Make Offline	Зробити автономним
+	Make {n} selected clip(s) offline. Their clips show the offline slate until you link them again.	Зробити вибрані кліпи автономними (кліпів: {n}). Замість них показуватиметься заглушка автономності, доки кліпи не буде знову зв’язано.
+	Media files remain on disk	Медіафайли залишаються на диску
+	Media files are deleted	Медіафайли видаляються
+	Create Proxies	Створити проксі
+	{n} clip(s) selected.	Вибрано кліпів: {n}.
+	Format and size	Формат і розмір
+	Destination	Призначення
+	Next to the original media, in a Proxies folder	Поруч із вихідними медіафайлами, у теці Proxies
+	Proxies are made in the background and attached when done. Export always uses full-resolution media.	Проксі створюються у фоновому режимі й підключаються після завершення. Під час експорту завжди використовуються медіафайли повної роздільності.
+	Creating {n} proxy file(s)…	Створення проксі-файлів: {n}…
+	Project Manager	Менеджер проєкту
+	Sequences	Секвенції
+	Resulting Project	Підсумковий проєкт
+	Collect Files and Copy to New Location	Зібрати файли й скопіювати в нове розташування
+	Consolidate and Transcode	Консолідувати й перекодувати
+	Exclude Unused Clips	Виключити невикористані кліпи
+	Include Handles:	Включити запас:
+	Include Proxies	Включити проксі
+	Include Preview Files	Включити файли попереднього перегляду
+	Destination Path	Шлях призначення
+	Disk space: original {original} · resulting {result} ({n} files)	Місце на диску: вихідне {original} · підсумкове {result} (файлів: {n})
+	Disk space: —	Місце на диску: —
+	Calculate	Обчислити
+	Project Manager: writing {path}	Менеджер проєкту: запис {path}
+	Timeline: (no sequences)	Монтажний стіл: (немає секвенцій)
+	Browse	Огляд
+	Select audio clips, then click a preset to apply it.	Виберіть аудіокліпи, а потім клацніть пресет, щоб застосувати його.
+	{name} (user)	{name} (користувацький)
+	Select audio clips to edit them here	Виберіть аудіокліпи, щоб редагувати їх тут
+	Multiple Clips Selected	Вибрано кілька кліпів
+	The selected clips have different audio types. Assign one type to edit them together.	Вибрані кліпи мають різні типи аудіо. Призначте один тип, щоб редагувати їх разом.
+	Assign an audio type to the selection:	Призначити тип аудіо для виділення:
+	Clear Audio Type	Скинути тип аудіо
+	Preset:	Пресет:
+	(Custom)	(Користувацький)
+	Preset name	Назва пресету
+	Reduce Noise	Зменшити шум
+	Reduce Rumble	Зменшити гул
+	DeHum	Усунути мережевий фон
+	DeEss	Прибрати шиплячі
+	Reduce Reverb	Зменшити реверберацію
+	Dynamics	Динаміка
+	EQ	Еквалайзер
+	Enhance Speech	Покращити мовлення
+	Low Tone	Низький тон
+	High Tone	Високий тон
+	Mix	Мікс
+	Reverb	Реверберація
+	Stereo Width	Ширина стерео
+	Remixing music to a target duration is not available yet. Trim the clip and add a crossfade instead.	Ремікс музики до заданої тривалості поки недоступний. Підріжте кліп і додайте перехресне загасання.
+	Pan	Панорама
+	Auto-Match	Автозіставлення
+	Not matched yet	Ще не зіставлено
+	Matches each of the {n} clips on its own.	Зіставляє кожен кліп окремо (кліпів: {n}).
+	Duck against:	Приглушувати відносно:
+	Untagged	Без мітки
+	Sensitivity	Чутливість
+	Reduce By	Зменшити на
+	Fades	Наростання/загасання
+	Generate Keyframes	Створити ключові кадри
+	Clip Volume	Гучність кліпу
+	(no clip selected)	(кліп не вибрано)
+	Master · {name}	Майстер · {name}
+	Input LUT	Вхідний LUT
+	Temperature	Температура
+	Tint	Відтінок
+	Saturation	Насиченість
+	Exposure	Експозиція
+	Contrast	Контраст
+	Highlights	Світлі ділянки
+	Shadows	Тіні
+	Whites	Білі
+	Blacks	Чорні
+	HDR	HDR
+	HDR White	Білий HDR
+	HDR Specular	Відблиски HDR
+	Look	Художній стиль
+	Look LUT	LUT стилю
+	Intensity	Інтенсивність
+	Adjustments	Корекції
+	Faded Film	Вицвіла плівка
+	Sharpen	Різкість
+	Vibrance	Соковитість
+	RGB Curves	Криві RGB
+	HDR Range	Діапазон HDR
+	Hue Saturation Curves	Криві тон/насиченість
+	Hue vs Sat	Тон / насиченість
+	Hue vs Hue	Тон / тон
+	Hue vs Luma	Тон / яскравість
+	Luma vs Sat	Яскравість / насиченість
+	Sat vs Sat	Насиченість / насиченість
+	Midtones	Середні тони
+	Key	Ключ
+	Hue	Тон
+	Hue Range	Діапазон тону
+	Saturation Min	Мін. насиченість
+	Luma Min	Мін. яскравість
+	Luma Max	Макс. яскравість
+	Soften	Пом’якшення
+	Show Mask	Показати маску
+	Off	Вимк.
+	Color/Gray	Колір/сірий
+	Color/Black	Колір/чорний
+	White/Black	Білий/чорний
+	Refine	Уточнення
+	Denoise	Шумозаглушення
+	Blur	Розмиття
+	Correction	Корекція
+	Hue Shift	Зсув тону
+	Midpoint	Середня точка
+	Roundness	Заокругленість
+	Feather	Розтушування
+	LUT	LUT
+	Color Match	Зіставлення кольору
+	Reference	Еталон
+	Face Detection (protect skin tones)	Виявлення облич (захист тону шкіри)
+	Apply Match	Застосувати зіставлення
+	Create ellipse mask	Створити еліптичну маску
+	Create 4-point polygon mask	Створити багатокутну маску з 4 точок
+	Free draw bezier	Малювання кривої Безьє від руки
+	Click in the Program monitor to place mask points (drag for curves); click the first point or press Enter to close	Клацайте в моніторі програми, щоб ставити точки маски (перетягуйте для кривих); клацніть першу точку або натисніть Enter, щоб замкнути
+	Delete Mask	Видалити маску
+	Inverted	Інвертувати
+	Drag: move · Alt-click: smooth/corner · Cmd-click: delete	Перетягування: переміщення · Alt+клацання: згладжування/кут · Cmd+клацання: видалення
+	Track selected mask backward	Відстежувати вибрану маску назад
+	Track selected mask backward 1 frame	Відстежувати вибрану маску назад на 1 кадр
+	Track selected mask forward 1 frame	Відстежувати вибрану маску вперед на 1 кадр
+	Track selected mask forward	Відстежувати вибрану маску вперед
+	Stop tracking	Зупинити відстеження
+	Tracking method: {method}	Метод відстеження: {method}
+	Composite	Композиція
+	Comparison	Порівняння
+	Video and Waveform	Відео й осцилограма
+	System Default	Системний
+	Default location	Розташування за замовчуванням
+	Font family	Гарнітура шрифту
+	Label Colors	Кольори міток
+	Decoded frames held for the monitors and thumbnails: {used} of {budget}.	Декодованих кадрів у пам’яті для моніторів і мініатюр: {used} з {budget}.
+	Lantern Film keeps the rest of the RAM free for other applications.	Lantern Film залишає решту оперативної пам’яті вільною для інших програм.
+	not available in this session	недоступно в цьому сеансі
+	Currently: {loc} — {files} file(s), {size}	Наразі: {loc} — файлів: {files}, {size}
+	 ({ch} output channels)	 (каналів виходу: {ch})
+	Programme left → device output {l}, right → device output {r}{dev}. Outputs beyond the device's channels fall back to 1 and 2.	Лівий канал програми → вихід пристрою {l}, правий → вихід пристрою {r}{dev}. Виходи за межами каналів пристрою замінюються на 1 і 2.
+	Auto-saves go to: {dir}	Автозбереження виконується в: {dir}
+	Recovery copy: {dir}	Копія відновлення: {dir}
+	Last auto-save {a} · last recovery copy {j}	Останнє автозбереження {a} · остання копія відновлення {j}
+	Last auto-save {a}	Останнє автозбереження {a}
+	Last recovery copy {j}	Остання копія відновлення {j}
+	Remove Media Cache Files	Видалити файли медіакешу
+	Deleted {n} file(s), {size}.	Видалено файлів: {n}, {size}.
+	Reset…	Скинути…
+	Source · {name}	Джерело · {name}
+	Reset Effect	Скинути ефект
+	Reset Parameter	Скинути параметр
+	Save Preset…	Зберегти пресет…
+	Custom Setup	Власне налаштування
+	Edit…	Змінити…
+	Show graphs	Показати графіки
+	Toggle animation	Увімкнути/вимкнути анімацію
+	Eyedropper (pick a color from the Program monitor)	Піпетка (взяти колір із монітора програми)
+	Eyedropper: no picture to sample	Піпетка: немає зображення для вибору кольору
+	Add/Remove Keyframe	Додати/видалити ключовий кадр
+	Temporal Interpolation	Часова інтерполяція
+	Linear	Лінійна
+	Bezier	Безьє
+	Auto Bezier	Авто Безьє
+	Continuous Bezier	Неперервна Безьє
+	Ease In	Плавний початок
+	Ease Out	Плавне завершення
+	Select a clip to grade	Виберіть кліп для кольорокорекції
+	Select a clip to see its properties	Виберіть кліп, щоб побачити його властивості
+	Anchor point	Опорна точка
+	Rotation	Обертання
+	Level	Рівень
+	Speed {n}%	Швидкість {n}%
+	Value	Значення
+	Velocity	Швидкість зміни
+	Default	За замовчуванням
+	Custom ({n} points)	Власна (точок: {n})
+	Select a graphic clip, or use the Type tool (T) on the Program monitor	Виберіть графічний кліп або скористайтеся інструментом «Текст» (T) на моніторі програми
+	Create new graphic	Створити графічний елемент
+	New Text Layer	Новий текстовий шар
+	New Text	Новий текст
+	New Rectangle	Новий прямокутник
+	New Ellipse	Новий еліпс
+	Delete Layer	Видалити шар
+	Select a layer to edit its properties.	Виберіть шар, щоб редагувати його властивості.
+	Align Left	Вирівняти за лівим краєм
+	Align Center Horizontally	Вирівняти по центру горизонтально
+	Align Right	Вирівняти за правим краєм
+	Align Top	Вирівняти за верхом
+	Align Center Vertically	Вирівняти по центру вертикально
+	Align Bottom	Вирівняти за низом
+	Font	Шрифт
+	Font Style	Накреслення
+	Font Size	Розмір шрифту
+	Alignment	Вирівнювання
+	Left Align Text	Вирівняти текст за лівим краєм
+	Center Align Text	Вирівняти текст по центру
+	Right Align Text	Вирівняти текст за правим краєм
+	Justify	За шириною
+	Tracking	Трекінг
+	Leading	Інтерліньяж
+	Baseline Shift	Зсув базової лінії
+	Text Box Width	Ширина текстового блоку
+	Style	Стиль
+	Faux Bold	Псевдонапівжирний
+	Faux Italic	Псевдокурсив
+	All Caps	Усі великі
+	Small Caps	Капітель
+	Underline	Підкреслення
+	OpenType	Можливості OpenType
+	Kerning	Кернінг
+	Ligatures	Лігатури
+	Shape	Фігура
+	Size	Розмір
+	Corner Radius	Радіус заокруглення
+	Polygon Sides	Сторони багатокутника
+	Fill	Заливка
+	Stroke	Обводка
+	Stroke 2	Обводка 2
+	Background	Тло
+	   Opacity	   Непрозорість
+	   Size	   Розмір
+	   Corner Radius	   Радіус заокруглення
+	Shadow	Тінь
+	   Angle	   Кут
+	   Distance	   Відстань
+	   Blur	   Розмиття
+	Search templates	Пошук шаблонів
+	All Categories	Усі категорії
+	Install…	Установити…
+	Install Motion Graphics Template (.lfilmgt)	Установити шаблон анімаційної графіки (.lfilmgt)
+	No templates match.	Відповідних шаблонів немає.
+	{category} · My Template	{category} · Мій шаблон
+	Apply	Застосувати
+	{n} editable properties	Редагованих властивостей: {n}
+	   Template: {name}	   Шаблон: {name}
+	Intro Duration	Тривалість вступу
+	Outro Duration	Тривалість завершення
+	Roll	Прокручування
+	Start Off Screen	Початок за екраном
+	End Off Screen	Кінець за екраном
+	Preroll	Пререл
+	Postroll	Постререл
+	Video Frame	Кадр відео
+	Pin To	Прикріпити до
+	Pinned Edges	Закріплені краї
+	Lantern Film Graphics Template	Шаблон графіки Lantern Film
+	{n} Font	Шрифт {n}
+	{n} Size	Розмір {n}
+	{n} Color	Колір {n}
+	{n} Position	Положення {n}
+	Show {n}	Показати {n}
+	My Templates	Мої шаблони
+	Export As Motion Graphics Template	Експортувати як шаблон анімаційної графіки
+	Category:	Категорія:
+	Editable properties:	Редаговані властивості:
+	Saved as a Lantern Film graphics template (.lfilmgt) in your templates folder.	Збережено як шаблон графіки Lantern Film (.lfilmgt) у теці шаблонів.
+	Exported graphics template to {path}	Шаблон графіки експортовано до {path}
+	Replace Fonts in Projects	Замінити шрифти в проєктах
+	Fonts used in the project:	Шрифти, використані в проєкті:
+	{f} (missing)	{f} (відсутній)
+	Replace:	Замінити на:
+	Replaced {n} font uses	Замінено використань шрифтів: {n}
+	Show/Hide Effects and Sends	Показати/приховати ефекти та посили
+	Audio Track Mixer menu	Меню «Мікшер аудіодоріжок»
+	Show/Hide Tracks…	Показати/приховати доріжки…
+	Meter Input(s) Only	Індикація лише входів
+	Show/Hide Tracks	Показати/приховати доріжки
+	Show All	Показати все
+	Post-Fader	Після фейдера
+	Remove Effect	Видалити ефект
+	Fill the slots above first	Спершу заповніть комірки вище
+	pre 	до 
+	Pre-Fader	До фейдера
+	Mute Send	Заглушити посил
+	Remove Send	Видалити посил
+	New Submix	Новий сабмікс
+	Pan / balance (drag; double-click: centre)	Панорамування / баланс (перетягніть; подвійне клацання: центр)
+	Solo safe	Захист соло
+	Enable track for recording	Увімкнути доріжку для запису
+	Volume (drag; double-click: 0 dB)	Гучність (перетягніть; подвійне клацання: 0 дБ)
+	5.1 panner (drag the puck; double-click: front centre)	Панорамування 5.1 (перетягніть маркер; подвійне клацання: центр спереду)
+	Center	Центр
+	Go to In Point	Перейти до початкової позначки
+	Go to Out Point	Перейти до кінцевої позначки
+	Play In to Out	Відтворити від початкової до кінцевої позначки
+	Record (voice-over on the record-enabled track)	Запис (закадровий голос на доріжці, увімкненій для запису)
+	Write keyframes	Записати ключові кадри
+	Something went wrong while drawing the window. Your project is still open; save it to be safe.	Під час відображення вікна сталася помилка. Проєкт залишається відкритим; про всяк випадок збережіть його.
+	Continue	Продовжити
+	Go Back	Назад
+	Go Forward	Уперед
+	Up One Level	На рівень вище
+	File Types Displayed	Типи файлів для показу
+	List View	Список
+	Thumbnail View	Мініатюри
+	Ingest	Завантаження медіа
+	Open Ingest Settings	Відкрити налаштування завантаження медіа
+	Import as Image Sequence	Імпортувати як послідовність зображень
+	{sel} of {total} items selected	Вибрано елементів: {sel} із {total}
+	{total} items	Елементів: {total}
+	Cannot open {dir}: {e}	Не вдається відкрити {dir}: {e}
+	Favorites	Обране
+	Local Drives	Локальні диски
+	Network	Мережа
+	Recent Directories	Нещодавні теки
+	  (none)	  (немає)
+	Remove from Favorites	Видалити з обраного
+	Add to Favorites	Додати до обраного
+	Clear Recent Directories	Очистити нещодавні теки
+	Open In Source Monitor	Відкрити в моніторі джерела
+	Reveal in Finder	Показати в Провіднику
+	Edit Columns…	Змінити стовпці…
+	Hover Scrub	Перегляд наведенням
+	New Media Browser Panel	Нова панель медіабраузера
+	Create Folder For Imported Projects	Створювати теку для імпортованих проєктів
+	Allow Duplicate Media During Project Import	Дозволити дублювання медіа під час імпорту проєкту
+	Refresh	Оновити
+	Edit Columns	Змінити стовпці
+	Guides	Напрямні
+	(no audio)	(немає аудіо)
+	Generating waveform…	Створення осцилограми…
+	Reference  {tc}	Опорний таймкод  {tc}
+	Set	Задати
+	Set the reference to the playhead	Задати опору за курсором відтворення
+	Reference: next frame	Опора: наступний кадр
+	Reference: previous frame	Опора: попередній кадр
+	RGBA Channels	Канали RGBA
+	Add Guide	Додати напрямну
+	Save Guides as Template	Зберегти напрямні як шаблон
+	Manage Guides	Керування напрямними
+	Orientation:	Орієнтація:
+	Vertical	Вертикальна
+	Horizontal	Горизонтальна
+	Position:	Положення:
+	No saved guide templates.	Збережених шаблонів напрямних немає.
+	Project: {name}	Проєкт: {name}
+	Bin: {name}	Контейнер: {name}
+	Up one level	На рівень вище
+	Video Usage: {vu}  Audio Usage: {au}	Використання відео: {vu}  Використання аудіо: {au}
+	Icon View	Значки
+	Freeform View	Вільний вигляд
+	Sort Icons	Сортувати значки
+	Clear (Delete)	Очистити (Del)
+	New Item	Новий елемент
+	New Bin	Новий контейнер
+	Find	Знайти
+	Automate to Sequence	Автоматизувати в секвенцію
+	Select items to clear	Виберіть елементи для очищення
+	User Order	Порядок користувача
+	Descending	За спаданням
+	Refresh Project	Оновити проєкт
+	Reveal Project in Finder…	Показати проєкт у Провіднику…
+	New Bin From Selection	Новий контейнер із виділення
+	New Search Bin	Новий контейнер пошуку
+	New Project Shortcut	Новий ярлик проєкту
+	List	Список
+	Icon	Значок
+	Freeform	Вільний
+	Preview Area	Область перегляду
+	Thumbnails	Мініатюри
+	Thumbnails show effects applied	Мініатюри показують застосовані ефекти
+	Thumbnail controls for all pointing devices	Керування мініатюрами для всіх вказівних пристроїв
+	Refresh Sort Order	Оновити порядок сортування
+	Metadata Display…	Показ метаданих…
+	Save Current View Preset	Зберегти пресет поточного вигляду
+	Restore View Preset	Відновити пресет вигляду
+	Project View Preset {n}	Пресет вигляду проєкту {n}
+	Freeform View Options…	Параметри вільного вигляду…
+	Media missing	Медіафайл відсутній
+	Unreadable	Не читається
+	Open in Source Monitor	Відкрити в моніторі джерела
+	Open in Timeline	Відкрити на часовій шкалі
+	New Sequence From Clip	Нова секвенція з кліпу
+	Set Poster Frame	Задати постерний кадр
+	Proxy	Проксі
+	Open in Place	Відкрити на місці
+	Open in New Tab	Відкрити в новій вкладці
+	Open in New Window	Відкрити в новому вікні
+	{n} items	Елементів: {n}
+	Stack	Стос
+	Unstack	Розкласти
+	Clip Size	Розмір кліпу
+	Larger	Більше
+	Smaller	Менше
+	Align to Grid	Вирівняти за сіткою
+	Reset to Grid	Скинути до сітки
+	Save Arrangement…	Зберегти розкладку…
+	Restore Arrangement	Відновити розкладку
+	Delete Arrangement	Видалити розкладку
+	Drop media here to create sequence.	Перетягніть медіа сюди, щоб створити секвенцію.
+	Double-click a sequence in the Project panel to open it here.	Двічі клацніть секвенцію на панелі проєкту, щоб відкрити її тут.
+	Open Demo Project	Відкрити демонстраційний проєкт
+	Insert and overwrite sequences as nests or individual clips	Вставляти й перезаписувати секвенції як вкладені або як окремі кліпи
+	Snap in Timeline (S)	Прив’язка на часовій шкалі (S)
+	Caption track options	Параметри доріжки субтитрів
+	Timeline Display Settings	Налаштування відображення часової шкали
+	Show Video Thumbnails	Показувати мініатюри відео
+	Head	Початок
+	Head and Tail	Початок і кінець
+	Continuous	Безперервно
+	Show Audio Waveform	Показувати осцилограму аудіо
+	Expand All Tracks	Розгорнути всі доріжки
+	Minimize All Tracks	Згорнути всі доріжки
+	Unrendered: should play back in real time	Без рендерингу: має відтворюватися в реальному часі
+	Unrendered: render to play back in real time	Без рендерингу: для відтворення в реальному часі потрібен рендеринг
+	Rendered preview	Рендерований попередній перегляд
+	✓ Enable	✓ Увімкнути
+	Unlink	Роз’єднати
+	(Default)	(За замовчуванням)
+	(RGB) Gamma	(RGB) Гама
+	(RGB) Input Black Level	(RGB) Вхідний рівень чорного
+	(RGB) Input White Level	(RGB) Вхідний рівень білого
+	(RGB) Output Black Level	(RGB) Вихідний рівень чорного
+	(RGB) Output White Level	(RGB) Вихідний рівень білого
+	10 Bit Black Point	Точка чорного 10 біт
+	10 Bit White Point	Точка білого 10 біт
+	105mm Prime	Об’єктив 105 мм
+	29.97 fps Drop-Frame	29,97 кадр/с із пропуском кадрів
+	29.97 fps Non Drop-Frame	29,97 кадр/с без пропуску кадрів
+	35mm Prime	Об’єктив 35 мм
+	3D Roll	3D-прокручування
+	3D Rotate	3D-обертання
+	3D Spin	3D-вертіння
+	3D Spinback	3D-зворотне вертіння
+	4-Color Gradient	Чотириколірний градієнт
+	5.1 Media	Медіа 5.1
+	5.1 Mixdown Type	Тип зведення 5.1
+	50-300mm Zoom	Зум 50–300 мм
+	59.94 fps Drop-Frame	59,94 кадр/с із пропуском кадрів
+	59.94 fps Non Drop-Frame	59,94 кадр/с без пропуску кадрів
+	Accessible color contrast	Доступний кольоровий контраст
+	Animate zoom, scrolling and menus	Анімувати масштабування, прокручування та меню
+	Action-Safe Margin	Безпечне поле дії
+	Active Monitor	Активний монітор
+	Add	Додати
+	Add tracks automatically when editing source clips onto the Timeline	Автоматично додавати доріжки під час вставки кліпів джерела на часову шкалу
+	Place files dropped onto the Timeline directly on the Timeline	Розміщувати перетягнуті файли одразу на таймлайні
+	1 file	1 файл
+	{n} files	Файлів: {n}
+	Additional Scale	Додаткове масштабування
+	Additive Dissolve	Адитивне розчинення
+	Additive Dissolve (Legacy)	Адитивне розчинення (застаріле)
+	Adjust	Регулювання
+	Advanced	Додатково
+	Aggressive	Агресивний
+	Align and Transform	Вирівнювання та перетворення
+	All lines	Усі рядки
+	Allow Selection tool to choose Roll and Ripple trims without modifier key	Дозволити інструменту «Виділення» вибирати підрізання зі зсувом і прокручуванням без клавіші-модифікатора
+	Allow current tool to change trim type of previously selected edit point	Дозволити поточному інструменту змінювати тип підрізання раніше виділеної точки монтажу
+	Allow duplicate media during project import	Дозволити дублювання медіа під час імпорту проєкту
+	Alpha Adjust	Налаштування альфа-каналу
+	Alpha Blurriness	Розмитість альфа-каналу
+	Alpha Channel	Альфа-канал
+	Alpha Glow	Світіння альфа-каналу
+	Always import embedded CEA-708 closed captions with wide aspect.	Завжди імпортувати вбудовані приховані субтитри CEA-708 із широким співвідношенням сторін.
+	Always override audio tags	Завжди перевизначати аудіотеги
+	Ambience	Атмосфера
+	Ambience Intensity	Інтенсивність атмосфери
+	Ambience Light Color	Колір навколишнього світла
+	Amount of Noise	Кількість шуму
+	Amount to Decolor	Міра знебарвлення
+	Amount to Tint	Міра тонування
+	Amplifier	Підсилювач
+	Amplify	Підсилення
+	Amplitude	Амплітуда
+	Amplitude and Compression	Амплітуда та компресія
+	Analog	Аналоговий
+	Analog Delay	Аналогова затримка
+	Analyze all imported media to search for visuals or audio	Аналізувати всі імпортовані медіа для пошуку зображень і звуку
+	Anamorphic	Анаморфний
+	Anchor	Точка прив’язки
+	Anchor Point	Точка прив’язки
+	Angle	Кут
+	Animation	Анімація
+	Anti-aliasing Quality	Якість згладжування
+	Anti-flicker Filter	Фільтр придушення мерехтіння
+	Antialiasing for Best Quality	Згладжування для найкращої якості
+	Asymmetry	Асиметрія
+	At Startup	Під час запуску
+	At playback end, return to beginning when restarting playback	Після завершення відтворення повертатися на початок при повторному запуску
+	Attempt to force hardware to document sample rate	Намагатися привести обладнання до частоти дискретизації документа
+	Audio Codec	Аудіокодек
+	Audio Duration	Тривалість аудіо
+	Audio Effects	Аудіоефекти
+	Audio Hardware	Аудіообладнання
+	Audio In Point	Початок аудіо
+	Audio Info	Інформація про аудіо
+	Audio Out Point	Кінець аудіо
+	Audio Samples	Відліки аудіо
+	Audio Time Units	Одиниці часу аудіо
+	Audio Transition Default Duration	Типова тривалість аудіопереходів
+	Audio Transitions	Аудіопереходи
+	Audio Usage	Використання аудіо
+	Auto	Авто
+	Auto Align	Автовирівнювання
+	Auto Reframe	Автокадрування
+	Auto Save	Автозбереження
+	Auto Save also saves the current project(s)	Автозбереження також зберігає поточні проєкти
+	Auto-tag audio types in the timeline	Автоматично позначати типи аудіо на таймлайні
+	Auto-transcribe all imported clips	Автоматично транскрибувати всі імпортовані кліпи
+	Auto-transcribe only clips in sequences	Автоматично транскрибувати лише кліпи в секвенціях
+	Automatch Time	Час автоповернення
+	Automatic Click Remover	Автоматичне видалення клацань
+	Automatically Hide Dependent Clips	Автоматично приховувати залежні кліпи
+	Automatically Save Every	Автоматично зберігати кожні
+	Automatically delete cache files older than	Автоматично видаляти файли кешу, старші за
+	Automatically delete oldest cache files when cache exceeds	Автоматично видаляти найстаріші файли кешу, коли кеш перевищує
+	Automatically refresh growing files	Автоматично оновлювати файли, що зростають
+	Automatically resume playback for growing files in Source Monitor	Автоматично відновлювати відтворення файлів, що зростають, у моніторі джерела
+	Automatically save projects	Автоматично зберігати проєкти
+	Automatically transcribe clips	Автоматично транскрибувати кліпи
+	Automation Keyframe Optimization	Оптимізація ключових кадрів автоматизації
+	Background Color	Колір тла
+	Background Corner Radius	Радіус кутів тла
+	Background Opacity	Непрозорість тла
+	Background Size	Розмір тла
+	Background fill	Заливка тла
+	Balance	Баланс
+	Balanced Voice	Збалансований голос
+	Band 1	Смуга 1
+	Band 2	Смуга 2
+	Band 3	Смуга 3
+	Band 4	Смуга 4
+	Band 5	Смуга 5
+	Band Pass	Смуговий пропуск
+	Band Slide	Зсув смуг
+	Band Stop	Смугове придушення
+	Bandpass	Смуговий пропуск
+	Barn Doors	Стулки
+	Basic	Базовий
+	Basic 3D	Базовий 3D
+	Basic Correction	Базова корекція
+	Bass	Баси
+	Behind	Позаду
+	Bessel	Бесселя
+	Bevel Alpha	Фаска альфа-каналу
+	Bevel join	Фасковане з’єднання
+	Binauralizer - Ambisonics	Бінауралізатор — Ambisonics
+	Bins	Контейнери
+	Black	Чорний
+	Black & White	Чорно-білий
+	Black Input Level	Вхідний рівень чорного
+	Black and white	Чорно-білий
+	Black and white with crushed blacks and strong contrast	Чорно-біле зображення із запалими чорними та сильним контрастом
+	Bleach Bypass	Пропуск відбілювання
+	Bleach-bypass style: desaturated with hard contrast	Стиль пропуску відбілювання: знебарвлене зображення з жорстким контрастом
+	Blend	Змішування
+	Blend Mode	Режим накладання
+	Blend With Original	Змішування з оригіналом
+	Blending Mode	Режим накладання
+	Block Dissolve	Блокове розчинення
+	Block Height	Висота блока
+	Block Motion	Рух блоків
+	Block Size	Розмір блока
+	Block Width	Ширина блока
+	Blocks	Блоки
+	Blue Blurriness	Розмитість синього
+	Blue Curve	Крива синього
+	Blue Offset	Зсув синього
+	Blue Power	Степінь синього
+	Blue Slope	Нахил синього
+	Blue-Blue	Синій-синій
+	Blue-Const	Синій-константа
+	Blue-Green	Синій-зелений
+	Blue-Red	Синій-червоний
+	Blur & Sharpen	Розмиття та різкість
+	Blur Amount	Величина розмиття
+	Blur Angle	Кут розмиття
+	Blur Dimensions	Напрям розмиття
+	Blur Dissolve	Розчинення з розмиттям
+	Blur Layer	Шар розмиття
+	Blur Length	Довжина розмиття
+	Blurriness	Розмитість
+	Bokeh Blur	Розмиття боке
+	Boost	Підсилення
+	Border	Межа
+	Border Color	Колір межі
+	Border Width	Ширина межі
+	Borders	Межі
+	Bottom Center	Знизу по центру
+	Bottom Left	Знизу ліворуч
+	Bottom Right	Знизу праворуч
+	Bounce	Відскік
+	Branching	Розгалуження
+	Bright	Яскравий
+	Bright Air	Яскраве повітря
+	Bright Studio	Яскрава студія
+	Brightness & Contrast	Яскравість і контраст
+	British Stack	Британський стек
+	Brush Hardness	Жорсткість пензля
+	Brush Opacity	Непрозорість пензля
+	Brush Position	Положення пензля
+	Brush Size	Розмір пензля
+	Brush Spacing (secs)	Інтервал пензля (с)
+	Brush Strokes	Мазки пензля
+	Bubbles	Бульбашки
+	Bulge	Опуклість
+	Bulge Smoother	Згладжування опуклості
+	Bump Height	Висота рельєфу
+	Burn Alpha	Випалювання альфа-каналу
+	Burn Chroma	Випалювання кольоровості
+	Burn Color	Колір випалювання
+	Butt cap	Пряме закінчення
+	Butterworth	Баттерворта
+	Cache analysis results for re-use	Кешувати результати аналізу для повторного використання
+	Camera Angle	Кут камери
+	Camera Blur	Розмиття камери
+	Camera Shake	Тремтіння камери
+	Capitalisation	Великі літери
+	Cathedral	Собор
+	Cell Pattern	Стільниковий візерунок
+	Center Channel Pan	Панорамування центрального каналу
+	Center Gradient	Центральний градієнт
+	Center Input	Вхід центрального каналу
+	Center Out	Із центру
+	Center Point (Latitude)	Центральна точка (широта)
+	Center Point (Longitude)	Центральна точка (довгота)
+	Center Split	Розділення по центру
+	Center of Sphere	Центр сфери
+	Cents	Центи
+	Change to Color	Змінити на колір
+	Changes are copied in the background a moment after each edit. If Lantern Film quits unexpectedly, they are offered the next time it starts.	Зміни копіюються у фоновому режимі за мить після кожного редагування. Якщо Lantern Film несподівано закриється, їх запропонують відновити під час наступного запуску.
+	Channel	Канал
+	Channel Blur	Розмиття каналу
+	Channel Mix	Мікшування каналів
+	Channel Mixer	Мікшер каналів
+	Chaos	Хаос
+	Chebyshev	Чебишова
+	Checker Wipe	Шахове витіснення
+	Checkerboard	Шахівниця
+	Choke	Звуження
+	Chorus	Хорус
+	Chorus/Flanger	Хорус/Фленджер
+	Chroma	Кольоровість
+	Chroma Leak	Витік кольоровості
+	Chromatic Aberration (Blue)	Хроматична аберація (синій)
+	Chromatic Aberration (Green)	Хроматична аберація (зелений)
+	Chromatic Aberration (Red)	Хроматична аберація (червоний)
+	Cineon Converter	Конвертер Cineon
+	Circle	Коло
+	Clarity	Чіткість
+	Clean Combo	Чистий комбо
+	Clean Up Noisy Dialogue	Очистити шумний діалог
+	Clear Muddiness	Прибрати каламутність
+	Client	Клієнт
+	Clip Level	Рівень кліпу
+	Clipping	Кліппінг
+	Clock Wipe	Годинникове витіснення
+	Clock Wipe (Legacy)	Годинникове витіснення (застаріле)
+	Clockwise	За годинниковою стрілкою
+	Clone	Клонування
+	Closed Captions	Приховані субтитри
+	Color & Alpha	Колір і альфа
+	Color 1	Колір 1
+	Color 2	Колір 2
+	Color 3	Колір 3
+	Color 4	Колір 4
+	Color Balance	Колірний баланс
+	Color Burn	Затемнення основи
+	Color Channel	Колірний канал
+	Color Correction	Колірна корекція
+	Color Distortion	Спотворення кольору
+	Color Dodge	Висвітлення основи
+	Color Emboss	Кольоровий рельєф
+	Color Key	Колірний ключ
+	Color Pass	Колірний прохід
+	Color Replace	Заміна кольору
+	Color Space	Колірний простір
+	Color Theme	Колірна тема
+	Color To Leave	Колір, який залишити
+	Color Tolerance	Допуск за кольором
+	Color Wheels & Match	Колірні кола та зіставлення
+	Colorize	Розфарбовування
+	Columns	Стовпці
+	Comment	Коментар
+	Complexity	Складність
+	Composite In Back	Накладання ззаду
+	Composite In Front	Накладання спереду
+	Composite Using	Накладання з використанням
+	Composite on Original	Накладання на оригінал
+	Compound Blur	Складене розмиття
+	Compression Before Clipping	Компресія перед кліппінгом
+	Constant Gain	Постійне підсилення
+	Constant Power	Постійна потужність
+	Conversion Type	Тип перетворення
+	Convolution Reverb	Згорткова реверберація
+	Cool Blue	Холодний синій
+	Cool, desaturated and punchy	Холодний, знебарвлений і контрастний
+	Core Width	Ширина ядра
+	Corner	Кут
+	Corner Pin	Закріплення за кутами
+	Count	Кількість
+	Counter-clockwise	Проти годинникової стрілки
+	Crash Recovery	Відновлення після збою
+	Crawl Left	Прокрутка ліворуч
+	Crawl Right	Прокрутка праворуч
+	Create folder for imported projects	Створювати теку для імпортованих проєктів
+	Creative	Творчість
+	Crop	Обрізання
+	Crop Less <-> Smooth More	Менше обрізати ↔ більше згладжувати
+	Cross Displacement	Перехресне зміщення
+	Cross Dissolve	Перехресне розчинення
+	Cross Dissolve (Legacy)	Перехресне розчинення (застаріле)
+	Cross Zoom	Перехресне масштабування
+	Cross Zoom (Legacy)	Перехресне масштабування (застаріле)
+	Crossfade	Перехресне загасання
+	Crossovers	Частоти розділення
+	Crystallize	Кристалізація
+	Crystals	Кристали
+	Cube Spin	Обертання куба
+	Curl Radius	Радіус завихрення
+	Current Time	Поточний час
+	Cursor	Курсор
+	Curvature	Кривина
+	Curve	Крива
+	Curves	Криві
+	Custom	Користувацький
+	Cutoff	Зріз
+	Cyan-teal shadows and warm highlights with a little more contrast	Бірюзові тіні та теплі світла з трохи більшим контрастом
+	Cycle (in Revolutions)	Цикли (в обертах)
+	Cycle Evolution	Еволюція циклу
+	Damping	Демпфування
+	Damping HF	Демпфування високих частот
+	Damping LF	Демпфування низьких частот
+	Darken	Затемнення
+	Darker Color	Темніший колір
+	Date Created	Дата створення
+	Date Modified	Дата зміни
+	Day for night: darker, cooler and less saturated	День за ніч: темніше, холодніше та менш насичено
+	DeEsser	Деессер
+	DeHummer	Придушення фону
+	DeNoise	Шумозаглушення
+	DeReverb	Придушення реверберації
+	Decay	Згасання
+	Decay Time (RT60)	Час згасання (RT60)
+	Default Audio Tracks	Типові аудіодоріжки
+	Default Emoji font	Типовий шрифт емодзі
+	Default Media Scaling	Типове масштабування медіа
+	Default Output	Типовий вихід
+	Default closed caption font	Типовий шрифт закритих субтитрів
+	Default language	Типова мова
+	Default paragraph direction	Типовий напрямок абзацу
+	Default subtitle and text font	Типовий шрифт субтитрів і тексту
+	Delay	Затримка
+	Delay 1	Затримка 1
+	Delay 2	Затримка 2
+	Delay 3	Затримка 3
+	Delay 4	Затримка 4
+	Delay and Echo	Затримка та відлуння
+	Delete files older than	Видаляти файли старші за
+	Delete oldest files when the cache exceeds	Видаляти найстаріші файли, коли кеш перевищує
+	Delete…	Видалити…
+	Depth	Глибина
+	Desaturate	Зменшення насиченості
+	Description	Опис
+	Detail Amplitude	Амплітуда деталей
+	Detail Level	Рівень деталізації
+	Detailed Analysis	Детальний аналіз
+	Device Class	Клас пристрою
+	Dialogue	Діалог
+	Diamond	Ромб
+	Difference	Різниця
+	Dimensions	Розміри
+	Dimmed	Приглушений
+	Dip to Black	Затемнення до чорного
+	Dip to Black (Legacy)	Затемнення до чорного (застаріле)
+	Dip to Color	Затемнення до кольору
+	Dip to White	Затемнення до білого
+	Dip to White (Legacy)	Затемнення до білого (застаріле)
+	Direction	Напрямок
+	Directional	Спрямований
+	Directional Blur	Спрямоване розмиття
+	Directional Blur (Legacy)	Спрямоване розмиття (застаріле)
+	Disable video output when in the background	Вимикати виведення відео у фоновому режимі
+	Disperse	Розсіювання
+	Displacement	Зсув
+	Display Color Management	Керування кольором дисплея
+	Display Color Settings	Налаштування кольору дисплея
+	Display out of sync indicators for unlinked clips	Показувати індикатори розсинхронізації для незв'язаних кліпів
+	Dissolve	Розчинення
+	Dissolve Blocks	Розчинення блоків
+	Distance	Відстань
+	Distance to Image	Відстань до зображення
+	Distort	Спотворення
+	Distortion	Спотворення
+	Distortion Complexity	Складність спотворення
+	Distortion Rate	Швидкість спотворення
+	Distortion Type	Тип спотворення
+	Divide	Ділення
+	Do not delete cache files automatically	Не видаляти файли кешу автоматично
+	Don't label speakers	Не позначати мовців
+	Double-click	Подвійне клацання
+	Draft decoding at reduced playback resolution (H.264: faster, some frames less filtered)	Чорнове декодування при зниженій роздільності відтворення (H.264: швидше, частина кадрів фільтрується менше)
+	Drive	Драйв
+	Drop Shadow	Тінь
+	Dry	Сухий
+	Dry Out	Вихід сухого сигналу
+	Dry Up a Roomy Voice	Прибрати гулкість голосу
+	Duck Deep Under Dialogue	Сильно приглушувати під діалогом
+	Duck Under Dialogue	Приглушувати під діалогом
+	Duck Under Voice and Effects	Приглушувати під голосом і ефектами
+	Ducking	Приглушення
+	Dutch	Голландський
+	Dynamic Link	Динамічний зв'язок
+	Dynamics Processing	Динамічна обробка
+	Early Reflections	Ранні відбиття
+	Earthquake	Землетрус
+	Ease In and Out	Плавний початок і кінець
+	Easing	Згладжування
+	Echo	Відлуння
+	Echo Glow	Сяйво відлуння
+	Echo Operator	Оператор відлуння
+	Echo Time (seconds)	Час відлуння (с)
+	Echoes	Повтори
+	Edge Color	Колір краю
+	Edge Feather	Розтушовування краю
+	Edge Glow	Сяйво краю
+	Edge Sharpness	Різкість краю
+	Edge Softness	М'якість краю
+	Edge Thickness	Товщина краю
+	Edge Thin	Витончення краю
+	Edge Threshold	Поріг краю
+	Edge Type	Тип краю
+	Edge Width	Ширина краю
+	Elliptical	Еліптичний
+	Emboss	Рельєф
+	Enable HSL Secondary	Увімкнути вторинну корекцію HSL
+	Enable ProRes hardware accelerated encoding, if available	Увімкнути апаратне прискорення кодування ProRes, якщо доступне
+	Enable clip and XMP metadata linking	Увімкнути зв'язування метаданих кліпів і XMP
+	Enable developer mode	Увімкнути режим розробника
+	Enable hardware accelerated decoding (requires restart)	Увімкнути апаратне декодування (потрібен перезапуск)
+	Enable language auto-detection	Увімкнути автовизначення мови
+	Enable proxies	Увімкнути проксі
+	End Color	Кінцевий колір
+	End Point	Кінцева точка
+	End of Ramp	Кінець градієнта
+	Error	Помилка
+	Evolution	Еволюція
+	Evolution Options	Параметри еволюції
+	Exciter Amount	Величина ексайтера
+	Exciter Mode	Режим ексайтера
+	Exclusion	Виключення
+	Exponential Fade	Експоненційне згасання
+	Extended Dynamic Range Monitoring	Моніторинг розширеного динамічного діапазону
+	FFT Filter	Фільтр FFT
+	Fade	Згасання
+	Fade Out	Плавне зникнення
+	Faded Matte	Вицвіла матовість
+	Falloff	Спад
+	Far Away	Удалині
+	Fast	Швидко
+	Faster Motion	Прискорений рух
+	Feedback	Зворотний зв'язок
+	Feedback 1	Зворотний зв'язок 1
+	Feedback 2	Зворотний зв'язок 2
+	Feedback 3	Зворотний зв'язок 3
+	Feedback 4	Зворотний зв'язок 4
+	Feet + Frames 16mm	Фути + кадри 16 мм
+	Feet + Frames 35mm	Фути + кадри 35 мм
+	Female	Жіночий
+	File Size	Розмір файлу
+	Fill Background	Заповнювати тло
+	Fill Color	Колір заливки
+	Fill Left with Right	Заповнити лівий канал правим
+	Fill Point	Точка заливки
+	Fill Right with Left	Заповнити правий канал лівим
+	Fill Selector	Селектор заливки
+	Film Dissolve	Плівкове розчинення
+	Film Dissolve (Legacy)	Плівкове розчинення (застаріле)
+	Film Roll	Прокручування плівки
+	Filter	Фільтр
+	Filter Frequency	Частота фільтра
+	Filter Resonance	Резонанс фільтра
+	Filter and EQ	Фільтр та еквалайзер
+	Final Delay	Підсумкова затримка
+	Find Edges	Пошук країв
+	Flanger	Фленджер
+	Flare	Відблиск
+	Flare Brightness	Яскравість відблиску
+	Flare Center	Центр відблиску
+	Flare Color	Колір відблиску
+	Flash	Спалах
+	Flicker	Мерехтіння
+	Flickers	Мерехтіння
+	Flip Motion	Перегортання
+	Flip Over	Переворот
+	Float	З рухомою комою
+	Focus	Фокус
+	Focus Blur	Розмиття фокуса
+	Focus Point	Точка фокуса
+	Focus Shape	Форма фокуса
+	Focus Size	Розмір фокуса
+	Fold Motion	Складання
+	Foldback	Фолдбек
+	Format	Формат
+	Four Scopes (RGB, 8 bit)	Чотири осцилограми (RGB, 8 біт)
+	Four Scopes (YUV, float, no clamp)	Чотири осцилограми (YUV, з рухомою комою, без відсікання)
+	Fractal Influence	Вплив фрактала
+	Fractal Type	Тип фрактала
+	Frame	Кадр
+	Frame Color	Колір рамки кадру
+	Frame Count	Лічильник кадрів
+	Frame Layout	Розкладка кадру
+	Frame Rate	Частота кадрів
+	Frame Width	Ширина рамки кадру
+	Frame cache for monitors and thumbnails	Кеш кадрів для моніторів і мініатюр
+	Frames	Кадри
+	Framing	Кадрування
+	French	Французька
+	Frequency	Частота
+	From	Від
+	From East	Зі сходу
+	From North	З півночі
+	From South	З півдня
+	From West	Із заходу
+	From the Left	Зліва
+	From the Right	Справа
+	Front + LFE	Фронтальні + LFE
+	Front + Rear	Фронтальні + тилові
+	Front + Rear + LFE	Фронтальні + тилові + LFE
+	Front Only	Лише фронтальні
+	Fuzz	Фаз
+	GB	ГБ
+	Gamma	Гама
+	Gamma Correction	Корекція гами
+	Gamut Warning	Попередження про гамут
+	Gamut Warning Color	Колір попередження про гамут
+	Gap	Проміжок
+	Gap Color	Колір проміжку
+	Gaussian Blur	Розмиття за Гауссом
+	Gaussian Blur (Legacy)	Розмиття за Гауссом (застаріле)
+	General	Загальні
+	Generate	Згенерувати
+	Generate Timecode	Згенерувати тайм-код
+	Generate waveforms and conform audio using multithreading	Генерувати форми сигналів і узгоджувати аудіо за допомогою багатопотоковості
+	Generate waveforms automatically during import	Автоматично генерувати форми сигналів під час імпорту
+	German	Німецька
+	Ghosts	Привиди
+	Glass	Скло
+	Glint	Відблиск
+	Glitch	Глітч
+	Glow	Сяйво
+	Glow Brightness	Яскравість сяйва
+	Glow Color	Колір сяйва
+	Glow Only	Лише сяйво
+	Glow Radius	Радіус сяйва
+	Glow Saturation	Насиченість сяйва
+	Glow Width	Ширина сяйва
+	Golden Hour	Золота година
+	Good	Вдалий
+	Gradient	Градієнт
+	Gradient End	Кінець градієнта
+	Gradient Layer	Шар градієнта
+	Gradient Placement	Розміщення градієнта
+	Gradient Scatter	Розкид градієнта
+	Gradient Shape	Форма градієнта
+	Gradient Start	Початок градієнта
+	Gradient Wipe	Градієнтне витіснення
+	Gradient Wipe (Legacy)	Градієнтне витіснення (застаріле)
+	Grain Size	Розмір зерна
+	Graphic Equalizer (10 Bands)	Графічний еквалайзер (10 смуг)
+	Graphic Equalizer (20 Bands)	Графічний еквалайзер (20 смуг)
+	Graphic Equalizer (30 Bands)	Графічний еквалайзер (30 смуг)
+	Green Blurriness	Розмитість зеленого
+	Green Curve	Крива зеленого
+	Green Offset	Зсув зеленого
+	Green Power	Степінь зеленого
+	Green Slope	Нахил зеленого
+	Green-Blue	Зелений — синій
+	Green-Const	Зелений — константа
+	Green-Green	Зелений — зелений
+	Green-Red	Зелений — червоний
+	Grid	Сітка
+	Grow	Зростання
+	Growing Files	Файли, що ростуть
+	Grunge	Ґрандж
+	Grunge & Distort	Ґрандж і спотворення
+	GuitarSuite	GuitarSuite (плагін)
+	HDR Graphics White (Nits)	Білий графіки HDR (ніти)
+	HLS Vectorscope + Histogram	Векторскоп HLS + гістограма
+	HSL Secondary	Вторинна HSL
+	Hard	Жорсткий
+	Hard Clip	Жорстке обмеження
+	Hard Light	Жорстке світло
+	Hard Limiter	Жорсткий обмежувач
+	Hard Mix	Жорстке змішування
+	Hardware decoding	Апаратне декодування
+	Hardware decoding: Auto uses the system's video decoder (VideoToolbox on macOS, Media Foundation on Windows, VA-API or NVDEC for H.264 and HEVC on Linux) for the streams it supports, and Lantern Film's own decoder for everything else or if the hardware fails. Media that is already open keeps its decoder until it is reopened.	Апаратне декодування: у режимі «Авто» використовується системний відеодекодер (VideoToolbox у macOS, Media Foundation у Windows, VA-API або NVDEC для H.264 і HEVC у Linux) для потоків, які він підтримує, а для всього іншого або у разі збою обладнання — власний декодер Lantern Film. Уже відкриті медіа зберігають свій декодер до повторного відкриття.
+	Head Size	Розмір голови
+	Heart	Серце
+	Height	Висота
+	Hexagon	Шестикутник
+	Hide Back Face	Приховати зворотний бік
+	Hide Lantern Film	Приховати Lantern Film
+	Hide Others	Приховати інші
+	High	Високий
+	High Cutoff	Зріз ВЧ
+	High Frequency Cut	Зріз високих частот
+	High Frequency Damping	Згасання високих частот
+	High Pass	Фільтр ВЧ
+	High Shelf	Полиця ВЧ
+	High Shelf Gain	Підсилення полиці ВЧ
+	High contrast with held highlights and deep shadows	Високий контраст зі збереженими світлими ділянками й глибокими тінями
+	Highlight	Світлі ділянки
+	Highlight Blue Balance	Баланс синього у світлих ділянках
+	Highlight Brightness	Яскравість світлих ділянок
+	Highlight Color	Колір світлих ділянок
+	Highlight Green Balance	Баланс зеленого у світлих ділянках
+	Highlight Red Balance	Баланс червоного у світлих ділянках
+	Highlight Rolloff	Плавність світлих ділянок
+	Highlight Threshold	Поріг світлих ділянок
+	Highlight Tint	Відтінок світлих ділянок
+	Highlights Lightness	Світлота світлих ділянок
+	Highpass	Фільтр ВЧ
+	Hindi	Гінді
+	Hindi digits	Цифри гінді
+	Horizontal 16:9	Горизонтально 16:9
+	Horizontal Alignment	Вирівнювання по горизонталі
+	Horizontal Blocks	Горизонтальні блоки
+	Horizontal Decentering	Горизонтальний зсув центру
+	Horizontal Displacement	Горизонтальне зміщення
+	Horizontal Flip	Віддзеркалення по горизонталі
+	Horizontal Margin	Горизонтальний відступ
+	Horizontal and Vertical	По горизонталі та вертикалі
+	Hue Center	Центр відтінку кольору
+	Hue Tolerance	Допуск відтінку кольору
+	I/O Buffer Size	Розмір буфера вводу-виводу
+	Ignore Alpha	Ігнорувати альфа-канал
+	Image Control	Керування зображенням
+	Immersive Video	Імерсивне відео
+	Import numbered stills as image sequences	Імпортувати нумеровані кадри як послідовності зображень
+	Impulse	Імпульс
+	In a Room	У кімнаті
+	In the Media Cache	У кеші медіа
+	In the project	У проєкті
+	In/Out Duration	Тривалість від входу до виходу
+	Include captions on import	Додавати субтитри під час імпорту
+	Incoming	Вхідний
+	Indeterminate Media Timebase	Невизначена часова основа медіа
+	Initial Delay	Початкова затримка
+	Inner	Внутрішній
+	Inner Radius	Внутрішній радіус
+	Input Boost	Підсилення входу
+	Inset	Вставка
+	Inside	Всередині
+	Inside Color	Внутрішній колір
+	Interior Room Tone	Тон внутрішнього приміщення
+	Internal Black Point	Внутрішня чорна точка
+	Internal White Point	Внутрішня біла точка
+	Interpolation	Інтерполяція
+	Intersect	Перетин
+	Inverse Falloff	Обернене згасання
+	Invert	Інвертувати
+	Invert Alpha	Інвертувати альфа-канал
+	Invert Blur	Інвертувати розмиття
+	Invert Fill	Інвертувати заливку
+	Invert Gradient	Інвертувати градієнт
+	Invert Left	Інвертувати ліворуч
+	Invert Right	Інвертувати праворуч
+	Iris	Діафрагма
+	Iris Box	Прямокутна діафрагма
+	Iris Cross	Хрестова діафрагма
+	Iris Diamond	Ромбоподібна діафрагма
+	Iris Radius	Радіус діафрагми
+	Iris Rotation	Обертання діафрагми
+	Iris Round	Кругла діафрагма
+	Iris Shape	Форма діафрагми
+	Join Through Edits	Об'єднати наскрізні склейки
+	Ripple Trim In	Підрізання зі зсувом входу
+	Ripple Trim Out	Підрізання зі зсувом виходу
+	Roll Edit	Зсув склейки
+	Trim In	Підрізання входу
+	Trim Out	Підрізання виходу
+	Kaleidoscope	Калейдоскоп
+	Keep a recovery copy of unsaved changes	Зберігати копію для відновлення незбережених змін
+	Key Color	Колір ключа
+	Keying	Кеїнг
+	Label Defaults	Типові мітки
+	Label speakers	Позначити мовців
+	Labels	Мітки
+	Large Hall	Великий зал
+	Large Trim Offset	Велике зміщення підрізання
+	Large Volume Adjustment	Велика зміна гучності
+	Latch	Фіксація
+	Layer Name	Назва шару
+	Layers	Шари
+	Leave Color	Залишити колір
+	Left - Left	Лівий — лівий
+	Left - Right	Лівий — правий
+	Left channel to device output	Лівий канал на вихід пристрою
+	Left to Right	Зліва направо
+	Left to right	Зліва направо
+	Legacy	Застарілі
+	Length	Довжина
+	Lens Blur	Розмиття об'єктива
+	Lens Distortion	Дисторсія об'єктива
+	Lens Flare	Відблиск об'єктива
+	Lens Type	Тип об'єктива
+	Level 1	Рівень 1
+	Level 2	Рівень 2
+	Level 3	Рівень 3
+	Level 4	Рівень 4
+	Levels	Рівні
+	Lifted blacks, softer contrast, muted colour	Підняті чорні, м'якший контраст, приглушені кольори
+	Light 1	Світло 1
+	Light 2	Світло 2
+	Light 3	Світло 3
+	Light 4	Світло 4
+	Light 5	Світло 5
+	Light Angle	Кут світла
+	Light Color	Колір світла
+	Light Intensity	Інтенсивність світла
+	Light Leak	Засвітка
+	Light Leaks	Засвітки
+	Light Sweep	Світлова смуга
+	Light Type	Тип світла
+	Lighten	Світліше
+	Lighter Color	Світліший колір
+	Lighting Effects	Ефекти освітлення
+	Lightning	Блискавка
+	Lights & Blurs	Світло та розмиття
+	Lights & Glows	Світло та сяйво
+	Line Thickness	Товщина лінії
+	Linear Burn	Лінійний затемнювач
+	Linear Dodge (Add)	Лінійний освітлювач (додати)
+	Linear Light	Лінійне світло
+	Linear Ramp	Лінійний градієнт
+	Linear Wipe	Лінійне витіснення
+	Linear Wipe (Legacy)	Лінійне витіснення (застаріле)
+	Linear keyframe thinning	Лінійне проріджування ключових кадрів
+	Linear to Log	З лінійного в лог
+	Liquid Distortion	Рідка дисторсія
+	Local Projects	Локальні проєкти
+	Location	Розташування
+	Log Note	Нотатка журналу
+	Log to Linear	З лога в лінійний
+	Log to Log	З лога в лог
+	Logo Cutout	Вирізання логотипа
+	Long Shadow	Довга тінь
+	Look-Ahead Time	Час упередження
+	Loudness	Гучність
+	Loudness Maximizer	Максимізатор гучності
+	Loudness Meter	Вимірювач гучності
+	Louver	Жалюзі
+	Low	Низький
+	Low Frequency Cut	Зріз низьких частот
+	Low Pass	Фільтр НЧ
+	Low Shelf	Полиця НЧ
+	Low Shelf Gain	Підсилення полиці НЧ
+	Lower Left	Внизу ліворуч
+	Lower Right	Внизу праворуч
+	Lowpass	Фільтр НЧ
+	Luma	Яскравість
+	Luma Curve	Крива яскравості
+	Luma Fade	Згасання за яскравістю
+	Luma Key	Кеїнг за яскравістю
+	Luma Source	Джерело яскравості
+	Luma and Chroma	Яскравість і кольоровість
+	Luminance	Яскравість
+	Luminance Threshold	Поріг яскравості
+	Luminosity	Світлота
+	Magenta	Пурпуровий
+	Magnify	Лупа
+	Magnify (Legacy)	Лупа (застаріла)
+	Maintain pitch while shuttling	Зберігати висоту тону під час перемотування
+	Major Radius	Більший радіус
+	Male	Чоловічий
+	Mango	Манго
+	Map Black To	Зіставити чорний із
+	Map White To	Зіставити білий із
+	Maps full-range levels into 16–235 (video range) with a luma curve	Перетворює рівні повного діапазону на 16–235 (відеодіапазон) за допомогою кривої яскравості
+	Mask Only	Лише маска
+	Master Amplitude	Загальна амплітуда
+	Mastering	Мастеринг
+	Match frame sets in point	Збіг кадру встановлює точку входу
+	Matte	Маска
+	Matte Alpha	Альфа-маска
+	Matte Cleanup	Очищення маски
+	Matte Generation	Формування маски
+	Matte Luma	Яскравісна маска
+	Maximum	Максимум
+	Maximum Amplitude	Максимальна амплітуда
+	Maximum Block Size	Максимальний розмір блока
+	Maximum Blur	Максимальне розмиття
+	Maximum Project Versions	Максимальна кількість версій проєкту
+	Maximum Reduction	Максимальне зменшення
+	Maximum Scale	Максимальний масштаб
+	Media	Медіа
+	Media Analysis	Аналіз медіа
+	Media Analysis & Transcription	Аналіз і транскрибування медіа
+	Media Cache	Кеш медіа
+	Media Cache Database	База даних кешу медіа
+	Media Cache Files	Файли кешу медіа
+	Media Cache Management	Керування кешем медіа
+	Media Duration	Тривалість медіа
+	Media End	Кінець медіа
+	Media Time	Час медіа
+	Media Timecode	Таймкод медіа
+	Media Type	Тип медіа
+	Media analysis and transcriptions will be cached in the Media Cache folder. Reanalysis won't be required if the media is imported into another project on this computer.	Результати аналізу та транскрибування медіа кешуватимуться в теці кешу медіа. Повторний аналіз не знадобиться, якщо медіа буде імпортовано в інший проєкт на цьому комп'ютері.
+	Median	Медіана
+	Medium Room	Середня кімната
+	Memory	Пам'ять
+	Metadata & Timecode Burn-in	Вшивання метаданих і таймкоду
+	Method	Метод
+	Metrics Kerning	Метричний кернінг
+	Mid	Середні
+	Mid Point	Середня точка
+	Midtone Blue Balance	Баланс синього в середніх тонах
+	Midtone Green Balance	Баланс зеленого в середніх тонах
+	Midtone Red Balance	Баланс червоного в середніх тонах
+	Midtones Lightness	Світлота середніх тонів
+	Minimum	Мінімум
+	Minimum time	Мінімальний час
+	Minimum time interval thinning	Проріджування за мінімальним інтервалом часу
+	Minor Radius	Менший радіус
+	Mirror	Дзеркало
+	Mirror Alternate	Чергування дзеркала
+	Missing font replacement	Заміна відсутніх шрифтів
+	Miter join	З'єднання під кутом
+	Miter limit	Обмеження гострих кутів
+	Mixed Crystals	Змішані кристали
+	Mode	Режим
+	Modern High Gain	Сучасне високе підсилення
+	Modulation	Модуляція
+	Modulation Rate	Частота модуляції
+	Mono Media	Моно-медіа
+	Monochrome	Монохромний
+	Monochrome toned cyan-blue	Монохромний із синьо-блакитним тонуванням
+	Monochrome toned warm brown	Монохромний із теплим коричневим тонуванням
+	Monoscopic	Моноскопічний
+	Monospace only	Лише моноширинні
+	More colour in the less saturated areas	Більше кольору в менш насичених ділянках
+	Mosaic	Мозаїка
+	Mosaic (Legacy)	Мозаїка (застаріла)
+	Motion Blur	Розмиття руху
+	Motion Camera	Рухома камера
+	Motion Preset	Пресет руху
+	Motion Tween	Анімація руху
+	Move	Перемістити
+	Movie	Фільм
+	Movie (audio and video)	Фільм (аудіо та відео)
+	Multiband Compressor	Багатосмуговий компресор
+	Multichannel Mono Media	Багатоканальні моно-медіа
+	Multiply	Множення
+	Multitap Delay	Багатовідводна затримка
+	Music	Музика
+	Mute input during timeline recording	Вимикати вхід під час запису на таймлайн
+	Narrow	Вузький
+	Neon Color	Неоновий колір
+	Neon Wipe	Неонове витіснення
+	Next to original media files	Поруч з вихідними медіафайлами
+	Night	Ніч
+	No Motion	Без руху
+	No Scroll	Без прокручування
+	No plugins are installed. Changes will take effect the next time you start Lantern Film.	Плагінів не встановлено. Зміни набудуть чинності під час наступного запуску Lantern Film.
+	Noise	Шум
+	Noise & Grain	Шум і зерно
+	Noise (Legacy)	Шум (застарілий)
+	Noise Level	Рівень шуму
+	Noise Reduction/Restoration	Шумозаглушення/відновлення
+	Noise Type	Тип шуму
+	Non-Additive Dissolve	Неадитивне розчинення
+	Normal	Звичайний
+	Notch 1	Режекція 1
+	Notch 2	Режекція 2
+	Notch 3	Режекція 3
+	Notch 4	Режекція 4
+	Notch 5	Режекція 5
+	Notch 6	Режекція 6
+	Notch Filter	Режекторний фільтр
+	Notch Width	Ширина режекції
+	Number Of Echoes	Кількість відлунь
+	Number of Harmonics	Кількість гармонік
+	Obsolete	Застарілі
+	Octagon	Восьмикутник
+	Offset	Зміщення
+	Offset (Turbulence)	Зміщення (турбулентність)
+	Offset From	Змістити від
+	Offset To	Змістити до
+	Omni	Всеспрямований
+	On	Увімкнено
+	On Original Image	На вихідному зображенні
+	On Transparent	На прозорому тлі
+	Open Air	Просто неба
+	Open Most Recent	Відкрити останній
+	Open in new window	Відкрити в новому вікні
+	Open in place	Відкрити на місці
+	Open new tab	Відкрити нову вкладку
+	Opens up the shadows	Розкриває тіні
+	Order	Порядок
+	Orientation	Орієнтація
+	Outer	Зовнішній
+	Outgoing	Вихідний
+	Output	Вихід
+	Output Mapping	Зіставлення виходів
+	Outside	Зовні
+	Outside Color	Зовнішній колір
+	Overflow	Переповнення
+	Overlay	Накладення
+	Overshoot	Перерегулювання
+	Page Peel	Відгинання сторінки
+	Page Scroll	Прокручування сторінки
+	Page Turn	Перегортання сторінки
+	Paint Bucket	Заливка
+	Paint On Black	Малювати на чорному
+	Paint On Original Image	Малювати на вихідному зображенні
+	Paint On Transparent	Малювати на прозорому тлі
+	Paint On White	Малювати на білому
+	Paint Style	Стиль малювання
+	Paint Surface	Поверхня для малювання
+	Pan (Y Axis)	Панорамування (вісь Y)
+	Panel Wipe	Витіснення панеллю
+	Panels	Панелі
+	Panner - Ambisonics	Панорамування — Ambisonics
+	Parade	Парад
+	Parade (RGB)	Парад (RGB)
+	Parametric Equalizer	Параметричний еквалайзер
+	Passband Ripple	Пульсація в смузі пропускання
+	Path	Контур
+	Path Points	Точки контуру
+	Pause Media Encoder queue during playback	Призупиняти чергу Media Encoder під час відтворення
+	Peak Frequency	Частота піку
+	Peak Gain	Підсилення піку
+	Pedestal	П'єдестал
+	Pentagon	П'ятикутник
+	Per line	На рядок
+	Percent Blur	Відсоток розмиття
+	Perspective	Перспектива
+	Phase Difference	Різниця фаз
+	Phaser	Фейзер
+	Phone Call	Телефонний дзвінок
+	Phosphor	Люмінофор
+	Phosphor Color	Колір люмінофора
+	Photocopy	Ксерокопія
+	Photocopy Color	Колір ксерокопії
+	Pillow	Подушка
+	Pin All	Закріпити все
+	Pin Horizontal	Закріпити по горизонталі
+	Pin Light	Точкове світло
+	Pin Vertical	Закріпити по вертикалі
+	Pinning	Закріплення
+	Pitch Shifter	Зсув тону
+	Plate	Пластина
+	Plateau Wipe	Витіснення плато
+	Plateaus	Плато
+	Plates	Пластини
+	Play after rendering previews	Відтворювати після рендерингу попередніх переглядів
+	Play audio while scrubbing in Source and Program Monitors	Відтворювати звук під час прокрутки в моніторах джерела й програми
+	Playback	Відтворення
+	Playhead position determines trim monitor loop playback	Позиція курсора відтворення визначає циклічне відтворення в моніторі підрізання
+	Plugins	Плагіни
+	Podcast Voice	Голос для подкасту
+	Point 1	Точка 1
+	Point 1 Color	Колір точки 1
+	Point 1 Latitude	Широта точки 1
+	Point 1 Longitude	Довгота точки 1
+	Point 2	Точка 2
+	Point 2 Color	Колір точки 2
+	Point 2 Latitude	Широта точки 2
+	Point 2 Longitude	Довгота точки 2
+	Point 3	Точка 3
+	Point 3 Color	Колір точки 3
+	Point 3 Latitude	Широта точки 3
+	Point 3 Longitude	Довгота точки 3
+	Point 4	Точка 4
+	Point 5	Точка 5
+	Point 6	Точка 6
+	Point 7	Точка 7
+	Point 8	Точка 8
+	Points	Точки
+	Policy	Політика
+	Pop Motion	Висувний рух
+	Portuguese	Португальська
+	Position & Rotation	Позиція й обертання
+	Position Amount	Величина зсуву позиції
+	Position, Scale & Rotation	Позиція, масштаб і обертання
+	Position, Scale, Rotation	Позиція, масштаб, обертання
+	Posterize	Постеризація
+	Posterize Time	Постеризація часу
+	Pre-Delay	Попередня затримка
+	Prefix	Префікс
+	Presence Lift	Підйом присутності
+	Preserve Luminosity	Зберігати світлість
+	Preserve Scale	Зберігати масштаб
+	ProcAmp	ProcAmp
+	Projecting cap	Виступаючий кінець
+	Projects	Проєкти
+	Pull Motion	Втягувальний рух
+	Pulls highlights and whites down	Знижує світлі ділянки та білі
+	Push	Виштовхування
+	Push (Legacy)	Виштовхування (застаріле)
+	RAM reserved for other applications	ОЗП, зарезервована для інших програм
+	RGB Split	Розділення RGB
+	RGB-White	Білий RGB
+	Radial	Радіальний
+	Radial Blur	Радіальне розмиття
+	Radial Ramp	Радіальна рампа
+	Radial Wipe	Радіальне витіснення
+	Radial Wipe (Legacy)	Радіальне витіснення (застаріле)
+	Radio Announcer	Радіодиктор
+	Radio Voice	Голос для радіо
+	Radius	Радіус
+	Ramp	Рампа
+	Ramp Shape	Форма рампи
+	Random	Випадковий
+	Random Seed	Випадкове значення
+	Ray	Промінь
+	Ray Color	Колір променя
+	Ray Length	Довжина променя
+	Rays	Промені
+	Rays Only	Лише промені
+	Read	Читання
+	Red Blurriness	Розмитість червоного
+	Red Curve	Крива червоного
+	Red Offset	Зсув червоного
+	Red Power	Потужність червоного
+	Red Slope	Нахил червоного
+	Red-Blue	Червоний — синій
+	Red-Const	Червоний — константа
+	Red-Green	Червоний — зелений
+	Red-Red	Червоний — червоний
+	Reduce Axis	Вісь зменшення
+	Reduce Interlace Flicker	Зменшити мерехтіння черезрядковості
+	Reflected	Відбитий
+	Reflection Angle	Кут відбиття
+	Reflection Center	Центр відбиття
+	Refraction	Заломлення
+	Reframe Offset	Зсув перекадрування
+	Reframe Zoom	Масштаб перекадрування
+	Refresh growing Files Every	Оновлювати файли, що зростають, кожні
+	Relaxed	Спокійний
+	Release Time	Час відпускання
+	Relief	Рельєф
+	Remaining	Залишок
+	Remove Fringe	Видалити кайму
+	Render Edit in Audition files to:	Рендерити зміни у файлах Audition до:
+	Render audio when rendering video	Рендерити аудіо під час рендерингу відео
+	Repair	Виправити
+	Repeat Edge Pixels	Повторювати крайні пікселі
+	Replace Color	Замінити колір
+	Replace With Clip From Source Monitor	Замінити кліпом із монітора джерела
+	Replicate	Реплікація
+	Responsive Design - Position	Адаптивний дизайн — позиція
+	Responsive Design - Time	Адаптивний дизайн — час
+	Restore open sequences when opening projects	Відновлювати відкриті секвенції під час відкриття проєктів
+	Result	Результат
+	Retro	Ретро
+	Reveal Nested Sequence	Показати вкладену секвенцію
+	Reveal Original Image	Показати вихідне зображення
+	Reveal in Project	Показати в проєкті
+	Reverb Amount	Величина реверберації
+	Reverse	У зворотному напрямку
+	Right - Left	Правий — лівий
+	Right - Right	Правий — правий
+	Right channel to device output	Правий канал на вихід пристрою
+	Right to left	Справа наліво
+	Ripple trim adds edits to keep both sides of trim in sync	Підрізання зі зсувом додає розрізи, щоб обидві сторони підрізання лишалися синхронними
+	Roll (Z Axis)	Крен (вісь Z)
+	Room Size	Розмір кімнати
+	Rotation Amount	Величина обертання
+	Roughen	Огрубіння
+	Roughen Color	Колір огрубіння
+	Roughen Edges	Огрубіння країв
+	Round cap	Круглий кінець
+	Round join	Круглий стик
+	Rounded Crop	Заокруглене обрізання
+	Rows	Рядки
+	Rusty	Іржавий
+	Rusty Color	Колір іржі
+	SFX	Звукові ефекти
+	Sample Rate	Частота дискретизації
+	Saturation at 50 %	Насиченість 50 %
+	Save .cfa and .pek media cache files next to original media files when possible	Зберігати файли кешу медіа .cfa і .pek поруч із вихідними медіафайлами, коли це можливо
+	Scale (Degrees)	Масштаб (градуси)
+	Scale Amount	Величина масштабу
+	Scale From	Масштабувати від
+	Scale Height	Масштабувати за висотою
+	Scale Match	Узгодження масштабу
+	Scale To	Масштабувати до
+	Scale Width	Масштабувати за шириною
+	Scale to frame size	Масштабувати до розміру кадру
+	Scan Lines	Рядки розгортки
+	Scene	Сцена
+	Scientific Filter	Науковий фільтр
+	Scratch disk location for Captured Audio	Розташування робочого диска для записаного звуку
+	Screen	Екран
+	Seconds	Секунди
+	Segments	Сегменти
+	Semi-tones	Півтони
+	Sequence Name	Назва секвенції
+	Sequence Timecode	Тайм-код секвенції
+	Set focus on the Timeline when performing Insert/Overwrite edits	Ставити фокус на часову шкалу під час монтажу вставленням і накладанням
+	Set to frame size	Підігнати до розміру кадру
+	Setting	Параметр
+	Shadow Angle	Кут тіні
+	Shadow Blue Balance	Баланс синього в тінях
+	Shadow Blur	Розмиття тіні
+	Shadow Color	Колір тіні
+	Shadow Distance	Відстань тіні
+	Shadow Green Balance	Баланс зеленого в тінях
+	Shadow Only	Лише тінь
+	Shadow Opacity	Непрозорість тіні
+	Shadow Red Balance	Баланс червоного в тінях
+	Shadow Size	Розмір тіні
+	Shadow Tint	Відтінок тіні
+	Shadows Lightness	Світлість тіней
+	Shake	Тремтіння
+	Shape Dissolve	Розчинення форми
+	Shape Flow	Потік форм
+	Shape Size	Розмір форми
+	Shapes	Форми
+	Shard Size	Розмір уламків
+	Sharp Colors	Різкі кольори
+	Sharpen Amount	Ступінь підвищення різкості
+	Shift Center To	Змістити центр до
+	Shift clips that overlap trim point during ripple trimming	Зсувати кліпи, що перекривають точку підрізання, під час підрізання зі зсувом
+	Shot	План
+	Show "Project:" and "Bin:" in Project panel tab	Показувати «Проєкт:» і «Контейнер:» на вкладці панелі проєкту
+	Show Clip Mismatch Warning dialog	Показувати попередження про невідповідність кліпу
+	Show Event Indicator	Показувати індикатор подій
+	Show Focus Area	Показувати зону фокуса
+	Show Home	Показувати «Головну»
+	Show Mask Tracker Preview	Показувати попередній перегляд відстеження маски
+	Show Only Noise	Показувати лише шум
+	Show Open Dialog	Показувати діалог відкриття
+	Show Project Load Error Dialog	Показувати діалог помилки завантаження проєкту
+	Show Rich Tool Tips	Показувати докладні підказки
+	Show Tool Tips	Показувати підказки
+	Show Workspace Reset Warning dialog on double click	Показувати попередження про скидання робочого середовища при подвійному клацанні
+	Show system compatibility issues at startup	Показувати проблеми сумісності системи під час запуску
+	Shrink	Стиснення
+	Shutter Angle	Кут затвора
+	Similarity	Схожість
+	Simple Notch Filter	Простий режекторний фільтр
+	Simple Parametric EQ	Простий параметричний еквалайзер
+	Simple Text	Простий текст
+	Single-band Compressor	Однополосний компресор
+	Sinusoidal	Синусоїдальний
+	Skew	Нахил
+	Skew Axis	Вісь нахилу
+	Slats	Ламелі
+	Slice	Розріз
+	Slices	Розрізи
+	Slide	Зсув
+	Slide (Legacy)	Зсув (застарілий)
+	Slope	Нахил
+	Slow	Повільний
+	Slower Motion	Сповільнений рух
+	Small Room	Мала кімната
+	Smart Limit	Розумне обмеження
+	Smart Tools	Розумні інструменти
+	Smart quotes	Типографські лапки
+	Smooth	Плавний
+	Smooth Motion	Плавний рух
+	Smooth Scroll	Плавна прокрутка
+	Smoothness	Плавність
+	Snap playhead in Timeline when Snap is enabled	Прив’язувати курсор відтворення до часової шкали, коли ввімкнено прив’язку
+	Soft	М’який
+	Soft Clamp	М’яке обмеження
+	Soft Edges (Best Quality)	М’які краї (найкраща якість)
+	Soft Light	М’яке світло
+	Soft Wipe	М’яке витіснення
+	Soften Harshness	Пом’якшити різкість
+	Softness	М’якість
+	Solarize	Соляризація
+	Solid Colors	Суцільні кольори
+	Source Point	Точка джерела
+	Source Text	Текст джерела
+	Spacer	Відступи
+	Speaker Angle	Кут мовця
+	Speaker Labeling	Позначення мовців
+	Special	Особливі
+	Special Effects	Спецефекти
+	Speech model	Мовна модель
+	Speed	Швидкість
+	Spherize	Сферизація
+	Spiky	Зубчастий
+	Spill	Засвітка
+	Spill Suppression	Придушення засвітки
+	Spin	Обертання
+	Spin Direction	Напрямок обертання
+	Spin Motion	Обертальний рух
+	Split	Розділення
+	Split (Legacy)	Розділення (застаріле)
+	Spotlight	Прожектор
+	Spread	Розкид
+	Spring Motion	Пружинний рух
+	Square	Квадрат
+	Square (Width Only)	Квадрат (лише за шириною)
+	Square 1:1	Квадрат 1:1
+	Stabilization	Стабілізація
+	Stabilize Only	Лише стабілізація
+	Stabilize, Crop	Стабілізація, обрізання
+	Stabilize, Crop, Auto-scale	Стабілізація, обрізання, автомасштабування
+	Stabilize, Synthesize Edges	Стабілізація, синтез країв
+	Stages	Каскади
+	Star	Зірка
+	Star Wipe	Зіркоподібне витіснення
+	Start Angle	Початковий кут
+	Start Color	Початковий колір
+	Start Point	Початкова точка
+	Start at 0	Почати з 0
+	Start at 1	Почати з 1
+	Start of Ramp	Початок градієнта
+	Start with an Empty Project	Почати з порожнього проєкту
+	Starting Intensity	Початкова інтенсивність
+	Static Plates	Статичні пластини
+	Step forward/back many	Крок уперед/назад на багато кадрів
+	Stereo Expand	Розширення стерео
+	Stereo Expander	Розширювач стерео
+	Stereo Imagery	Стереозображення
+	Stereo Media	Стереомедіа
+	Stereo Phasing	Стереофазування
+	Stereoscopic - Over/Under	Стереоскопічний — зверху/знизу
+	Stereoscopic - Side by Side	Стереоскопічний — пліч-о-пліч
+	Still	Зображення
+	Still Image Default Duration	Типова тривалість зображень
+	Stone Church	Кам’яна церква
+	Stopband Attenuation	Ослаблення в смузі загородження
+	Straight Color	Прямий колір
+	Strength	Сила
+	Stretch	Розтягнути
+	Stretch Gradient to Fit	Розтягнути градієнт до розміру
+	Stretch Map to Fit	Розтягнути карту до розміру
+	Stretch Width or Height	Розтягнути ширину або висоту
+	Stretch Wipe	Розтягнуте витіснення
+	Stretch to Fit Frame	Розтягнути до розміру кадру
+	Stripe	Смуга
+	Stripes	Смуги
+	Strobe Color	Колір стробоскопа
+	Strobe Duration (secs)	Тривалість стробоскопа (с)
+	Strobe Light	Стробоскопічне світло
+	Strobe Period (secs)	Період стробоскопа (с)
+	Stroke 2 Color	Колір обведення 2
+	Stroke 2 Type	Тип обведення 2
+	Stroke 2 Width	Ширина обведення 2
+	Stroke Angle	Кут обведення
+	Stroke Color	Колір обведення
+	Stroke Density	Щільність обведення
+	Stroke Length	Довжина обведення
+	Stroke Length (secs)	Довжина обведення (с)
+	Stroke Only	Лише обведення
+	Stroke Randomness	Випадковість обведення
+	Stroke Type	Тип обведення
+	Stroke Width	Ширина обведення
+	Stroke line cap	Закінчення лінії обведення
+	Stroke line join	З’єднання лінії обведення
+	Studio Reverb	Студійна реверберація
+	Stylize	Стилізація
+	Subclip End	Кінець підкліпу
+	Subclip Start	Початок підкліпу
+	Subspace Warp	Деформація підпростору
+	Subtitle	Субтитр
+	Subtract	Віднімання
+	Sum multichannel outputs to mono in Source Monitor	Підсумовувати багатоканальні виходи в моно в моніторі джерела
+	Super Narrow	Надзвичайно вузький
+	Surface Gloss	Глянець поверхні
+	Surface Material	Матеріал поверхні
+	Surround Reverb	Реверберація об’ємного звуку
+	Swap	Поміняти місцями
+	Swap Channels	Поміняти місцями канали
+	Swivel	Поворот
+	Synthetic	Синтетичний
+	TV Power	Вмикання телевізора
+	Tape	Стрічка
+	Tape Name	Назва стрічки
+	Tape/Tube	Стрічка/лампа
+	Target Aspect	Цільове співвідношення сторін
+	Target Color	Цільовий колір
+	Target Field of View	Цільове поле зору
+	Target Loudness	Цільова гучність
+	Teal & Orange	Бірюзовий і помаранчевий
+	Telephone	Телефон
+	Teletext	Телетекст
+	Template Properties	Властивості шаблону
+	Text Animator	Аніматор тексту
+	Text Color	Колір тексту
+	The media cache holds render previews of unsaved projects and other files Lantern Film can recreate. Deleting them is always safe; Lantern Film rebuilds them as needed.	Кеш медіа містить попередні перегляди рендерингу незбережених проєктів та інші файли, які Lantern Film може відтворити. Видаляти їх завжди безпечно: Lantern Film перебудовує їх за потреби.
+	Thickness	Товщина
+	Tile Gradient	Плитковий градієнт
+	Tilt	Нахил
+	Tilt (X Axis)	Нахил (вісь X)
+	Time and Pitch	Час і висота тону
+	Timecode Conversion	Перетворення таймкоду
+	Timeline Mouse Scrolling	Прокручування часової шкали мишею
+	Timeline Playback Auto-Scrolling	Автопрокручування часової шкали під час відтворення
+	Tint Color	Колір відтінку
+	To	До
+	Tolerance	Допуск
+	Tone	Тон
+	Top Center	Угорі по центру
+	Top Left	Угорі ліворуч
+	Top Right	Угорі праворуч
+	Touch	Дотик
+	Track Matte Key	Кеїнг за маскою доріжки
+	Transcription	Транскрипція
+	Transcription preferences	Налаштування транскрипції
+	Transform	Трансформація
+	Transformers	Трансформатори
+	Transience	Перехідні процеси
+	Transition Completion	Завершеність переходу
+	Transition Softness	М’якість переходу
+	Transparency	Прозорість
+	Trash	Перевантаження
+	Travel Motion	Рух із віддаленням
+	Treble	Високі частоти
+	Triangle	Трикутник
+	Trim	Підрізання
+	Tube	Лампа
+	Tube-modeled Compressor	Ламповий компресор
+	Tubular	Трубчастий
+	Turbulent	Турбулентний
+	Turbulent Displace	Турбулентне зсування
+	Turbulent Sharp	Турбулентний різкий
+	Turbulent Smooth	Турбулентний плавний
+	Turbulent Smoother	Турбулентний згладжений
+	Tweed	Твід
+	Twirl	Закручування
+	Twirl (Legacy)	Закручування (застаріле)
+	Twirl Center	Центр закручування
+	Twirl Radius	Радіус закручування
+	Twist	Скручування
+	Twist Smoother	Скручування згладжене
+	Typewriter	Друкарська машинка
+	Uniform Scale	Рівномірний масштаб
+	Uniform Spacing	Рівномірні проміжки
+	Unsharp Mask	Контурна різкість
+	Update it at least every	Оновлювати щонайменше кожні
+	Update timeline dynamically during ripple edits.	Динамічно оновлювати часову шкалу під час правок зі зсувом.
+	Upper Frequency	Верхня частота
+	Upper Left	Верхній лівий кут
+	Upper Right	Верхній правий кут
+	Use Color Noise	Використовувати кольоровий шум
+	Use End Color	Використовувати кінцевий колір
+	Use File	Використовувати файл
+	Use Glow Color	Використовувати колір світіння
+	Use Media Source	Використовувати джерело медіа
+	Use Tint Color	Використовувати колір відтінку
+	Utility	Утиліти
+	VHS Damage	Пошкодження VHS
+	VR Blur	Розмиття VR
+	VR Chroma Leaks	Витоки кольоровості VR
+	VR Chromatic Aberrations	Хроматичні аберації VR
+	VR Color Gradients	Колірні градієнти VR
+	VR De-Noise	Шумозаглушення VR
+	VR Digital Glitch	Цифровий глітч VR
+	VR Fractal Noise	Фрактальний шум VR
+	VR Glow	Світіння VR
+	VR Gradient Wipe	Градієнтне витіснення VR
+	VR Iris Wipe	Діафрагмове витіснення VR
+	VR Light Leaks	Витоки світла VR
+	VR Light Rays	Світлові промені VR
+	VR Mobius Zoom	Масштаб Мебіуса VR
+	VR Plane to Sphere	Площина в сферу VR
+	VR Projection	Проєкція VR
+	VR Random Blocks	Випадкові блоки VR
+	VR Rotate Sphere	Обертання сфери VR
+	VR Sharpen	Підвищення різкості VR
+	VR Spherical Blur	Сферичне розмиття VR
+	Validate Content Credentials on import	Перевіряти Content Credentials під час імпорту
+	Vectorscope (YUV)	Векторскоп (YUV)
+	Vectorscope + Waveform YC	Векторскоп + форма сигналу YC
+	Vectorscope HLS	Векторскоп HLS
+	Vectorscope YUV	Векторскоп YUV
+	Venetian Blinds	Венеціанські жалюзі
+	Vertical 4:5	Вертикальний 4:5
+	Vertical 9:16	Вертикальний 9:16
+	Vertical Alignment	Вирівнювання по вертикалі
+	Vertical Blocks	Вертикальні блоки
+	Vertical Decentering	Вертикальне зміщення центра
+	Vertical Displacement	Вертикальне зміщення
+	Vertical Flip	Віддзеркалити по вертикалі
+	Vertical Margin	Вертикальний відступ
+	Very Narrow	Дуже вузький
+	Video 1	Відео 1
+	Video 2	Відео 2
+	Video 3	Відео 3
+	Video 4	Відео 4
+	Video 5	Відео 5
+	Video 6	Відео 6
+	Video 7	Відео 7
+	Video 8	Відео 8
+	Video Codec	Відеокодек
+	Video Duration	Тривалість відео
+	Video Effects	Відеоефекти
+	Video In Point	Точка входу відео
+	Video Info	Інфо про відео
+	Video Limiter	Обмежувач відео
+	Video Out Point	Точка виходу відео
+	Video Transition Default Duration	Типова тривалість відеопереходів
+	Video Transitions	Відеопереходи
+	Video Usage	Використання відео
+	Vignette	Віньєтка
+	Vivid Light	Яскраве світло
+	Vocal Booth	Вокальна кабіна
+	Vocal Enhancer	Покращення вокалу
+	Voice	Голос
+	Voice in a Hall	Голос у залі
+	Volumetric Rays	Об’ємні промені
+	Warm Film	Тепла плівка
+	Warm Room	Тепла кімната
+	Warm Voice	Теплий голос
+	Warm print stock with gentle roll-off	Тепла плівкова копія з м’яким спадом
+	Warm, soft late-afternoon light	Тепле м’яке надвечірнє світло
+	Warning	Попередження
+	Wave	Хвиля
+	Wave Height	Висота хвилі
+	Wave Speed	Швидкість хвилі
+	Wave Warp	Хвильова деформація
+	Wave Width	Ширина хвилі
+	Waveform	Форма сигналу
+	Waveform (Luma)	Форма сигналу (яскравість)
+	Waveform (RGB)	Форма сигналу (RGB)
+	Wavelength	Довжина хвилі
+	Wet	Оброблений сигнал
+	Wet Out	Вихід обробленого сигналу
+	When Opening a Project	Під час відкриття проєкту
+	Whip	Ривок
+	Whip (Legacy)	Ривок (застаріле)
+	Whisper base (balanced)	Whisper base (збалансований)
+	Whisper small (most accurate)	Whisper small (найточніший)
+	Whisper tiny (fastest)	Whisper tiny (найшвидший)
+	White	Білий
+	White Input Level	Вхідний рівень білого
+	White Is High	Білий — високий рівень
+	Wide Outdoor	Відкритий простір
+	Widener	Розширювач
+	Width	Ширина
+	Wiggle	Коливання
+	Wipe	Витіснення
+	Wipe Angle	Кут витіснення
+	Wonder Glow	Дивовижне світіння
+	Wrap Back	Зворотне обгортання
+	Write	Запис
+	Write XMP ID to files on import	Записувати ID XMP у файли під час імпорту
+	Write clip markers to XMP	Записувати маркери кліпів в XMP
+	Write-on	Написання
+	X Rotation	Поворот X
+	Y Rotation	Поворот Y
+	YC	YC
+	YC no Chroma	YC без кольоровості
+	YUV	YUV
+	Yellow-green highlights and blue-lifted shadows from crossed channel curves	Жовто-зелені світлі ділянки й тіні, піднесені в синяву, від перехресних кривих за каналами
+	Z Position	Позиція Z
+	Z Rotation	Поворот Z
+	Zoom	Масштаб
+	Zoom Amount	Величина масштабу
+	Zoom Blur	Розмиття масштабу
+	Zoom Strength	Сила масштабу
+	days	дні
+	frames	кадри
+	milliseconds	мілісекунди
+	minute(s)	хвилини
+	second(s)	секунди
+	seconds	секунди
+	AAF…	AAF…
+	Audio…	Аудіо…
+	Avid Log Exchange…	Avid Log Exchange (ALE)…
+	Color…	Колір…
+	EDL…	EDL…
+	Edit Workspaces…	Змінити робочі середовища…
+	FCPXML…	FCPXML…
+	Final Cut Pro XML…	XML Final Cut Pro…
+	General…	Загальні…
+	OMF…	OMF…
+	OpenTimelineIO…	OpenTimelineIO (OTIO)…
+	Save Changes to this Workspace	Зберегти зміни в цьому робочому середовищі
+	Save as New Workspace…	Зберегти як нове робоче середовище…
+	Create Search Bin	Створити пошуковий контейнер
+	Edit Offline File	Змінити офлайн-файл
+	Source Settings	Налаштування джерела
+	Update Metadata	Оновити метадані
+	Automate To Sequence	Автоматизувати в секвенцію
+	Scene Edit Detection	Виявлення зміни сцен
+	Analyze	Аналізувати
+	Normalize Mix Track	Нормалізувати доріжку мікса
+	Simplify Sequence	Спростити секвенцію
+	Simplify	Спростити
+	Transcribe Sequence	Транскрибувати секвенцію
+	Save as Template	Зберегти як шаблон
+	Flash Cue Marker	Маркер Flash-мітки
+	System Compatibility Report	Звіт про сумісність системи
+	no GPU adapter: the CPU compositor is used	Немає адаптера GPU: використовується композитор на CPU
+	Avid Log Exchange	Avid Log Exchange (ALE)
+	Lantern Film Project	Проєкт Lantern Film
+	{name} Selection.lfilm	{name} Виділення.lfilm
+	{name} (Simplified)	{name} (спрощена)
+	Find in:	Знайти в:
+	Find:	Знайти:
+	Search:	Пошук:
+	Clip Names and Markers	Назви кліпів і маркери
+	Match:	Збіг:
+	All	Усі
+	Any	Будь-яке
+	Case Sensitive	З урахуванням регістру
+	Scratch Disks	Робочі диски
+	Ingest Settings	Налаштування завантаження медіа
+	Captured and Generated:	Захоплені та створені:
+	Video Previews:	Відеопрев’ю:
+	Audio Previews:	Аудіопрев’ю:
+	Project Auto Save:	Автозбереження проєкту:
+	Same as Project	Як у проєкті
+	Path: {path}	Шлях: {path}
+	Transcode	Транскодувати
+	Copy and Create Proxies	Копіювати та створювати проксі
+	Action:	Дія:
+	Destination:	Призначення:
+	Next to the media	Поруч із медіа
+	Video Rendering and Playback	Рендеринг і відтворення відео
+	Renderer:	Модуль рендерингу:
+	Display Format:	Формат відображення:
+	Milliseconds	Мілісекунди
+	Capture	Захоплення
+	Capture Format:	Формат захоплення:
+	Action and Title Safe Areas	Безпечні зони дії та титрів
+	Title Safe Area	Безпечна зона титрів
+	Action Safe Area	Безпечна зона дії
+	Total Duration	Загальна тривалість
+	Average Data Rate	Середня швидкість потоку даних
+	Colour	Колір
+	{codec} · {rate} Hz · {n} channel(s)	{codec} · {rate} Гц · каналів: {n}
+	Media Name:	Назва медіафайлу:
+	Scene:	Сцена:
+	Shot/Take:	План/дубль:
+	Log Note:	Примітка журналу:
+	Codec: {codec}	Кодек: {codec}
+	Write the metadata of the selected clip(s) ({n}) to XMP files next to their media?	Записати метадані вибраних кліпів ({n}) у файли XMP поруч із медіа?
+	Existing XMP files written by other applications are left unchanged.	Наявні файли XMP, створені іншими застосунками, не змінюються.
+	To {name}	До {name}
+	Ordering:	Порядок:
+	Sort Order	Порядок сортування
+	Selection Order	Порядок виділення
+	Placement:	Розміщення:
+	Sequentially	Послідовно
+	At Unnumbered Markers	Біля маркерів без номерів
+	Method:	Метод:
+	Insert Edit	Монтаж вставкою
+	Overwrite Edit	Монтаж накладанням
+	Clip Overlap:	Перекриття кліпів:
+	Frames per Still:	Кадрів на зображення:
+	Transitions	Переходи
+	Apply Default Audio Transition	Застосувати аудіоперехід за замовчуванням
+	Apply Default Video Transition	Застосувати відеоперехід за замовчуванням
+	Ignore Options	Параметри ігнорування
+	Ignore Audio	Ігнорувати звук
+	Ignore Video	Ігнорувати відео
+	Apply a cut at each detected cut point	Зробити розріз у кожній знайденій точці склейки
+	Create a bin of subclips from each detected cut point	Створити контейнер підкліпів із кожної знайденої точки склейки
+	Create a clip marker at each detected cut point	Створити маркер кліпу в кожній знайденій точці склейки
+	Sensitivity:	Чутливість:
+	Normalize Mix Track to:	Нормалізувати доріжку міксу до:
+	Disabled clips	Вимкнені кліпи
+	Empty tracks	Порожні доріжки
+	Gaps	Проміжки
+	Video effects	Відеоефекти
+	Audio effects	Аудіоефекти
+	Text (graphics and captions)	Текст (графіка та субтитри)
+	Clips	Кліпи
+	Move clips to the lowest track possible	Переміщувати кліпи на найнижчу можливу доріжку
+	Keep:	Залишити:
+	Video and Audio	Відео та звук
+	Video Only	Лише відео
+	Audio Only	Лише звук
+	Language:	Мова:
+	Audio on track {t}	Аудіодоріжка {t}
+	Audio analysis:	Аналіз звуку:
+	Recognize when different speakers are talking	Розпізнавати, коли говорять різні люди
+	Template Name:	Назва шаблону:
+	Comments:	Коментарі:
+	 (unavailable)	 (недоступно)
+	Decoders	Декодери
+	Containers	Контейнери
+	Export formats	Формати експорту
+	Match {n} of {total}	Збігів: {n} з {total}
+	Saved template {path}	Шаблон збережено: {path}
+	Scene Edit Detection: analysing in the background (see Progress)	Виявлення зміни сцен: аналіз у фоновому режимі (див. «Перебіг»)
+	Delete Search Bin	Видалити контейнер пошуку
+	 (removed from {list})	 (вилучено з {list})
+	{key} can't be used as a shortcut	{key} не можна використати як скорочення
+	Keyboard Shortcuts	Клавіатурні скорочення
+	{active} (modified)	{active} (змінено)
+	Loaded “{name}”	Завантажено «{name}»
+	My Shortcuts	Мої скорочення
+	Deleted preset “{active}”	Пресет «{active}» видалено
+	Export…	Експорт…
+	Exported to {path}	Експортовано до {path}
+	Export: no file chosen (agents: shortcuts.export {path})	Експорт: файл не вибрано (агенти: shortcuts.export {path})
+	Imported “{name}”	Імпортовано «{name}»
+	Import: no file chosen (agents: shortcuts.import {path})	Імпорт: файл не вибрано (агенти: shortcuts.import {path})
+	Keyboard: US (macOS)	Клавіатура: US (macOS)
+	Keyboard: US	Клавіатура: US
+	Save preset as:	Зберегти пресет як:
+	Commands:	Команди:
+	{panel} Panel	Панель {panel}
+	Application shortcuts work whatever panel has focus	Скорочення застосунку працюють, яка б панель не була у фокусі
+	Panel shortcuts override application shortcuts while that panel has focus	Скорочення панелі перевизначають скорочення застосунку, доки панель у фокусі
+	Modifier held / selected	Модифікатор утримується / вибраний
+	Search commands or keys	Пошук команд або клавіш
+	Selected: {command}	Вибрано: {command}
+	Command	Команда
+	Shortcut	Скорочення
+	Type a shortcut… (Esc cancels)	Натисніть скорочення… (Esc скасовує)
+	Add another shortcut	Додати ще одне скорочення
+	No matching commands	Немає відповідних команд
+	Key:	Клавіша:
+	Modifiers	Модифікатори
+	Nothing is assigned to this key	До цієї клавіші нічого не призначено
+	Click a key on the keyboard to see its shortcuts	Клацніть клавішу на клавіатурі, щоб побачити її скорочення
+	Assign {key} to {command}	Призначити {key} для {command}
+	Conflict: {key} is assigned to {commands} ({ctx})	Конфлікт: {key} призначено для {commands} ({ctx})
+	 and 	 і 
+	Click a command's Shortcut cell and press keys to assign it; + adds another shortcut.	Клацніть клітинку «Скорочення» команди та натисніть клавіші, щоб призначити скорочення; «+» додає ще одне.
+	Cleared {n} shortcut(s) of {command}	Скинуто скорочень: {n} у команди {command}
+	No export preset named `{name}`	Немає пресету експорту з назвою `{name}`
+	Open a sequence to export	Відкрийте секвенцію для експорту
+	Destinations	Призначення
+	Media File	Медіафайл
+	Queue ({n})	Черга ({n})
+	Send exports here with Send to Queue, then start the queue.	Надсилайте експорт сюди через «Надіслати в чергу», потім запустіть чергу.
+	Ready	Готово
+	Encoding {n}%	Кодування {n}%
+	Start Queue	Запустити чергу
+	Stop	Зупинити
+	Clear Finished	Очистити завершені
+	Not supported by Lantern Film's encoders yet	Кодувальники Lantern Film поки цього не підтримують
+	Sequence name	Назва секвенції
+	Folder	Тека
+	Preset	Пресет
+	More presets…	Більше пресетів…
+	Multiplexer	Мультиплексор
+	The sequence has no caption track.	У секвенції немає доріжки субтитрів.
+	Export Options	Параметри експорту
+	Burn Captions Into Video	Вшити субтитри у відео
+	Create Sidecar File	Створити супровідний файл
+	File Format	Формат файлу
+	SubRip Subtitle (.srt)	Субтитри SubRip (.srt)
+	WebVTT (.vtt)	Субтитри WebVTT (.vtt)
+	Title	Назва
+	Creator	Автор
+	Copyright	Авторські права
+	Image	Зображення
+	Frame Size	Розмір кадру
+	Match Source	Відповідність джерелу
+	Field Order	Порядок полів
+	Aspect	Співвідношення сторін
+	Profile	Профіль
+	Bitrate Encoding	Кодування бітрейту
+	Target Bitrate	Цільовий бітрейт
+	Adaptive ({bpp} bits per pixel)	Адаптивний ({bpp} біт на піксель)
+	Maximum Bitrate	Максимальний бітрейт
+	Quality (CRF)	Якість (CRF)
+	Key Frame Distance	Відстань між ключовими кадрами
+	Quality	Якість
+	Render at Maximum Depth	Рендерити на максимальній глибині
+	Use Maximum Render Quality	Використовувати максимальну якість рендерингу
+	Export Audio	Експортувати звук
+	Audio Format	Формат аудіо
+	Uncompressed (PCM)	Без стиснення (PCM)
+	Match Source ({seq_sr} Hz)	Відповідність джерелу ({seq_sr} Гц)
+	Channels	Канали
+	Audio Bitrate	Бітрейт аудіо
+	Sample Size	Розрядність
+	16 bit	16 біт
+	24 bit	24 біти
+	32 bit	32 біти
+	32 bit float	32 біти з плаваючою комою
+	FLAC stores whole-number samples only	FLAC зберігає лише цілочислові відліки
+	MXF export writes integer PCM only	Експорт MXF записує лише цілочисловий PCM
+	Size / Opacity	Розмір / непрозорість
+	Image Overlay	Накладання зображення
+	PNG or JPEG file	Файл PNG або JPEG
+	Name Overlay	Накладання назви
+	Timecode Overlay	Накладання таймкоду
+	Luma Min / Max	Мін. / макс. яскравості
+	Loudness Normalization	Нормалізація гучності
+	True Peak Limit	Обмеження істинного піку
+	Audio only	Лише звук
+	Scaling	Масштабування
+	Scale To Fit	Вписати в розмір
+	Scale To Fill	Масштабувати до заповнення
+	Stretch To Fill	Розтягнути до заповнення
+	Summary	Підсумок
+	Sequence, {w}x{h}, {fps} fps, {rate} Hz	Секвенція, {w}x{h}, {fps} кадр/с, {rate} Гц
+	Estimated file size: {size}	Орієнтовний розмір файлу: {size}
+	Send to Queue	Надіслати в чергу
+	Exporting {path}	Триває експорт: {path}
+	Added to the export queue	Додано до черги експорту
+	Preset Manager	Диспетчер пресетів
+	Search presets	Пошук пресетів
+	Favorites only	Лише вибране
+	Show in the Preset menu	Показувати в меню пресетів
+	User	Користувач
+	Save current settings as:	Зберегти поточні налаштування як:
+	Export presets	Пресети експорту
+	Import: no file chosen (agents: export.presets.import {path})	Імпорт пресетів експорту: файл не вибрано (агенти: export.presets.import {path})
+	Export: no file chosen (agents: export.presets.export {path, names})	Експорт: файл не вибрано (агенти: export.presets.export {path, names})
+	Quick Export: open a sequence first	Швидкий експорт: спершу відкрийте секвенцію
+	File Name & Location	Назва файлу та розташування
+	Quick Export: {path}	Швидкий експорт: {path}
+	Graphics problem: switched to software compositing	Проблема з графікою: переключено на програмну композицію
+	GPU acceleration is unavailable; preview renders on the CPU	Прискорення GPU недоступне; попередній перегляд обчислюється на CPU
+	Exporting	Триває експорт
+	Click to select, or click in empty space and drag to marquee select. Use Shift, Opt, and Cmd for other options.	Клацніть, щоб вибрати, або клацніть на порожньому місці й перетягніть, щоб виділити рамкою. Shift, Opt і Cmd дають додаткові можливості.
+	Click to select all clips to the right in all tracks. Shift-click for a single track.	Клацніть, щоб виділити всі кліпи праворуч на всіх доріжках. Shift+клац — лише для однієї доріжки.
+	Click to select all clips to the left in all tracks. Shift-click for a single track.	Клацніть, щоб виділити всі кліпи ліворуч на всіх доріжках. Shift+клац — лише для однієї доріжки.
+	Drag an edit point to ripple trim; later clips move to keep the gap closed.	Перетягніть точку монтажу для підрізання зі зсувом; наступні кліпи зсуваються, щоб проміжок залишився закритим.
+	Drag an edit point to roll it: the out of one clip and the in of the next move together.	Перетягніть точку монтажу, щоб прокрутити її: вихід одного кліпу та вхід наступного зміщуються разом.
+	Drag an edge to change the clip's speed so it fills the new duration.	Перетягніть край, щоб кліп змінив швидкість і заповнив нову тривалість.
+	Drag the edge of a music clip to remix it to the new duration at musically matching beats.	Перетягніть край музичного кліпу, щоб ремікшувати його під нову тривалість за музично відповідними долями.
+	Click to split a clip. Shift-click to split all tracks.	Клацніть, щоб розділити кліп. Shift+клац розділяє всі доріжки.
+	Drag a clip to slip its source in/out without moving it.	Перетягніть кліп, щоб зсунути його вхід/вихід у джерелі, не переміщуючи сам кліп.
+	Drag a clip to slide it between its neighbours.	Перетягніть кліп, щоб пересунути його між сусідніми кліпами.
+	Drag to scroll the timeline.	Перетягніть, щоб прокрутити часову шкалу.
+	Click to zoom in; Opt-click to zoom out.	Клацніть, щоб збільшити масштаб; Opt+клац — щоб зменшити.
+	Lantern Film hit an error	У Lantern Film сталася помилка
+	Details: {path}	Докладніше: {path}
+	Opened {url}	Відкрито {url}
+	(empty)	(порожньо)
+	Step Back 1 Frame	Назад на 1 кадр
+	Step Forward 1 Frame	Вперед на 1 кадр
+	Match Playhead	Поєднати з курсором
+	Gang to Program	Зв'язати з програмою
+	AAC Audio	Аудіо AAC
+	AAC Audio 48 kHz 320 kbps	Аудіо AAC 48 кГц 320 кбіт/с
+	MPEG-4 audio (.m4a), stereo 48 kHz AAC-LC at 320 kbps	Аудіо MPEG-4 (.m4a), стерео 48 кГц AAC-LC, 320 кбіт/с
+	AIFF 48 kHz 16-bit	AIFF 48 кГц 16 біт
+	AIFF, stereo 48 kHz 16-bit PCM	AIFF, стерео 48 кГц, 16-бітний PCM
+	FLAC 48 kHz 24-bit	FLAC 48 кГц 24 біти
+	FLAC, stereo 48 kHz 24-bit, lossless	FLAC, стерео 48 кГц 24 біти, без втрат
+	FLAC (lossless)	FLAC (без втрат)
+	Compression Level	Рівень стиснення
+	0 fastest, 8 smallest	0 — найшвидше, 8 — найменший розмір
+	APV 422-10	APV 422, 10 біт
+	APV 422-12	APV 422, 12 біт
+	Anamorphic 2:1 (2.0)	Анаморфний 2:1 (2.0)
+	Animated GIF	Анімований GIF
+	Animated GIF 640×360	Анімований GIF 640×360
+	Apple ProRes	Apple ProRes
+	Apple ProRes 422	Apple ProRes 422
+	Apple ProRes 422 HQ	Apple ProRes 422 HQ
+	Apple ProRes 422 LT	Apple ProRes 422 LT
+	Apple ProRes 422 Proxy	Apple ProRes 422 Proxy
+	Apple ProRes 4444	Apple ProRes 4444
+	Apple ProRes 4444 with Alpha	Apple ProRes 4444 з альфа-каналом
+	Apple ProRes 4444 XQ	Apple ProRes 4444 XQ
+	Application	Застосунок
+	Apply Guide Template	Застосувати шаблон напрямних
+	Auto Save Now	Автозбереження зараз
+	Auto-Match Loudness	Автоузгодження гучності
+	Avid DNxHR	Avid DNxHR
+	Avid DNxHR HQ	Avid DNxHR HQ
+	Avid DNxHR LB	Avid DNxHR LB
+	Avid DNxHR SQ	Avid DNxHR SQ
+	Avid-style OP-Atom: DNxHR HQ picture file plus one 24-bit 48 kHz PCM file per channel (_A1, _A2…)	OP-Atom у стилі Avid: файл зображення DNxHR HQ і по одному файлу PCM 24 біти, 48 кГц на канал (_A1, _A2…)
+	BMP Sequence	Послідовність BMP
+	Baseline	Базовий
+	Begin Text Editing for a Graphic Layer	Почати редагування тексту графічного шару
+	Begins With	Починається з
+	Blur In	Поява з розмиттям
+	Blur Out	Зникнення з розмиттям
+	Brightens inside a feathered circular mask	Освітлює всередині круглої маски з розтушовуванням
+	Broadcast	Мовлення
+	Cancel Dynamic Trim	Скасувати динамічне підрізання
+	Cancel Queued Export	Скасувати експорт із черги
+	Center Left	По центру ліворуч
+	Center Right	По центру праворуч
+	Center align text	Вирівняти текст по центру
+	Change Mask	Змінити маску
+	Clear All Events	Очистити всі події
+	Clear Edit Point Selection	Очистити виділення точок монтажу
+	Clear Finished Exports	Очистити завершені експорти
+	Clear Poster Frame	Очистити постерний кадр
+	Close Bin	Закрити контейнер
+	Close Sequence	Закрити секвенцію
+	Contains	Містить
+	Cut to Camera 1	Перемкнутися на камеру 1
+	Cut to Camera 2	Перемкнутися на камеру 2
+	Cut to Camera 3	Перемкнутися на камеру 3
+	Cut to Camera 4	Перемкнутися на камеру 4
+	Cut to Camera 5	Перемкнутися на камеру 5
+	Cut to Camera 6	Перемкнутися на камеру 6
+	Cut to Camera 7	Перемкнутися на камеру 7
+	Cut to Camera 8	Перемкнутися на камеру 8
+	Cut to Camera 9	Перемкнутися на камеру 9
+	D1/DV NTSC (0.9091)	D1/DV NTSC (0,9091)
+	D1/DV PAL (1.0940)	D1/DV PAL (1,0940)
+	DVCPRO HD (1.5)	DVCPRO HD (1,5)
+	Darkens outside a feathered oval mask	Затемнює ззовні овальної маски з розтушовуванням
+	Decrease Audio Tracks Height	Зменшити висоту аудіодоріжок
+	Decrease Clip Volume	Зменшити гучність кліпу
+	Decrease Clip Volume Many	Значно зменшити гучність кліпу
+	Decrease Font Size by Five Units	Зменшити розмір шрифту на п'ять одиниць
+	Decrease Font Size by One Unit	Зменшити розмір шрифту на одну одиницю
+	Decrease Leading by Five Units	Зменшити міжрядковий інтервал на п'ять одиниць
+	Decrease Leading by One Unit	Зменшити міжрядковий інтервал на одну одиницю
+	Decrease Video Tracks Height	Зменшити висоту відеодоріжок
+	Delete Captions	Видалити субтитри
+	Delete Graphic Layer	Видалити графічний шар
+	Delete Guide Template	Видалити шаблон напрямних
+	Delete Media Cache Files	Видалити файли кешу медіа
+	Discard Unsaved Changes	Відхилити незбережені зміни
+	Does Not Contain	Не містить
+	Download Speech Model	Завантажити модель розпізнавання мовлення
+	Dynamic Trim Stop	Зупинити динамічне підрізання
+	Edit Caption Text	Редагувати текст субтитру
+	Ellipse Tool	Еліпс
+	Ends With	Закінчується на
+	Entire Source	Усе джерело
+	EssentialSound	EssentialSound
+	Export Frame	Експортувати кадр
+	Extend Next Edit To Playhead	Розширити наступну точку монтажу до курсора відтворення
+	Extend Previous Edit To Playhead	Розширити попередню точку монтажу до курсора відтворення
+	Extend Selected Edit to Playhead	Розширити вибрану точку монтажу до курсора відтворення
+	Extend Selection Down	Розширити виділення вниз
+	Extend Selection Left	Розширити виділення ліворуч
+	Extend Selection Right	Розширити виділення праворуч
+	Extend Selection Up	Розширити виділення вгору
+	Fade In	Плавна поява
+	Gaussian Blur from 0 to 60 over the last second	Розмиття за Гауссом від 0 до 60 за останню секунду
+	Gaussian Blur from 60 to 0 over the first second	Розмиття за Гауссом від 60 до 0 за першу секунду
+	Generate Ducking Keyframes	Створити ключові кадри приглушення
+	Go to Next Edit Point	Перейти до наступної точки монтажу
+	Go to Next Edit Point on Any Track	Перейти до наступної точки монтажу на будь-якій доріжці
+	Go to Previous Edit Point	Перейти до попередньої точки монтажу
+	Go to Previous Edit Point on Any Track	Перейти до попередньої точки монтажу на будь-якій доріжці
+	Go to Selected Clip End	Перейти до кінця вибраного кліпу
+	Go to Selected Clip Start	Перейти до початку вибраного кліпу
+	Go to Sequence End	Перейти до кінця секвенції
+	Go to Sequence Start	Перейти до початку секвенції
+	H.264 1920×1080 for video sharing sites, VBR 1 pass, 16 Mbps	H.264 1920×1080 для відеосайтів, VBR, 1 прохід, 16 Мбіт/с
+	H.264 1920×1080, VBR 1 pass, 20 Mbps target, AAC 320 kbps	H.264 1920×1080, VBR, 1 прохід, цільовий бітрейт 20 Мбіт/с, AAC 320 кбіт/с
+	H.264 1920×1080, VBR 2 pass, 18 Mbps	H.264 1920×1080, VBR, 2 проходи, 18 Мбіт/с
+	H.264 3840×2160 for video sharing sites, VBR 1 pass, 45 Mbps	H.264 3840×2160 для відеосайтів, VBR, 1 прохід, 45 Мбіт/с
+	H.264 3840×2160, VBR 1 pass, 60 Mbps target, AAC 320 kbps	H.264 3840×2160, VBR, 1 прохід, цільовий бітрейт 60 Мбіт/с, AAC 320 кбіт/с
+	H.264 3840×2160, VBR 2 pass, 50 Mbps	H.264 3840×2160, VBR, 2 проходи, 50 Мбіт/с
+	H.264 9:16 portrait for short-form social video, scaled to fill, 12 Mbps	H.264 9:16, вертикальне відео для соцмереж, із заповненням кадру, 12 Мбіт/с
+	H.264 at the sequence's frame size and rate; 0.05 bits per pixel	H.264 у розмірі кадру й з частотою кадрів секвенції; 0,05 біта на піксель
+	H.264 at the sequence's frame size and rate; 0.1 bits per pixel	H.264 у розмірі кадру й з частотою кадрів секвенції; 0,1 біта на піксель
+	H.264 at the sequence's frame size and rate; bitrate adapts to the frame size (0.2 bits per pixel)	H.264 у розмірі кадру й з частотою кадрів секвенції; бітрейт підлаштовується під розмір кадру (0,2 біта на піксель)
+	HD Anamorphic 1080 (1.333)	HD-анаморфний 1080 (1,333)
+	Hand Tool	Рука
+	High Quality 1080p HD	Висока якість 1080p HD
+	High Quality 2160p 4K	Висока якість 2160p 4K
+	Image Sequence	Послідовність зображень
+	Increase Audio Tracks Height	Збільшити висоту аудіодоріжок
+	Increase Clip Volume	Збільшити гучність кліпу
+	Increase Clip Volume Many	Сильно збільшити гучність кліпу
+	Increase Font Size by Five Units	Збільшити розмір шрифту на п’ять одиниць
+	Increase Font Size by One Unit	Збільшити розмір шрифту на одну одиницю
+	Increase Leading by Five Units	Збільшити міжрядковий інтервал на п’ять одиниць
+	Increase Leading by One Unit	Збільшити міжрядковий інтервал на одну одиницю
+	Increase Video Tracks Height	Збільшити висоту відеодоріжок
+	Large blocks resolving to the picture over the first second	Великі блоки, що складаються в зображення протягом першої секунди
+	Left align text	Вирівняти текст за лівим краєм
+	Looping GIF, 640×360 at 15 fps	Циклічний GIF, 640×360, 15 кадр/с
+	Lower First	Нижнє першим
+	MXF OP-Atom	MXF OP-Atom (контейнер Avid)
+	MXF OP-Atom DNxHR (Avid)	MXF OP-Atom DNxHR (Avid)
+	MXF OP1a	MXF OP1a (один файл)
+	MXF OP1a DNxHR HQ	MXF OP1a DNxHR HQ (Avid)
+	MXF OP1a H.264	MXF OP1a H.264 (один файл)
+	MXF OP1a ProRes 422 HQ	MXF OP1a ProRes 422 HQ (Apple)
+	MXF OP1a, DNxHR HQ (8-bit 4:2:2), 24-bit 48 kHz PCM, start timecode	MXF OP1a, DNxHR HQ (8 біт, 4:2:2), PCM 24 біти, 48 кГц, початковий таймкод
+	MXF OP1a, H.264 High long GOP (0.3 bits per pixel), 24-bit 48 kHz PCM	MXF OP1a, H.264 High, довгий GOP (0,3 біта на піксель), PCM 24 біти, 48 кГц
+	MXF OP1a, ProRes 422 HQ, 24-bit 48 kHz PCM, start timecode	MXF OP1a, ProRes 422 HQ, PCM 24 біти, 48 кГц, початковий таймкод
+	Main	Основний
+	Mark In (Hover Scrub)	Позначити вхід (протяжка при наведенні)
+	Mark Out (Hover Scrub)	Позначити вихід (протяжка при наведенні)
+	Masks	Маски
+	Match Source – Adaptive High Bitrate	Відповідність джерелу — адаптивний високий бітрейт
+	Match Source – Adaptive Low Bitrate	Відповідність джерелу — адаптивний низький бітрейт
+	Match Source – Adaptive Medium Bitrate	Відповідність джерелу — адаптивний середній бітрейт
+	Matches	Збігається
+	Maximize or Restore Active Frame	Розгорнути або відновити активну панель
+	Maximize or Restore Frame Under Cursor	Розгорнути або відновити панель під курсором
+	Media Browser Settings	Налаштування медіабраузера
+	MediaBrowser	Медіабраузер
+	MediaCache	Медіакеш
+	Merge Captions	Об’єднати субтитри
+	Mixer	Мікшер
+	Mosaic In	Поява мозаїкою
+	Move All Audio Targets Down	Перемістити всі цільові аудіодоріжки вниз
+	Move All Audio Targets Up	Перемістити всі цільові аудіодоріжки вгору
+	Move All Video Targets Down	Перемістити всі цільові відеодоріжки вниз
+	Move All Video Targets Up	Перемістити всі цільові відеодоріжки вгору
+	Move Selection Down	Перемістити виділення вниз
+	Move Selection End	Перемістити виділення в кінець
+	Move Selection Home	Перемістити виділення на початок
+	Move Selection Left	Перемістити виділення ліворуч
+	Move Selection Page Down	Перемістити виділення на сторінку вниз
+	Move Selection Page Up	Перемістити виділення на сторінку вгору
+	Move Selection Right	Перемістити виділення праворуч
+	Move Selection Up	Перемістити виділення вгору
+	Multi-Camera Record On/Off Toggle	Увімкнути/вимкнути запис мультикамери
+	Multicam	Мультикамера
+	Navigate to End of Segment	Перейти до кінця сегмента
+	Navigate to Next Line	Перейти до наступного рядка
+	Navigate to Next Word	Перейти до наступного слова
+	Navigate to Previous Line	Перейти до попереднього рядка
+	Navigate to Previous Word	Перейти до попереднього слова
+	Navigate to Start of Segment	Перейти до початку сегмента
+	Navigation	Навігація
+	Next Multi-Camera Page	Наступна сторінка мультикамери
+	Nudge Clip Selection Down	Зсунути виділення кліпів вниз
+	Nudge Clip Selection Left Five Frames	Зсунути виділення кліпів на п’ять кадрів ліворуч
+	Nudge Clip Selection Left One Frame	Зсунути виділення кліпів на один кадр ліворуч
+	Nudge Clip Selection Right Five Frames	Зсунути виділення кліпів на п’ять кадрів праворуч
+	Nudge Clip Selection Right One Frame	Зсунути виділення кліпів на один кадр праворуч
+	Nudge Clip Selection Up	Зсунути виділення кліпів вгору
+	Nudge Selected Object down by five	Зсунути вибраний об’єкт на п’ять пікселів вниз
+	Nudge Selected Object down by one	Зсунути вибраний об’єкт на один піксель вниз
+	Nudge Selected Object to left by five	Зсунути вибраний об’єкт на п’ять пікселів ліворуч
+	Nudge Selected Object to left by one	Зсунути вибраний об’єкт на один піксель ліворуч
+	Nudge Selected Object to right by five	Зсунути вибраний об’єкт на п’ять пікселів праворуч
+	Nudge Selected Object to right by one	Зсунути вибраний об’єкт на один піксель праворуч
+	Nudge Selected Object up by five	Зсунути вибраний об’єкт на п’ять пікселів вгору
+	Nudge Selected Object up by one	Зсунути вибраний об’єкт на один піксель вгору
+	Nudge Volume +1dB	Змінити гучність на +1 дБ
+	Nudge Volume +3dB	Змінити гучність на +3 дБ
+	Nudge Volume -1dB	Змінити гучність на -1 дБ
+	Nudge Volume -3dB	Змінити гучність на -3 дБ
+	Numbered BMP stills (24-bit)	Пронумеровані BMP-кадри (24 біти)
+	JPEG	JPEG
+	Targa	Targa (TGA)
+	DPX	DPX
+	JPEG Sequence	Послідовність JPEG
+	Targa Sequence	Послідовність Targa
+	DPX Sequence	Послідовність DPX
+	Numbered JPEG stills (quality 90)	Пронумеровані JPEG-кадри (якість 90)
+	Numbered Targa stills (24-bit, uncompressed)	Пронумеровані Targa-кадри (24 біти, без стиснення)
+	Numbered DPX stills (10-bit RGB)	Пронумеровані DPX-кадри (10 біт, RGB)
+	OpenEXR	OpenEXR (EXR)
+	OpenEXR Sequence	Послідовність OpenEXR
+	Numbered OpenEXR stills (half float, linear, uncompressed)	Пронумеровані OpenEXR-кадри (16 біт з рухомою комою, лінійні, без стиснення)
+	Numbered PNG stills at the sequence's frame size	Пронумеровані PNG-кадри розміром із кадр секвенції
+	Numbered TIFF stills (RGB, 8-bit)	Пронумеровані TIFF-кадри (RGB, 8 біт)
+	Opacity 0 → 100 % over the first second	Непрозорість 0 → 100 % за першу секунду
+	Opacity 100 → 0 % over the last second	Непрозорість 100 → 0 % за останню секунду
+	Open Bin	Відкрити контейнер
+	Open Search	Відкрити пошук
+	PNG	PNG
+	PNG Sequence	Послідовність PNG
+	Panel	Панель
+	Pen Tool	Перо
+	PiP 35% Upper Right	Картинка в картинці 35 %, праворуч угорі
+	Picture-in-picture: 35 % scale in the upper right	Картинка в картинці: масштаб 35 % праворуч угорі
+	Play Around	Відтворити навколо курсора
+	Play In to Out with Preroll/Postroll	Відтворити від входу до виходу з пререлом і постролом
+	Play from Playhead to Out Point	Відтворити від курсора відтворення до точки виходу
+	Play/Stop	Відтворити/зупинити
+	Previous Multi-Camera Page	Попередня сторінка мультикамери
+	Progressive	Прогресивний
+	ProjectPanel	Панель проєкту
+	QuickTime (Motion JPEG)	QuickTime (покадровий JPEG)
+	QuickTime, APV 422-10 (10-bit 4:2:2), 24-bit 48 kHz PCM	QuickTime, APV 422-10 (10 біт, 4:2:2), PCM 24 біти, 48 кГц
+	QuickTime, APV 422-12 (12-bit 4:2:2), 24-bit 48 kHz PCM	QuickTime, APV 422-12 (12 біт, 4:2:2), PCM 24 біти, 48 кГц
+	QuickTime, DNxHR HQ (8-bit 4:2:2), 24-bit 48 kHz PCM	QuickTime, DNxHR HQ (8 біт, 4:2:2), PCM 24 біти, 48 кГц
+	QuickTime, DNxHR LB (8-bit 4:2:2), 24-bit 48 kHz PCM	QuickTime, DNxHR LB (8 біт, 4:2:2), PCM 24 біти, 48 кГц
+	QuickTime, DNxHR SQ (8-bit 4:2:2), 24-bit 48 kHz PCM	QuickTime, DNxHR SQ (8 біт, 4:2:2), PCM 24 біти, 48 кГц
+	QuickTime, ProRes 422 HQ, 24-bit 48 kHz PCM	QuickTime, ProRes 422 HQ, PCM 24 біти, 48 кГц
+	QuickTime, ProRes 422 LT, 24-bit 48 kHz PCM	QuickTime, ProRes 422 LT, PCM 24 біти, 48 кГц
+	QuickTime, ProRes 422 Proxy, 24-bit 48 kHz PCM	QuickTime, ProRes 422 Proxy, PCM 24 біти, 48 кГц
+	QuickTime, ProRes 4444 (4:4:4), 24-bit 48 kHz PCM	QuickTime, ProRes 4444 (4:4:4), PCM 24 біти, 48 кГц
+	QuickTime, ProRes 4444 (4:4:4) with alpha channel, 24-bit 48 kHz PCM	QuickTime, ProRes 4444 (4:4:4) з альфа-каналом, PCM 24 біти, 48 кГц
+	QuickTime, ProRes 4444 XQ (4:4:4), 24-bit 48 kHz PCM	QuickTime, ProRes 4444 XQ (4:4:4), PCM 24 біти, 48 кГц
+	QuickTime, ProRes 422, 24-bit 48 kHz PCM	QuickTime, ProRes 422, PCM 24 біти, 48 кГц
+	Quit Lantern Film	Вийти з Lantern Film
+	Rate Stretch Tool	Розтягування швидкості
+	Razor Tool	Лезо
+	Rectangle Tool	Прямокутник
+	Remix Tool	Ремікс
+	Right align text	Вирівняти текст за правим краєм
+	Ripple Edit Tool	Зсув
+	Ripple Trim Next Edit to Playhead	Підрізання зі зсувом наступної точки монтажу до курсора відтворення
+	Ripple Trim Previous Edit to Playhead	Підрізання зі зсувом попередньої точки монтажу до курсора відтворення
+	Rolling Edit Tool	Прокрутка
+	Select Camera 1	Вибрати камеру 1
+	Select Camera 2	Вибрати камеру 2
+	Select Camera 3	Вибрати камеру 3
+	Select Camera 4	Вибрати камеру 4
+	Select Camera 5	Вибрати камеру 5
+	Select Camera 6	Вибрати камеру 6
+	Select Camera 7	Вибрати камеру 7
+	Select Camera 8	Вибрати камеру 8
+	Select Camera 9	Вибрати камеру 9
+	Select Clip at Playhead	Вибрати кліп у позиції курсора відтворення
+	Select Find Box	Вибрати поле пошуку
+	Select Next Clip	Вибрати наступний кліп
+	Select Next Panel	Вибрати наступну панель
+	Select Previous Clip	Вибрати попередній кліп
+	Select Previous Panel	Вибрати попередню панель
+	Select to Next Line	Виділити до наступного рядка
+	Select to Next Word	Виділити до наступного слова
+	Select to Previous Line	Виділити до попереднього рядка
+	Select to Previous Word	Виділити до попереднього слова
+	Select to Segment End	Виділити до кінця сегмента
+	Select to Segment Start	Виділити до початку сегмента
+	Selection Tool	Виділення
+	Set Comparison Reference	Задати еталон для порівняння
+	Set Creative Look	Задати творчий вигляд
+	Set Input LUT	Задати вхідну LUT
+	Set Project Panel View	Задати вигляд панелі проєкту
+	Show Next Screen	Показати наступний екран
+	Show Previous Screen	Показати попередній екран
+	Show Program Transcript	Показати транскрипцію програми
+	Shuttle Left	Перемотування ліворуч
+	Shuttle Right	Перемотування праворуч
+	Shuttle Slow Left	Повільне перемотування ліворуч
+	Shuttle Slow Right	Повільне перемотування праворуч
+	Shuttle Stop	Зупинити перемотування
+	Slide Clip Selection Left Five Frames	Зсув виділення кліпів на п’ять кадрів ліворуч
+	Slide Clip Selection Left One Frame	Зсув виділення кліпів на один кадр ліворуч
+	Slide Clip Selection Right Five Frames	Зсув виділення кліпів на п’ять кадрів праворуч
+	Slide Clip Selection Right One Frame	Зсув виділення кліпів на один кадр праворуч
+	Slide Tool	Зсув
+	Slip Clip Selection Left Five Frames	Ковзання виділення кліпів на п’ять кадрів ліворуч
+	Slip Clip Selection Left One Frame	Ковзання виділення кліпів на один кадр ліворуч
+	Slip Clip Selection Right Five Frames	Ковзання виділення кліпів на п’ять кадрів праворуч
+	Slip Clip Selection Right One Frame	Ковзання виділення кліпів на один кадр праворуч
+	Slip Tool	Ковзання
+	Social Vertical 1080×1920	Вертикальне для соцмереж 1080×1920
+	Soft Vignette	М’яка віньєтка
+	Source In/Out	Вхід/вихід джерела
+	Split Caption	Розділити субтитр
+	Square Pixels (1.0)	Квадратні пікселі (1,0)
+	Stack Clips	Скласти кліпи в стос
+	Start Export Queue	Запустити чергу експорту
+	Start Voice-over Recording	Почати запис закадрового голосу
+	Step Back Five Frames	Крок назад на п’ять кадрів
+	Step Back One Frame	Крок назад на один кадр
+	Step Forward Five Frames	Крок уперед на п’ять кадрів
+	Step Forward One Frame	Крок уперед на один кадр
+	Stop Export Queue	Зупинити чергу експорту
+	Stop Multi-Camera Recording	Зупинити запис мультикамери
+	Stop Voice-over Recording	Зупинити запис закадрового голосу
+	Sync Voice-over Capture	Синхронізувати запис закадрового голосу
+	TIFF	TIFF
+	TIFF Sequence	Послідовність TIFF
+	TextPanel	Панель тексту
+	Thumbnail Size Next	Наступний розмір мініатюр
+	Thumbnail Size Previous	Попередній розмір мініатюр
+	Toggle All Audio Targets	Перемкнути всі цільові аудіодоріжки
+	Toggle All Source Audio	Перемкнути весь звук джерела
+	Toggle All Source Video	Перемкнути все відео джерела
+	Toggle All Video Targets	Перемкнути всі цільові відеодоріжки
+	Toggle Audio During Scrubbing	Перемкнути звук під час прокрутки
+	Toggle Full Screen	Перемкнути повноекранний режим
+	Toggle Mute for All Targeted Audio Tracks	Перемкнути вимкнення звуку для всіх цільових аудіодоріжок
+	Toggle Solo for All Targeted Audio Tracks	Перемкнути соло для всіх цільових аудіодоріжок
+	Toggle Source/Program Monitor Focus	Перемкнути фокус між моніторами джерела й програми
+	Toggle Target Audio 1	Перемкнути цільову аудіодоріжку 1
+	Toggle Target Audio 2	Перемкнути цільову аудіодоріжку 2
+	Toggle Target Audio 3	Перемкнути цільову аудіодоріжку 3
+	Toggle Target Audio 4	Перемкнути цільову аудіодоріжку 4
+	Toggle Target Audio 5	Перемкнути цільову аудіодоріжку 5
+	Toggle Target Audio 6	Перемкнути цільову аудіодоріжку 6
+	Toggle Target Audio 7	Перемкнути цільову аудіодоріжку 7
+	Toggle Target Audio 8	Перемкнути цільову аудіодоріжку 8
+	Toggle Target Video 1	Перемкнути цільову відеодоріжку 1
+	Toggle Target Video 2	Перемкнути цільову відеодоріжку 2
+	Toggle Target Video 3	Перемкнути цільову відеодоріжку 3
+	Toggle Target Video 4	Перемкнути цільову відеодоріжку 4
+	Toggle Target Video 5	Перемкнути цільову відеодоріжку 5
+	Toggle Target Video 6	Перемкнути цільову відеодоріжку 6
+	Toggle Target Video 7	Перемкнути цільову відеодоріжку 7
+	Toggle Target Video 8	Перемкнути цільову відеодоріжку 8
+	Toggle Track Output for All Targeted Video Tracks	Перемкнути вивід усіх цільових відеодоріжок
+	Toggle Trim Type	Перемкнути тип підрізання
+	Toggle View	Перемкнути вигляд
+	Track Select Backward Tool	Вибір доріжки назад
+	Track Select Forward Tool	Вибір доріжки вперед
+	Track Selected Mask	Відстежувати вибрану маску
+	Trim Next Edit to Playhead	Підрізати наступну точку монтажу до курсора відтворення
+	Trim Previous Edit to Playhead	Підрізати попередню точку монтажу до курсора відтворення
+	Trimming	Підрізання
+	Type Tool	Текст
+	Unstack Clips	Розкласти кліпи зі стосу
+	Upper First	Верхнє першим
+	VBR, 1 pass	VBR, 1 прохід
+	VBR, 2 pass	VBR, 2 проходи
+	CRF (constant quality)	CRF (постійна якість)
+	Vimeo 1080p Full HD	Vimeo 1080p, Full HD
+	Vimeo 2160p 4K Ultra HD	Vimeo 2160p, 4K Ultra HD
+	Voice-over Record	Запис закадрового голосу
+	Voiceover	Закадровий голос
+	WAV, stereo 48 kHz 16-bit PCM	WAV, стерео, PCM 48 кГц, 16 біт
+	WAV, stereo 48 kHz 24-bit PCM	WAV, стерео, PCM 48 кГц, 24 біти
+	Warm Tint	Теплий відтінок
+	Warm highlights, brown shadows	Теплі світла, коричневі тіні
+	Waveform Audio	Waveform Audio (WAV)
+	Waveform Audio 48 kHz 16-bit	Waveform Audio, 48 кГц, 16 біт
+	Waveform Audio 48 kHz 24-bit	Waveform Audio, 48 кГц, 24 біти
+	Web & Social	Інтернет і соцмережі
+	Work Area	Робоча область
+	Write Automation	Записати автоматизацію
+	YouTube 1080p Full HD	YouTube 1080p, Full HD
+	YouTube 2160p 4K Ultra HD	YouTube 2160p, 4K Ultra HD
+	Zoom Program Monitor to 100%	Масштабувати монітор програми до 100 %
+	Zoom Program Monitor to Fit	Вписати монітор програми у вікно
+	Zoom Source Monitor to 100%	Масштабувати монітор джерела до 100 %
+	Zoom Source Monitor to Fit	Вписати монітор джерела у вікно
+	Zoom Tool	Масштаб
+	with:	з:
+	Interface Language	Мова інтерфейсу
+	System Language	Системна мова
+	Cinematic	Кінематографічний
+	Film Emulation	Імітація плівки
+	Technical	Технічний
+	Teal Shadows, Warm Skin	Бірюзові тіні, тепла шкіра
+	Night Exterior	Нічний екстер’єр
+	Golden Dusk	Золоті сутінки
+	Steel Blue	Сталевий синій
+	Hard Sun	Жорстке сонце
+	Faded Print	Вицвілий відбиток
+	Silver Retention	Збереження срібла
+	Cross Processed	Крос-процес
+	Warm Negative	Теплий негатив
+	Neutral Mono	Нейтральний монохром
+	Hard Mono	Жорсткий монохром
+	Sepia Tone	Тон сепії
+	Cold Mono	Холодний монохром
+	Lift Shadows	Підйом тіней
+	Protect Highlights	Захист світлих ділянок
+	Half Saturation	Насиченість 50 %
+	Boost Vibrance	Підвищення соковитості
+	Legal Range Squeeze	Стискання до допустимого діапазону
+	A boxed label with a round pointer; move the label and the pointer follows.	Підпис у рамці з круглим вказівником; під час переміщення підпису вказівник слідує за ним.
+	A rounded tag that fits its text, with a status dot.	Заокруглена мітка за розміром тексту з індикатором стану.
+	A title on a rounded card with a soft shadow.	Титр на заокругленій картці з м’якою тінню.
+	Accent Color	Акцентний колір
+	Bar Color	Колір смуги
+	Box Color	Колір рамки
+	Box Opacity	Непрозорість рамки
+	Callout – Pointer	Виноска — вказівник
+	Callout – Tag	Виноска — мітка
+	Callouts	Виноски
+	Credits	Фінальні титри
+	Dot Color	Колір точки
+	Heading	Заголовок
+	Large centred title, accent rule and subtitle.	Великий титр по центру, акцентна лінія та підзаголовок.
+	Lower Third – Rule	Нижня плашка — лінія
+	Lower Third – Slab	Нижня плашка — блок
+	Lower Thirds	Нижні плашки
+	Name Color	Колір імені
+	Name Size	Розмір імені
+	Name and role on a coloured slab that widens with the name.	Ім’я та посада на кольоровому блоці, що розширюється разом з іменем.
+	Name over a thin rule that always matches the name's width.	Ім’я над тонкою лінією, яка завжди збігається з ним за шириною.
+	Pointer Color	Колір вказівника
+	Role	Посада
+	Rule Color	Колір лінії
+	Show Dot	Показати точку
+	Show Role	Показати посаду
+	Slab Color	Колір блока
+	Tag Color	Колір мітки
+	Title Color	Колір титру
+	Title Size	Розмір титру
+	Title – Boxed	Титр — у рамці
+	Title – Centered	Титр — по центру
+	Titles	Титри
+	Select an item to preview it	Виберіть елемент для попереднього перегляду
+	End Credits	Фінальні титри
+	End Credits – Roll	Фінальні титри — прокручування
+	Ticker – Crawl	Рядок, що біжить — прокручування
+	Centred credits that roll up from below the frame and leave at the top.	Титри по центру, що піднімаються знизу кадру й виходять угорі.
+	A news-style line that crawls in from the right and leaves at the left.	Рядок у новинному стилі, що в’їжджає справа й виходить ліворуч.
+	out	вихід
+	in	вхід
+	The language changed but could not be saved: {e}	Мову змінено, але зберегти її не вдалося: {e}
+	no Chinese font is installed on this system; the interface stays in English	у системі не встановлено китайський шрифт; інтерфейс залишається англійською
+	no Korean font is installed on this system; the interface stays in English	у системі не встановлено корейський шрифт; інтерфейс залишається англійською
+	no Japanese font is installed on this system; the interface stays in English	у системі не встановлено японський шрифт; інтерфейс залишається англійською
+	Show	Показати
+	Sort	Сортування
+	Reverse the order	Зворотний порядок
+	Grab bag	Різне
+	Table	Таблиця
+	No contributor data was built into this copy.	У цю копію не вбудовано даних про учасників.
+	No model credits were built into this copy.	У цю копію не вбудовано згадок про моделі.
+	Company	Компанія
+	Model	Модель
+	Version	Версія
+	Commits	Коміти
+	% of all commits	% від усіх комітів
+	Lines +/−	Рядки +/−
+	Audio output failed: playing without sound (check Settings ▸ Audio Hardware)	Збій виведення звуку: відтворення без звуку (див. Налаштування ▸ Аудіообладнання)
+	Audio output is not responding: playing without sound (check Settings ▸ Audio Hardware)	Виведення звуку не відповідає: відтворення без звуку (див. Налаштування ▸ Аудіообладнання)
+	Clip Speed / Duration	Швидкість і тривалість кліпу
+	Speed:	Швидкість:
+	Reverse Speed	Зворотна швидкість
+	Ripple Edit, Shifting Trailing Clips	Зсув зі зміщенням наступних кліпів
+	About	Про програму
+	Contributors	Учасники
+	Models	Моделі
+	Main (8-bit)	Основний (8 біт)
+	Main 10 (10-bit, HDR)	Основний 10 (10 біт, HDR)
+	Main (8-bit; Main 10 for HDR sequences)	Основний (8 біт; Основний 10 для HDR-секвенцій)
+	Encoder	Кодувальник
+	Hardware (H.265 has no software encoder)	Апаратний (H.265 не має програмного кодувальника)
+	Hardware (AV1 has no software encoder)	Апаратний (AV1 не має програмного кодувальника)
+	Text Properties	Властивості тексту
+	Text Box Height	Висота текстового поля
+	Paragraph Text	Текст абзацу
+	Point Text	Точковий текст
+	Text Layer Type	Тип текстового шару
+	Text Styling	Стиль тексту
+	New Color Matte	Нова кольорова підкладка
+	Color Matte Color	Колір підкладки
+	Color:	Колір:
+	 · {time} left	 · залишилося {time}
+	Discard take	Відхилити дубль
+	Voice-over take discarded	Дубль закадрового голосу відхилено
+	Binary assets added	Двійкові ресурси додано
+	Binary assets removed	Двійкові ресурси вилучено
+	Deselect All Project Items	Скасувати виділення всіх елементів проєкту
+	Display name	Відображуване ім’я
+	First commit	Перший коміт
+	H.265 (HEVC)	H.265 (HEVC)
+	Last commit	Останній коміт
+	Line delta	Зміна кількості рядків
+	Lines added	Рядків додано
+	Lines deleted	Рядків видалено
+	Merged PRs	Об’єднані PR
+	Name (A–Z)	Ім’я (А–Я)
+	Real name	Справжнє ім’я
+	Select All Project Items	Виділити всі елементи проєкту
+	Username	Ім’я користувача
+	Vertical Type Tool	Інструмент вертикального тексту
+	Go to previous keyframe	Перейти до попереднього ключового кадру
+	Go to next keyframe	Перейти до наступного ключового кадру
+	Add keyframe	Додати ключовий кадр
+	Remove keyframe	Видалити ключовий кадр
+	Turn on animation and add keyframe	Увімкнути анімацію та додати ключовий кадр
+	Click to select, or click in empty space and drag to marquee select. Use Shift, Alt, and Ctrl for other options.	Клацніть для вибору або клацніть на порожньому місці й протягніть рамку виділення. Shift, Alt і Ctrl дають інші можливості.
+	Click to zoom in; Alt-click to zoom out.	Клацніть для збільшення; Alt+клацання — для зменшення.
+	Drag: move · Alt-click: smooth/corner · Ctrl-click: delete	Перетягування: переміщення · Alt+клацання: згладжування/кут · Ctrl+клацання: видалення
+	Drag inward to round the corners	Протягніть досередини, щоб заокруглити кути
+	Include Alpha Channel	Включити альфа-канал
+	Sequence Settings	Налаштування секвенції
+	Color Management	Керування кольором
+	VR Properties	Властивості VR
+	Editing Mode:	Режим монтажу:
+	Timebase:	База часу:
+	Frame Size:	Розмір кадру:
+	Pixel Aspect Ratio:	Співвідношення сторін пікселя:
+	Fields:	Поля:
+	Channel Format:	Формат каналів:
+	Number of Channels:	Кількість каналів:
+	Preview File Format:	Формат файлу попереднього перегляду:
+	Working Color Space:	Робочий колірний простір:
+	Projection:	Проєкція:
+	Layout:	Макет:
+	Captured View:	Зафіксований вигляд:
+	Video Previews	Відеопопередні перегляди
+	No Fields (Progressive Scan)	Без полів (прогресивна розгортка)
+	Custom ({ratio})	Власний ({ratio})
+	{rate} frames/second	{rate} кадр/с
+	{rate} fps Drop-Frame Timecode	{rate} кадр/с, тайм-код із пропуском кадрів
+	{rate} fps Non Drop-Frame Timecode	{rate} кадр/с, тайм-код без пропуску кадрів
+	{rate} fps Timecode	{rate} кадр/с, тайм-код
+	horizontal	горизонтальний
+	vertical	вертикальний
+	Scale motion effects proportionally when changing frame size	Масштабувати ефекти руху пропорційно під час зміни розміру кадру
+	Maximum Bit Depth	Максимальна глибина кольору
+	Maximum Render Quality	Максимальна якість рендерингу
+	Composite in Linear Color	Компонування в лінійному кольорі
+	Auto Tone Map Media (HDR and log into SDR)	Автоматичне відображення тонів медіа (HDR і лог у SDR)
+	Configure…	Налаштувати…
+	Not supported in Lantern Film yet	Lantern Film поки що не підтримує це
+	Lantern Film always composites in linear light	Lantern Film завжди компонує в лінійному світлі
+	Loop marked range	Цикл за позначеним діапазоном
+	Play Source	Відтворити джерело
+	Source Play/Stop	Відтворити/зупинити джерело
+	Stop Source	Зупинити джерело
+	New Sequence	Нова секвенція
+	Tracks	Доріжки
+	tracks	доріжок
+	Clear Transition	Очистити перехід
+	Set Transition Duration	Задати тривалість переходу
+	Active	Активний
+	Appearance Mode	Режим оформлення
+	Dark Theme	Темна тема
+	Light Theme	Світла тема
+	Sync with system	Синхронізувати із системою
+	UI Scale	Масштаб інтерфейсу
+	Auto (system)	Авто (за системою)
+	In	Вхід
+	Out	Вихід
+	Export Markers as CSV…	Експортувати маркери в CSV…
+	Fill Type	Тип заливки
+	Gradient Angle	Кут градієнта
+	Linear Gradient	Лінійний градієнт
+	Solid	Суцільний
+	GPU Rendering	Рендеринг на GPU
+	Composite on the GPU when available	Компонувати на GPU, коли це можливо
+	Text to Speech	Синтез мовлення
+	Edit Narration	Редагувати озвучення
+	Dock Panel	Пришвартувати панель
+	Undock Panel	Відшвартувати панель
+	Docking Action	Дія швартування
+	Resize floating panel	Змінити розмір плаваючої панелі
+	Get Project Notes	Отримати нотатки проєкту
+	Edit Project Notes	Редагувати нотатки проєкту
+	Notes for this project: to-dos, instructions, frame numbers… Saved with the project.	Нотатки для цього проєкту: завдання, інструкції, номери кадрів… Зберігаються разом із проєктом.
+	Use Effect Shutter Angle	Використовувати кут затвора ефекту
+	Appearance Settings…	Налаштування оформлення…
+	Add to favorites	Додати до обраного
+	Remove from favorites	Вилучити з обраного
+	Compression	Стиснення
+	ZIP (1 scan line)	ZIP (1 рядок сканування)
+	ZIP (16 scan lines)	ZIP (16 рядків сканування)
+	Safe graphics mode: {mode}	Безпечний графічний режим: {mode}
+	An earlier start failed with the default graphics. Updating the graphics driver usually fixes this.	Попередній запуск із типовою графікою завершився збоєм. Оновлення драйвера графіки зазвичай вирішує цю проблему.
+	Use Default Graphics	Використовувати типову графіку
+	The default graphics are used from the next start.	Типова графіка буде використовуватися з наступного запуску.
+	DirectX 12 only	Лише DirectX 12
+	software rendering	програмний рендеринг
+	integrated GPU	вбудований GPU
+	Label Color Presets	Пресети кольорів міток
+	{name} (Modified)	{name} (змінено)
+	Revert to the preset's colors and names	Повернути кольори та назви пресета
+	Import a preset file…	Імпортувати файл пресета…
+	Export the labels to a preset file…	Експортувати мітки у файл пресета…
+	Show the presets folder	Показати теку пресетів
+	Delete this preset	Видалити цей пресет
+	Opens in your web browser: {url}	Відкриється у браузері: {url}
+	Saves this session's log and shows it in your file manager.	Зберігає журнал цього сеансу й показує його у файловому менеджері.
+	Shows a report on this computer.	Показує звіт про цей комп’ютер.
+	Shows the version, community links and credits in a Lantern Film window.	Показує версію, посилання спільноти та список учасників у вікні Lantern Film.
+	Couldn't open your web browser	Не вдалося відкрити браузер
+	Open this address in your browser yourself:	Відкрийте цю адресу в браузері самостійно:
+	Reset Interface Zoom	Скинути масштаб інтерфейсу
+	1 frame ({seconds} s)	1 кадр ({seconds} с)
+	AV1 needs a hardware encoder; none was found on this machine, and Lantern Film has no software AV1 encoder yet.	Для AV1 потрібен апаратний кодувальник; на цьому комп’ютері його не знайдено, а програмного кодувальника AV1 у Lantern Film поки що немає.
+	Add Track	Додати доріжку
+	Audio Names	Імена аудіо
+	Audio output failed: playing without sound (check Settings > Audio Hardware)	Збій аудіовиходу: відтворення без звуку (перевірте Налаштування > Аудіообладнання)
+	Audio output is not responding: playing without sound (check Settings > Audio Hardware)	Аудіовихід не відповідає: відтворення без звуку (перевірте Налаштування > Аудіообладнання)
+	Caption Export Settings	Параметри експорту субтитрів
+	Center at Cut	Центрувати за розрізом
+	Change Sequence Settings	Змінити налаштування секвенції
+	Change the sequence to match the clip's settings?	Змінити секвенцію відповідно до параметрів кліпу?
+	Check for Updates…	Перевірити оновлення…
+	Checking for updates…	Перевірка оновлень…
+	Clear History	Очистити історію
+	Clip Mismatch Warning	Попередження про невідповідність кліпу
+	Clip: {settings}	Кліп: {settings}
+	Could not check for updates:\n{error}	Не вдалося перевірити оновлення:\n{error}
+	Custom Start	Власний початок
+	Delete Redoable Actions	Видалити дії, доступні для повторення
+	Delete Track	Видалити доріжку
+	Delete the dimmed actions after the current state? They cannot be redone.	Видалити затемнені дії після поточного стану? Їх не можна буде повторити.
+	Duration (frames):	Тривалість (у кадрах):
+	Duration: {tc}	Тривалість: {tc}
+	End at Cut	Кінець за розрізом
+	End: {tc}	Кінець: {tc}
+	Enter a positive duration within the supported speed range.	Введіть додатну тривалість у межах підтримуваного діапазону швидкостей.
+	Exported {path} as {format}, from its file extension	Експортовано {path} як {format} за розширенням файлу
+	Lantern Film Updates	Оновлення Lantern Film
+	Lantern Film {version} is currently the newest version available.	Lantern Film {version} — найновіша доступна версія.
+	H.265 (HEVC) needs a hardware encoder (NVENC on NVIDIA GPUs, VideoToolbox on macOS); none was found on this machine, and Lantern Film has no software H.265 encoder yet. Choose H.264 or ProRes instead.	Для H.265 (HEVC) потрібен апаратний кодувальник (NVENC на GPU NVIDIA, VideoToolbox на macOS); на цьому комп’ютері його не знайдено, а програмного кодувальника H.265 у Lantern Film поки що немає. Натомість виберіть H.264 або ProRes.
+	In:	Вхід:
+	Invalid duration: {error}	Недопустима тривалість: {error}
+	Keep Existing Settings	Зберегти наявні налаштування
+	Looks for a newer Lantern Film release and offers to update.	Шукає новіший випуск Lantern Film і пропонує оновитися.
+	Marker Color:	Колір маркера:
+	No matching text.	Збігів із текстом немає.
+	No text graphics in this sequence. Add text with the Type tool.	У цій секвенції немає текстової графіки. Додайте текст інструментом «Текст».
+	Open a sequence to search its graphics	Відкрийте секвенцію, щоб шукати в її графіці
+	Options:	Параметри:
+	Replace	Замінити
+	Replace File	Замінити файл
+	Responsive Design – Time remaps the graphic's layer keyframes; clip effects like Opacity and Motion keep media time	Адаптивний дизайн — час переназначає ключові кадри шарів графіки; ефекти кліпу, як-от «Непрозорість» і «Рух», зберігають час медіа
+	Select one clip (or a linked clip) in the Timeline, or one item in the Project panel, to rename	Виберіть один кліп (або пов’язаний кліп) на часовій шкалі чи один елемент у панелі проєкту, щоб перейменувати
+	Sequence: {settings}	Секвенція: {settings}
+	Set Work Area Bar In Point	Установити початок робочої області
+	Set Work Area Bar Out Point	Установити кінець робочої області
+	Set as Default Transition	Зробити переходом за замовчуванням
+	Show Audio Names	Показувати імена аудіо
+	Show Video Names	Показувати імена відео
+	Source In/Out is only 1 frame. Choose Entire Source to export the whole sequence.	Вхід/вихід джерела займає лише 1 кадр. Щоб експортувати всю секвенцію, виберіть «Усе джерело».
+	Start at Cut	Початок за розрізом
+	Start: {tc}	Старт: {tc}
+	Strikethrough	Закреслення
+	The control server is disabled: LANTERN_FILM_CONTROL_TOKEN must contain 64 random hex characters (see docs/control-protocol.md)	Сервер керування вимкнено: LANTERN_FILM_CONTROL_TOKEN має містити 64 випадкові шістнадцяткові символи (див. docs/control-protocol.md)
+	This clip does not match the sequence settings.	Цей кліп не відповідає налаштуванням секвенції.
+	Track Color	Колір доріжки
+	Transparency Grid	Сітка прозорості
+	Video Names	Імена відео
+	When enabled, GIF transparency is on/off: alpha below 128 is transparent; 128 and above is opaque.	Якщо ввімкнено, прозорість GIF працює як вкл/викл: альфа нижче 128 — прозоро; 128 і вище — непрозоро.
+	Work Area Bar	Смуга робочої області
+	{frames} frames ({seconds} s)	{frames} кадрів ({seconds} с)
+	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	«{name}» уже існує, тому нічого не експортовано. Щоб замінити його, виберіть цей файл у діалозі збереження.
+	“{file}” already exists in “{folder}”. Do you want to replace it?	«{file}» уже існує в «{folder}». Замінити його?
+	High 10	High 10
+	10-bit color	10-бітний колір
+	All Intra	Лише intra
+	Every frame a keyframe (edit-friendly, larger files)	Кожен кадр ключовий (зручно для монтажу, файли більші)
+	H.264 High 10 Master	H.264 High 10 Master
+	H.264 High 10 Intra	H.264 High 10 Intra
+	H.264 High 10 (10-bit 4:2:0) at the sequence's size, constant quality CRF 16, AAC 320 kbps; a 10-bit master	H.264 High 10 (10 біт 4:2:0) у розмірі секвенції, стала якість CRF 16, AAC 320 кбіт/с; 10-бітний мастер
+	H.264 High 10 Intra (10-bit 4:2:0, every frame a keyframe), CRF 12, AAC 320 kbps; an edit-friendly intermediate	H.264 High 10 Intra (10 біт 4:2:0, кожен кадр ключовий), CRF 12, AAC 320 кбіт/с; проміжний файл, зручний для монтажу

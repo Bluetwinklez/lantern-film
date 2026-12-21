@@ -966,3 +966,14 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
         assert_eq!(retired_feature_label(label), None, "{label}");
     }
 }
+
+/// The Ukrainian catalog covers (nearly) every string the Russian one does.
+#[test]
+fn ukrainian_catalog_covers_the_sources_of_the_russian_one() {
+    let (uk, _) = catalog::parse_entries(include_str!("uk.tsv"));
+    let (ru, _) = catalog::parse_entries(include_str!("ru.tsv"));
+    let have: std::collections::HashSet<(String, String)> = uk.iter().map(|(c, s, _)| (c.to_string(), s.to_string())).collect();
+    let wanted: Vec<_> = ru.iter().filter(|(_, s, _)| translatable(s)).collect();
+    let missing = wanted.iter().filter(|(c, s, _)| !have.contains(&(c.to_string(), s.to_string()))).count();
+    assert!(missing * 50 <= wanted.len(), "uk lacks {missing} of {} sources", wanted.len());
+}
