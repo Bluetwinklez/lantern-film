@@ -200,7 +200,7 @@ pub trait Services: Send + Sync {
     fn read_range(&self, path: &str, offset: u64, len: usize) -> std::io::Result<Vec<u8>> {
         let b = self.read_file(path)?;
         let a = (offset as usize).min(b.len());
-        Ok(b[a..(a + len).min(b.len())].to_vec())
+        Ok(b[a..a.saturating_add(len).min(b.len())].to_vec())
     }
     /// A random-access reader for a media file, so containers are opened without reading the
     /// whole file (web: `Blob` range reads). `None`: the host has none; media are read whole.

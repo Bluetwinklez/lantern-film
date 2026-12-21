@@ -68,7 +68,7 @@ fn nal_headers(sample: &[u8], length_size: usize) -> impl Iterator<Item = (u8, u
         }
         let len = sample[pos..pos + length_size].iter().fold(0usize, |a, &b| (a << 8) | b as usize);
         pos += length_size;
-        if len == 0 || pos + len > sample.len() {
+        if len == 0 || len > sample.len() - pos {
             return None;
         }
         let h = (sample[pos], if len > 1 { sample[pos + 1] } else { 0 });
@@ -1411,5 +1411,18 @@ mod config_fields_compat_tests {
         let mut hvcc = [0; 22];
         hvcc[21] = (3 << 3) | 2;
         assert_eq!(hvcc_length_size_and_tid(&hvcc), (3, Some(2)));
+    }
+}
+
+#[cfg(test)]
+mod nal_header_tests {
+    use super::nal_headers;
+
+    #[test]
+    fn a_unit_length_near_the_integer_limit_ends_the_walk_without_panicking() {
+        let sample = [0xff, 0xff, 0xff, 0xff, 0x65, 0x00];
+        assert_eq!(nal_headers(&sample, 4).count(), 0);
+        let good = [0, 0, 0, 2, 0x65, 0x88, 0, 0, 0, 1, 0x41];
+        assert_eq!(nal_headers(&good, 4).collect::<Vec<_>>(), vec![(0x65, 0x88), (0x41, 0)]);
     }
 }

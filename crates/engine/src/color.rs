@@ -86,7 +86,10 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
 }
 
 fn import_lut(s: &mut Session, path: &str, name: Option<&str>) -> Result<(String, Value)> {
-    let text = std::fs::read_to_string(path).map_err(|e| bad("lut.import", format!("{path}: {e}")))?;
+    // a regular file, read up to the limit and no further (a FIFO or device is refused)
+    let bytes = lantern_film_media::reader::read_regular_file_bounded(std::path::Path::new(path), lantern_film_project::MAX_LUT_TEXT_BYTES as u64)
+        .map_err(|e| bad("lut.import", format!("{path}: {e}")))?;
+    let text = String::from_utf8(bytes).map_err(|e| bad("lut.import", format!("{path}: not UTF-8 text: {e}")))?;
     if text.len() > lantern_film_project::MAX_LUT_TEXT_BYTES {
         return Err(bad("lut.import", format!("{path}: LUT source exceeds the {} byte limit", lantern_film_project::MAX_LUT_TEXT_BYTES)));
     }

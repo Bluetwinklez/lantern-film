@@ -6,6 +6,9 @@
 //! selection (`EditorState::caption_selection`) or the caption under the playhead. Caption tracks
 //! are addressed by id or `"C1"`, `"C2"`… (top first); the default is the first caption track.
 
+/// Largest caption or subtitle file imported (a very long film's captions are well under it).
+const MAX_CAPTION_FILE_BYTES: u64 = 64 << 20;
+
 use serde_json::{Value, json};
 
 use lantern_film_captions::{Document, Format};
@@ -635,7 +638,7 @@ pub fn commands() -> Vec<CommandSpec> {
         spec("captions.hideAll", "Hide All Caption Tracks", &["Sequence", "Captions"], None, "{}", has_caption_track, |s, _| show_all(s, false)),
         spec("captions.import", "Import Captions…", &[], None, r#"{"path":str,"name":str?,"language":str?}"#, always, |s, p| {
             let path = str_p(p, "path").ok_or_else(|| bad("captions.import", "need `path`"))?.to_string();
-            let bytes = s.services.read_file(&path).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+            let bytes = s.services.read_file_bounded(&path, MAX_CAPTION_FILE_BYTES).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
             let ext = std::path::Path::new(&path).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
             let format = lantern_film_captions::detect(&bytes, ext.as_deref()).ok_or_else(|| EngineError::Other(format!("{path}: not a caption file")))?;
             import(s, &path, &bytes, format, str_p(p, "name"), str_p(p, "language"))

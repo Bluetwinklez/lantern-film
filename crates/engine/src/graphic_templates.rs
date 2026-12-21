@@ -114,6 +114,9 @@ fn retire_legacy_twin(saved: &str) {
     }
 }
 
+/// Largest graphics template file read (templates can embed fonts).
+const MAX_TEMPLATE_BYTES: u64 = 64 << 20;
+
 const MOGRT: &str = "Choose a Lantern Film graphics template (.lfilmgt or .fcgt). The .mogrt format is unsupported.";
 
 /// Find a template by id, name (case-insensitive) or a graphics template path.
@@ -569,7 +572,7 @@ fn install_template(s: &mut Session, p: &Value) -> Result<Value> {
     if is_mogrt(&path) {
         return Err(EngineError::Other(MOGRT.into()));
     }
-    let b = s.services.read_file(&path).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    let b = s.services.read_file_bounded(&path, MAX_TEMPLATE_BYTES).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     let mut t = GraphicsTemplate::from_bytes(&b).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     if !t.id.starts_with("user:") {
         t.id = format!("user:{}", gtemplate::slug(&t.name));

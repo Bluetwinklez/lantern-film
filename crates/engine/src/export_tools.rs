@@ -1175,7 +1175,7 @@ fn presets_favorite(s: &mut Session, p: &Value) -> Result<Value> {
 fn presets_import(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "export.presets.import";
     let path = str_p(p, "path").ok_or_else(|| bad(cmd, "need `path`"))?;
-    let bytes = s.services.read_file(path).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    let bytes = s.services.read_file_bounded(path, 16 << 20).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     let f = parse_file(&bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     let mut names = Vec::new();
     let mut incoming = Vec::with_capacity(f.presets.len());
