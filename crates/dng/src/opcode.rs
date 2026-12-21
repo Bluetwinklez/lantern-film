@@ -152,7 +152,17 @@ fn run(op: &Opcode, img: &mut Image) -> Result<()> {
                     mask[y * w + x] = true;
                 }
             }
+            // Rectangles may overlap, so their summed area is capped: a crafted list of many
+            // picture-sized rectangles would otherwise cost list length times picture size.
+            let mut budget = (w * h).saturating_mul(4).max(4096);
             for [t, l, b, r] in rects.iter() {
+                let rows = (b as usize).min(h).saturating_sub((t as usize).min(h));
+                let cols = (r as usize).min(w).saturating_sub((l as usize).min(w));
+                let area = rows.saturating_mul(cols);
+                if area > budget {
+                    return Err(Error::Malformed("FixBadPixelsList rectangles cover more than the picture several times over".into()));
+                }
+                budget -= area;
                 for y in (t as usize).min(h)..(b as usize).min(h) {
                     for x in (l as usize).min(w)..(r as usize).min(w) {
                         mask[y * w + x] = true;
@@ -724,6 +734,13 @@ mod tests {
         let mut data = flat.clone();
         assert!(run1(5, u(&[7, 1, 0, 1, 1]), &mut data, w, h, 1).is_err());
         assert!(run1(5, u(&[0, u32::MAX, u32::MAX]), &mut data, w, h, 1).is_err());
+        // many picture-sized rectangles are refused by the area cap, not worked through
+        let mut big = vec![0.5f32; 100 * 100];
+        let mut params = vec![0, 0, 8];
+        for _ in 0..8 {
+            params.extend_from_slice(&[0, 0, 100, 100]);
+        }
+        assert!(matches!(run1(5, u(&params), &mut big, 100, 100, 1), Err(Error::Malformed(_))));
         // TrimBounds
         let mut data: Vec<f32> = (0..w * h * 3).map(|i| i as f32 / 200.0).collect();
         let (tw, th) = run1(6, u(&[1, 2, 4, 5]), &mut data, w, h, 3).unwrap();

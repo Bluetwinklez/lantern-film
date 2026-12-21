@@ -464,7 +464,7 @@ impl MkvSource {
                 let starts = audio_starts(&file, &bytes, i, rate);
                 let preroll = match t.codec {
                     Codec::Opus { .. } => {
-                        let container = (t.seek_pre_roll_ns as u128 * rate as u128).div_ceil(1_000_000_000) as i64;
+                        let container = clamped_pre_roll(t.seek_pre_roll_ns as u128, rate);
                         container.max(crate::audio::OPUS_PRE_ROLL as i64 * rate / 48_000)
                     }
                     _ => 0,
@@ -713,6 +713,26 @@ pub fn reader_opener(name: &str, head: &[u8], reader: &lantern_film_media::Share
         return None;
     }
     Some(MkvSource::open_reader(name, reader.clone()).map(|s| Arc::new(s) as SharedSource).map_err(Into::into))
+}
+
+/// A track header's seek pre-roll (ns) in sample frames at `rate`; a header can claim any value, so
+/// anything past five seconds of samples is cut to that.
+fn clamped_pre_roll(ns: u128, rate: i64) -> i64 {
+    let rate = rate.max(0) as u128;
+    ns.saturating_mul(rate).div_ceil(1_000_000_000).min(rate * 5) as i64
+}
+
+#[cfg(test)]
+mod pre_roll_tests {
+    use super::clamped_pre_roll;
+
+    #[test]
+    fn a_hostile_pre_roll_is_clamped() {
+        assert_eq!(clamped_pre_roll(80_000_000, 48_000), 3_840);
+        assert_eq!(clamped_pre_roll(u64::MAX as u128, 48_000), 240_000);
+        assert_eq!(clamped_pre_roll(u128::MAX, 48_000), 240_000);
+        assert_eq!(clamped_pre_roll(1_000_000_000, -1), 0);
+    }
 }
 
 #[cfg(test)]
