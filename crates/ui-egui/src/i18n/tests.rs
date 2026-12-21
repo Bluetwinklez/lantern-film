@@ -717,6 +717,8 @@ fn ukrainian_renders_with_bundled_fonts() {
         // Every character the translation itself brings must render. A symbol that the English
         // source of the same entry already shows (● ✔ ✖ ✓ → × − · ↔, as in every catalog) is the
         // app's own symbol, not something the translator added, so it is left to the English checks.
+        // NOT proven by the font setup: the `semibold` and `medium` families have no emoji fallback,
+        // so these symbols may be missing there; the English text has the same gap.
         uk.chars().filter(move |ch| !source.contains(*ch))
     })));
 }
