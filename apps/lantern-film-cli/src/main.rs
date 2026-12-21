@@ -460,7 +460,16 @@ async fn cli_run(a: &Args) {
     }
 }
 
+/// `--save` and `--save-as` only mean something for commands that edit the project; on the others
+/// they used to be ignored without a word (a script believed its file was written).
+fn reject_save_flags(a: &Args, command: &str) {
+    if a.flag("--save") || a.opt("--save-as").is_some() {
+        usage(format!("{command} does not edit the project, so --save and --save-as do not apply (use `exec` or `run`)"));
+    }
+}
+
 async fn cli_inspect(a: &Args) {
+    reject_save_flags(a, "inspect");
     let mut b = Backend::open(a);
     let what = a.pos(1).unwrap_or("all");
     let mut get = async |id: &str| b.exec(id, json!({})).await.unwrap_or_else(|e| fail(e));
@@ -480,14 +489,23 @@ async fn cli_import(a: &Args) {
     }
     let _lock = project_lock::for_save(a);
     let mut b = Backend::open(a);
+    let mut import_errors = false;
     match b.exec("file.import", json!({"paths": paths})).await {
-        Ok(v) => print(a, &v),
+        Ok(v) => {
+            // a file that could not be imported is reported in `errors`; the run still fails
+            import_errors = v.get("errors").and_then(Value::as_array).is_some_and(|e| !e.is_empty());
+            print(a, &v);
+        }
         Err(e) => fail(format!("import: {e}")),
     }
     b.finish(a).await;
+    if import_errors {
+        std::process::exit(1);
+    }
 }
 
 async fn cli_export(a: &Args) {
+    reject_save_flags(a, "export");
     if a.flag("--list-presets") {
         let mut b = Backend::open(a);
         let q = a.pos(1).map(|q| json!({"query": q})).unwrap_or(json!({}));
@@ -562,6 +580,7 @@ async fn cli_export(a: &Args) {
 }
 
 async fn cli_render(a: &Args) {
+    reject_save_flags(a, "render");
     if a.opt("--bridge").is_some() {
         usage("render is headless; with --bridge use the MCP `render_frame` tool or `exec` ui commands");
     }

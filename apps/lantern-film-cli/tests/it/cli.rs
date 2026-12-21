@@ -684,3 +684,15 @@ fn export_with_missing_media_fails_unless_allowed() {
     assert!(String::from_utf8_lossy(&render.stderr).contains("still.png"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn save_flags_are_refused_by_commands_that_do_not_edit() {
+    let target = std::env::temp_dir().join(format!("lantern-film-cli-nosave-{}.lfilm", std::process::id()));
+    let target = target.to_str().unwrap();
+    for args in [vec!["--demo", "--save-as", target, "inspect", "project"], vec!["--demo", "--save", "export", "out.mp4"]] {
+        let o = cli(&args);
+        assert_eq!(o.status.code(), Some(2), "{args:?}: {}", String::from_utf8_lossy(&o.stderr));
+        assert!(String::from_utf8_lossy(&o.stderr).contains("does not edit the project"));
+    }
+    assert!(!std::path::Path::new(target).exists());
+}
