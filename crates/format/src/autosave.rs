@@ -21,9 +21,28 @@ pub fn auto_save_dir(project_path: &Path) -> PathBuf {
     project_path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new(".")).join(AUTO_SAVE_DIR)
 }
 
-/// The name of a project file's auto-save ring: its file stem.
+/// The name of a project file's auto-save ring: its file stem. A legacy `.fcproj` with a native
+/// `.lfilm` of the same stem beside it gets `Cut.fcproj` instead, so the two do not share one ring
+/// and prune each other's auto-saves.
 pub fn ring_name(project_path: &Path) -> Option<String> {
-    Some(project_path.file_stem()?.to_string_lossy().into_owned())
+    let stem = project_path.file_stem()?.to_string_lossy().into_owned();
+    if crate::is_legacy_project_path(project_path) && project_path.with_extension(crate::PROJECT_EXTENSION).exists() {
+        return Some(format!("{stem}.{}", crate::LEGACY_PROJECT_EXTENSION));
+    }
+    Some(stem)
+}
+
+/// Every ring name a project's auto-saves may have been written under, newest scheme first: the
+/// current [`ring_name`], then the plain stem older versions used for both file types.
+pub fn ring_names(project_path: &Path) -> Vec<String> {
+    let mut names: Vec<String> = ring_name(project_path).into_iter().collect();
+    if let Some(stem) = project_path.file_stem() {
+        let stem = stem.to_string_lossy().into_owned();
+        if !names.contains(&stem) {
+            names.push(stem);
+        }
+    }
+    names
 }
 
 /// A file-name-safe version of a project name (path separators and control characters replaced).
@@ -125,13 +144,19 @@ fn parse_stamp(s: &str) -> Option<(&str, Option<i64>, Option<u64>)> {
 /// Auto-saves of project `name` in `dir`, oldest first (by real time, not by the local clock; files
 /// without a unix time in their name are older than those with one).
 pub fn list_auto_saves(dir: &Path, name: &str) -> Vec<PathBuf> {
-    let prefix = format!("{}-", file_stem(name));
+    list_auto_saves_named(dir, &[name])
+}
+
+/// [`list_auto_saves`] over several ring names at once (a ring renamed by a newer version is still
+/// read), oldest first.
+pub fn list_auto_saves_named(dir: &Path, names: &[impl AsRef<str>]) -> Vec<PathBuf> {
+    let prefixes: Vec<String> = names.iter().map(|n| format!("{}-", file_stem(n.as_ref()))).collect();
     let Ok(rd) = fs::read_dir(dir) else { return Vec::new() };
     let mut v: Vec<(Option<i64>, String, Option<u64>, PathBuf)> = rd
         .filter_map(|e| e.ok())
         .filter_map(|e| {
             let f = e.file_name().to_string_lossy().into_owned();
-            let name = f.strip_prefix(&prefix)?;
+            let name = prefixes.iter().find_map(|p| f.strip_prefix(p.as_str()))?;
             let stem = name.strip_suffix(".lfilm").or_else(|| name.strip_suffix(".fcproj"))?;
             let (stamp, unix, collision) = parse_stamp(stem)?;
             Some((unix, stamp.to_string(), collision, e.path()))
@@ -215,6 +240,28 @@ mod tests {
     fn the_ring_is_named_after_the_file_stem() {
         assert_eq!(ring_name(Path::new("/x/Cut.lfilm")).as_deref(), Some("Cut"));
         assert_eq!(ring_name(Path::new("/x/Cut.fcproj")).as_deref(), Some("Cut"));
+    }
+
+    #[test]
+    fn a_legacy_project_beside_a_native_one_of_the_same_stem_has_its_own_ring_and_still_reads_the_old_one() {
+        let d = std::env::temp_dir().join(format!("lantern-film-ring-twin-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let legacy = d.join("Cut.fcproj");
+        assert_eq!(ring_name(&legacy).as_deref(), Some("Cut"), "alone it keeps the old name");
+        fs::write(d.join("Cut.lfilm"), b"x").unwrap();
+        assert_eq!(ring_name(&legacy).as_deref(), Some("Cut.fcproj"));
+        assert_eq!(ring_name(&d.join("Cut.lfilm")).as_deref(), Some("Cut"));
+        assert_eq!(ring_names(&legacy), vec!["Cut.fcproj".to_string(), "Cut".to_string()]);
+        let ring = d.join("Auto-Save");
+        let old = write_auto_save(&ring, "Cut", 1_792_900_000, 0, b"old", 5).unwrap();
+        let new = write_auto_save(&ring, "Cut.fcproj", 1_792_900_100, 0, b"new", 5).unwrap();
+        let native = write_auto_save(&ring, "Cut", 1_792_900_200, 0, b"native", 5).unwrap();
+        assert_eq!(list_auto_saves_named(&ring, &ring_names(&legacy)), vec![old.clone(), new, native]);
+        // each ring is pruned on its own
+        write_auto_save(&ring, "Cut.fcproj", 1_792_900_300, 0, b"newer", 1).unwrap();
+        assert!(old.exists());
+        fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

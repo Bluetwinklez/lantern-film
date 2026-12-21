@@ -636,8 +636,14 @@ fn untitled_dir(root: &Path) -> PathBuf {
 /// The preview folder of a project saved at `project_path`.
 pub fn dir_for_project(project_path: &str) -> PathBuf {
     let p = Path::new(project_path);
-    let stem = lantern_film_format::autosave::ring_name(p).unwrap_or_else(|| "Untitled".into());
-    p.parent().unwrap_or(Path::new(".")).join("Lantern Film Previews").join(stem)
+    let root = p.parent().unwrap_or(Path::new(".")).join("Lantern Film Previews");
+    // read the folder older versions made (the plain stem) when the current name has none yet
+    let names = lantern_film_format::autosave::ring_names(p);
+    let current = names.first().cloned().unwrap_or_else(|| "Untitled".into());
+    match names.iter().find(|n| root.join(n).is_dir()) {
+        Some(found) => root.join(found),
+        None => root.join(current),
+    }
 }
 
 // ---------------------------------------------------------------- commands

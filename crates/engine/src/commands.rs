@@ -2111,7 +2111,11 @@ fn build() -> Vec<CommandSpec> {
         }),
         query!("file.listAutoSaves", "Browse Auto-Saves", "{}", |s, _| {
             let dir = auto_save_dir(s);
-            let files = lantern_film_format::autosave::list_auto_saves(&dir, &auto_save_name(s));
+            let names = match s.path.as_deref() {
+                Some(p) => lantern_film_format::autosave::ring_names(std::path::Path::new(p)),
+                None => vec![auto_save_name(s)],
+            };
+            let files = lantern_film_format::autosave::list_auto_saves_named(&dir, &names);
             Ok(json!({"dir": dir, "files": files.iter().rev().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>()}))
         }),
         query!("prefs.get", "Get Preferences", r#"{"key":str?}"#, |s, p| match str_p(p, "key") {
