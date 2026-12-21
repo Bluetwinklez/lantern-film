@@ -30,6 +30,8 @@ struct OpusState {
     decoder: Option<PacketDecoder>,
     packets: HashMap<usize, Arc<Vec<Vec<f32>>>>,
     order: Vec<usize>,
+    /// Bytes of the decoded packets held in `packets`.
+    bytes: usize,
     last_decoded: Option<usize>,
 }
 
@@ -82,7 +84,7 @@ impl OggSource {
                     Kind::Opus {
                         head: Box::new(head),
                         timing,
-                        state: Mutex::new(OpusState { decoder: None, packets: HashMap::new(), order: Vec::new(), last_decoded: None }),
+                        state: Mutex::new(OpusState { decoder: None, packets: HashMap::new(), order: Vec::new(), bytes: 0, last_decoded: None }),
                     },
                     OPUS_RATE,
                     channels,
@@ -140,12 +142,7 @@ impl OggSource {
         let r = st.decoder.as_mut().ok_or_else(|| CodecError::Decode("no audio decoder".into()))?.decode(&data, 0);
         st.last_decoded = Some(i);
         let p = Arc::new(r.unwrap_or_default());
-        st.packets.insert(i, p.clone());
-        st.order.push(i);
-        if st.order.len() > 2048 {
-            let old = st.order.remove(0);
-            st.packets.remove(&old);
-        }
+        crate::audio::cache_packet(&mut st.packets, &mut st.order, &mut st.bytes, i, &p);
         Ok(p)
     }
 }

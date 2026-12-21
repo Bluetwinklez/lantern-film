@@ -12,7 +12,7 @@
 //!   are placed on the timeline from their PTS relative to the first video frame,
 //!   sample-contiguously (re-anchored only at gaps).
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use lantern_media::mpegts::{Codec, File, Kind, Unit};
@@ -69,7 +69,9 @@ enum ACodec {
 struct AudioState {
     dec: Option<AudioDecoder>,
     cache: HashMap<usize, Arc<Vec<Vec<f32>>>>,
-    order: VecDeque<usize>,
+    order: Vec<usize>,
+    /// Bytes of the decoded packets held in `cache`.
+    bytes: usize,
     last: Option<usize>,
 }
 
@@ -547,6 +549,10 @@ impl MpegSource {
             },
             _ => return self.audio_unsupported(&codec_name, format!("{codec_name} audio")),
         };
+        // a header can claim anything: no zero rate or channel count, no more channels than a buffer may hold
+        if rate == 0 || channels == 0 || channels > lantern_film_media::MAX_AUDIO_CHANNELS as usize {
+            return self.audio_unsupported(&codec_name, format!("{codec_name}: bad audio format ({channels} channels at {rate} Hz)"));
+        }
         if codec_is_ac3_unsupported(codec) {
             return self.audio_unsupported(&codec_name, format!("{codec_name} audio (Lantern Film has no AC-3 decoder yet)"));
         }
@@ -621,7 +627,7 @@ impl MpegSource {
             lens,
             latm,
             byte_starts,
-            state: Mutex::new(AudioState { dec: None, cache: HashMap::new(), order: VecDeque::new(), last: None }),
+            state: Mutex::new(AudioState { dec: None, cache: HashMap::new(), order: Vec::new(), bytes: 0, last: None }),
         })
     }
 
@@ -669,13 +675,7 @@ impl MpegSource {
         };
         st.last = Some(i);
         let p = Arc::new(out);
-        st.cache.insert(i, p.clone());
-        st.order.push_back(i);
-        if st.order.len() > 2048
-            && let Some(old) = st.order.pop_front()
-        {
-            st.cache.remove(&old);
-        }
+        crate::audio::cache_packet(&mut st.cache, &mut st.order, &mut st.bytes, i, &p);
         Ok(p)
     }
 }

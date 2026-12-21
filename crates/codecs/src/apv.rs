@@ -40,6 +40,9 @@ pub(crate) fn apv_pixfmt_label(chroma: lantern_video::apv::ChromaFormat, bit_dep
     format!("{sub} {bit_depth}-bit")
 }
 
+/// Most access units one APV file is indexed for (a frame each: days of footage at any real rate).
+const MAX_ACCESS_UNITS: usize = 1 << 22;
+
 impl ApvSource {
     pub fn open(name: &str, bytes: Arc<[u8]>) -> crate::Result<Self> {
         Self::open_reader(name, Arc::new(lantern_film_media::reader::MemReader(bytes)))
@@ -50,7 +53,7 @@ impl ApvSource {
         let mut samples = Vec::new();
         let mut pos = 0u64;
         let mut hdr = [0u8; 8];
-        while pos + 8 <= len {
+        while pos + 8 <= len && samples.len() < MAX_ACCESS_UNITS {
             if reader.read_at(pos, &mut hdr).is_err() {
                 break;
             }

@@ -196,7 +196,7 @@ fn split_frames(
         }
         let Some(here) = win.get(pos - base..) else { break };
         match lantern_media::mpegts::frame_bytes(ts, here) {
-            Some(n) if pos + n <= total => {
+            Some(n) if n > 0 && n <= total - pos => {
                 let fi = lantern_media::mpegts::frame_info(ts, here);
                 if info.is_none() {
                     info = fi;
@@ -206,7 +206,7 @@ fn split_frames(
                 let mut p = pos;
                 while p < pos + n {
                     let Some((c, off)) = locate(p) else { break };
-                    let len = (st.chunks.get(c).map_or(0, |ch| ch.size as usize) - off).min(pos + n - p);
+                    let len = st.chunks.get(c).map_or(0, |ch| ch.size as usize).saturating_sub(off).min(pos + n - p);
                     if len == 0 {
                         break;
                     }
@@ -384,7 +384,7 @@ impl AviSource {
                 ACodec::Unsupported(_) => (Vec::new(), Vec::new(), Vec::new()),
             };
             // a stream that starts late (dwStart, in scale / rate units)
-            let delay = (i128::from(st.start) * i128::from(st.scale) * i128::from(sample_rate) / i128::from(st.rate.max(1))) as i64;
+            let delay = (i128::from(st.start) * i128::from(st.scale) * i128::from(sample_rate) / i128::from(st.rate.max(1))).clamp(i64::MIN.into(), i64::MAX.into()) as i64;
             let starts: Vec<i64> = starts.into_iter().map(|s: i64| s.saturating_add(delay)).collect();
             audio_streams.push(AudioStreamInfo {
                 sample_rate,
@@ -402,8 +402,8 @@ impl AviSource {
             .zip(&audio_streams)
             .filter_map(|(a, i)| {
                 let last = a.starts.last()?;
-                let tail = a.starts.len().checked_sub(2).and_then(|k| a.starts.get(k)).map_or(0, |p| last - p);
-                Some(Tick::from_rational(last + tail, 1, i64::from(i.sample_rate)))
+                let tail = a.starts.len().checked_sub(2).and_then(|k| a.starts.get(k)).map_or(0, |p| last.saturating_sub(*p));
+                Some(Tick::from_rational(last.saturating_add(tail), 1, i64::from(i.sample_rate)))
             })
             .max()
             .unwrap_or_default();

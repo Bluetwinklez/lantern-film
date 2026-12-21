@@ -49,7 +49,7 @@ fn nominal_rate(timescale: u32, samples: &[Sample]) -> Option<FrameRate> {
     let mut durs: Vec<u32> = samples.iter().map(|s| s.duration).filter(|&d| d > 0).collect();
     durs.sort_unstable();
     let &median = durs.get(durs.len() / 2)?;
-    let near: Vec<f64> = durs.iter().filter(|&&d| d.abs_diff(median) * 4 <= median).map(|&d| f64::from(d)).collect();
+    let near: Vec<f64> = durs.iter().filter(|&&d| u64::from(d.abs_diff(median)) * 4 <= u64::from(median)).map(|&d| f64::from(d)).collect();
     let mean = near.iter().sum::<f64>() / near.len().max(1) as f64;
     if mean <= 0.0 {
         return None;
@@ -311,7 +311,7 @@ impl Mp4Source {
             {
                 explicit_color = Some(color);
             }
-            let bitrate = (t.samples.iter().map(|s| s.size as u64).sum::<u64>() * 8 * t.timescale as u64).checked_div(t.duration);
+            let bitrate = t.samples.iter().map(|s| s.size as u64).sum::<u64>().saturating_mul(8).saturating_mul(t.timescale as u64).checked_div(t.duration);
             let mut info = VideoStreamInfo {
                 width: w,
                 height: h,
