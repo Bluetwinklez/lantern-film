@@ -1179,11 +1179,11 @@ impl Worker {
             // Project Settings ▸ Scratch Disks ▸ Project Auto Save
             (Some(p), Some(scratch)) => {
                 let p = Path::new(p);
-                (scratch, p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| s.project.name.clone()))
+                (scratch, names::ring_name(p).unwrap_or_else(|| s.project.name.clone()))
             }
             (Some(p), None) => {
                 let p = Path::new(p);
-                (names::auto_save_dir(p), p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| s.project.name.clone()))
+                (names::auto_save_dir(p), names::ring_name(p).unwrap_or_else(|| s.project.name.clone()))
             }
             (None, _) => (self.data_dir.join(names::AUTO_SAVE_DIR), s.project.name.clone()),
         };

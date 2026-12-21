@@ -263,12 +263,26 @@ pub(crate) const EXPORT_SAVE_DIALOGS: [(&str, &str, &str); 7] = [
     ("file.exportSelectionProject", "Lantern Film Project", lantern_film_engine::PROJECT_EXTENSION),
 ];
 
+/// Whether `chosen` is an existing file with the legacy project extension picked in a project save
+/// dialog, a name that is kept as chosen.
+fn keeps_legacy_name(chosen: &str, exts: &[String]) -> bool {
+    let path = std::path::Path::new(chosen);
+    exts.first().is_some_and(|first| first == lantern_film_engine::PROJECT_EXTENSION)
+        && path.extension().is_some_and(|e| e.eq_ignore_ascii_case(lantern_film_engine::LEGACY_PROJECT_EXTENSION))
+        && path.is_file()
+}
+
 /// `then` for `dialog`: a save dialog's answer gets its extension ([`with_save_extension`]), and
 /// when that names an existing file other than the one chosen, the replace prompt holds `then`.
 fn with_extension_check(dialog: &FileDialog, then: Continuation) -> Continuation {
     let Some(exts) = dialog.save_extensions() else { return then };
     Box::new(move |app, paths| {
         let Some(chosen) = paths.into_iter().next() else { return then(app, Vec::new()) };
+        // Save As onto an existing legacy project, which the system already asked about, writes
+        // that file: the old name is the one the user picked, and it stays the project's path.
+        if keeps_legacy_name(&chosen, &exts) {
+            return then(app, vec![chosen]);
+        }
         let path = with_save_extension(&chosen, &exts);
         if path != chosen && std::path::Path::new(&path).exists() {
             app.overwrite_prompt = Some(PendingOverwrite { path, then });
@@ -280,7 +294,21 @@ fn with_extension_check(dialog: &FileDialog, then: Continuation) -> Continuation
 
 #[cfg(test)]
 mod tests {
-    use super::with_save_extension;
+    use super::{keeps_legacy_name, with_save_extension};
+
+    #[test]
+    fn an_existing_legacy_project_chosen_in_save_as_keeps_its_name() {
+        let dir = std::env::temp_dir().join(format!("lantern-film-legacy-name-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let old = dir.join("Cut.fcproj");
+        std::fs::write(&old, b"x").unwrap();
+        let project = exts(&["lfilm"]);
+        assert!(keeps_legacy_name(old.to_str().unwrap(), &project));
+        // a legacy name that does not exist yet still becomes a new project file
+        assert!(!keeps_legacy_name(dir.join("New.fcproj").to_str().unwrap(), &project));
+        assert!(!keeps_legacy_name(dir.join("Cut.lfilm").to_str().unwrap(), &project));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     fn exts(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| (*s).to_string()).collect()

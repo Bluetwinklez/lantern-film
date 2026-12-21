@@ -21,6 +21,14 @@ pub fn auto_save_dir(project_path: &Path) -> PathBuf {
     project_path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new(".")).join(AUTO_SAVE_DIR)
 }
 
+/// The name of a project file's auto-save ring: its file stem, and for a legacy `.fcproj` the stem
+/// with that extension (`Cut.fcproj`), so `Cut.fcproj` and `Cut.lfilm` side by side do not share
+/// one ring and prune each other's auto-saves.
+pub fn ring_name(project_path: &Path) -> Option<String> {
+    let stem = project_path.file_stem()?.to_string_lossy().into_owned();
+    Some(if crate::is_legacy_project_path(project_path) { format!("{stem}.{}", crate::LEGACY_PROJECT_EXTENSION) } else { stem })
+}
+
 /// A file-name-safe version of a project name (path separators and control characters replaced).
 pub fn file_stem(name: &str) -> String {
     let s: String = name.chars().map(|c| if matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control() { '_' } else { c }).collect();
@@ -205,6 +213,19 @@ pub fn write_auto_save(dir: &Path, name: &str, unix: i64, offset_secs: i32, data
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_legacy_project_and_a_native_one_of_the_same_name_have_separate_rings() {
+        assert_eq!(ring_name(Path::new("/x/Cut.lfilm")).as_deref(), Some("Cut"));
+        assert_eq!(ring_name(Path::new("/x/Cut.fcproj")).as_deref(), Some("Cut.fcproj"));
+        let d = std::env::temp_dir().join(format!("lantern-film-ring-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        write_auto_save(&d, "Cut.fcproj", 1_792_900_000, 0, b"legacy", 1).unwrap();
+        write_auto_save(&d, "Cut", 1_792_900_100, 0, b"native", 1).unwrap();
+        assert_eq!(list_auto_saves(&d, "Cut.fcproj").len(), 1);
+        assert_eq!(list_auto_saves(&d, "Cut").len(), 1);
+        fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn a_failed_rotation_does_not_fail_the_save() {

@@ -102,6 +102,18 @@ fn is_template_path(path: &str) -> bool {
     std::path::Path::new(path).extension().is_some_and(|ext| gtemplate::TEMPLATE_EXTENSIONS.iter().any(|&accepted| ext.eq_ignore_ascii_case(accepted)))
 }
 
+/// A template saved or installed under the current extension replaces its legacy `.fcgt` twin of the
+/// same name, so the library does not list the pair and remove-by-name stays unambiguous.
+fn retire_legacy_twin(saved: &str) {
+    let saved = std::path::Path::new(saved);
+    if saved.extension().is_some_and(|e| e.eq_ignore_ascii_case(TEMPLATE_EXTENSION)) {
+        let twin = saved.with_extension("fcgt");
+        if twin != saved && twin.is_file() {
+            let _ = std::fs::remove_file(&twin);
+        }
+    }
+}
+
 const MOGRT: &str = "Choose a Lantern Film graphics template (.lfilmgt or .fcgt). The .mogrt format is unsupported.";
 
 /// Find a template by id, name (case-insensitive) or a graphics template path.
@@ -532,6 +544,7 @@ fn export_template(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     s.services.write_file(&path, t.to_json().as_bytes()).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    retire_legacy_twin(&path);
     // the clip's layers keep the uids the template refers to
     if base_uids.contains(&0) {
         let uids: Vec<u64> = t.layers.iter().map(layer_uid).collect();
@@ -565,6 +578,7 @@ fn install_template(s: &mut Session, p: &Value) -> Result<Value> {
     let _ = std::fs::create_dir_all(&dir);
     let dest = dir.join(format!("{}.{TEMPLATE_EXTENSION}", gtemplate::slug(&t.name))).to_string_lossy().to_string();
     s.services.write_file(&dest, t.to_json().as_bytes()).map_err(|e| EngineError::Other(format!("{dest}: {e}")))?;
+    retire_legacy_twin(&dest);
     let fonts = register_fonts(&t);
     s.toast(format!("Installed graphics template \"{}\"", t.name));
     Ok(json!({"id": t.id, "name": t.name, "path": dest, "fontsRegistered": fonts}))
@@ -1316,3 +1330,19 @@ pub fn commands() -> Vec<CommandSpec> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod legacy_twin_tests {
+    #[test]
+    fn saving_a_template_retires_its_legacy_twin() {
+        let dir = std::env::temp_dir().join(format!("lantern-film-gt-twin-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let (old, new) = (dir.join("Lower Third.fcgt"), dir.join("Lower Third.lfilmgt"));
+        std::fs::write(&old, b"{}").unwrap();
+        std::fs::write(&new, b"{}").unwrap();
+        super::retire_legacy_twin(new.to_str().unwrap());
+        assert!(!old.exists() && new.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

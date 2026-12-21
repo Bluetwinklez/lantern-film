@@ -636,7 +636,7 @@ fn untitled_dir(root: &Path) -> PathBuf {
 /// The preview folder of a project saved at `project_path`.
 pub fn dir_for_project(project_path: &str) -> PathBuf {
     let p = Path::new(project_path);
-    let stem = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Untitled".into());
+    let stem = lantern_film_format::autosave::ring_name(p).unwrap_or_else(|| "Untitled".into());
     p.parent().unwrap_or(Path::new(".")).join("Lantern Film Previews").join(stem)
 }
 

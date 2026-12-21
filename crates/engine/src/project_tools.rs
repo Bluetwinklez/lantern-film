@@ -643,6 +643,14 @@ fn save_as_template(s: &mut Session, p: &Value) -> Result<Value> {
     proj.root.name = name.clone();
     let stored = crate::doc_path::project_for_document(&proj, Some(&path), |p| s.media.follow(p));
     s.services.write_file(&path, &lantern_film_format::encode(&stored, false)).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    // a legacy `.fcproj` template of the same name is replaced by this one, not listed beside it
+    let saved = std::path::Path::new(&path);
+    if saved.extension().is_some_and(|e| e.eq_ignore_ascii_case(lantern_film_format::PROJECT_EXTENSION)) {
+        let twin = saved.with_extension(lantern_film_format::LEGACY_PROJECT_EXTENSION);
+        if twin != saved && twin.is_file() {
+            let _ = std::fs::remove_file(&twin);
+        }
+    }
     Ok(json!({"path": path, "name": name}))
 }
 
