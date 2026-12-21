@@ -3650,3 +3650,109 @@
 	Show Speed Ramps	Zobrazit křivky rychlosti
 	Import finished with warnings. See Events.	Import skončil s upozorněními. Podívejte se do Událostí.
 	Check for updates at startup	Při spuštění zkontrolovat aktualizace
+	A range marker needs a positive duration	Značka rozsahu vyžaduje kladnou dobu trvání
+	Add Custom Color	Přidat vlastní barvu
+	Add and apply	Přidat a použít
+	Add color	Přidat barvu
+	Add custom color	Přidat vlastní barvu
+	Add custom color…	Přidat vlastní barvu…
+	Author	Autor
+	Chapter	Kapitola
+	Choose Color…	Vybrat barvu…
+	Choose color with system picker	Vybrat barvu systémovým výběrem
+	Color picker	Výběr barvy
+	Color selected markers	Obarvit vybrané značky
+	Custom Color…	Vlastní barva…
+	Delete Marker	Odstranit značku
+	Delete selected markers	Odstranit vybrané značky
+	Edit Custom Color	Upravit vlastní barvu
+	Edit Marker	Upravit značku
+	Edit Marker…	Upravit značku…
+	Edit color	Upravit barvu
+	Editing or removing a swatch leaves assigned colors unchanged.	Úprava nebo odstranění vzorku nemění přiřazené barvy.
+	Enter six hex digits, for example FF80C0.	Zadejte šest hexadecimálních číslic, například FF80C0.
+	Hex	Hex
+	Hex color	Hex barva
+	Manage Colors	Spravovat barvy
+	Manage Colors…	Spravovat barvy…
+	Marker owner is unavailable	Vlastník značky není k dispozici
+	No markers	Žádné značky
+	No matching markers	Žádné odpovídající značky
+	No saved colors	Žádné uložené barvy
+	No sequence open	Není otevřena žádná sekvence
+	No source clip open	Není otevřen žádný zdrojový klip
+	Notes	Poznámky
+	Project Colors	Barvy projektu
+	Range marker	Značka rozsahu
+	Remove saved color	Odebrat uloženou barvu
+	Save color	Uložit barvu
+	Search markers	Hledat značky
+	Search name, notes, author	Hledat podle názvu, poznámek, autora
+	Select all	Vybrat vše
+	Select all visible markers	Vybrat všechny viditelné značky
+	Sequence: {name}	Sekvence: {name}
+	Source: {name}	Zdroj: {name}
+	Source: {name} (shared source markers)	Zdroj: {name} (sdílené značky zdroje)
+	System color picker unavailable: {error}	Systémový výběr barev není k dispozici: {error}
+	Time is outside the supported range	Čas je mimo podporovaný rozsah
+	{count} selected	Vybráno: {count}
+	Remove Custom Color	Odebrat vlastní barvu
+	Edit Markers	Upravit značky
+	Delete Markers	Odstranit značky
+	Marker changed or was removed. Reopen it to continue.	Značka byla změněna nebo odstraněna. Pro pokračování ji znovu otevřete.
+	Comment Marker	Značka komentáře
+	Chapter Marker	Značka kapitoly
+	Segmentation Marker	Segmentační značka
+	Web Link	Webový odkaz
+	Flash Cue Point	Bod signálu Flash
+	URL	URL
+	Open Link	Otevřít odkaz
+	Opens this address in your web browser	Otevře tuto adresu ve webovém prohlížeči
+	Enter a valid HTTP or HTTPS URL without credentials	Zadejte platnou adresu HTTP nebo HTTPS bez přihlašovacích údajů
+	Previous	Předchozí
+	Next	Další
+	Enter a valid HH:MM:SS:FF timecode	Zadejte platný časový kód HH:MM:SS:FF
+	Previous: {name}	Předchozí: {name}
+	Next: {name}	Další: {name}
+	Slip: {offset} frame	Posun: {offset} snímek
+	Slip: {offset} frames	Posun: {offset} snímků
+	at the media limit	na hranici média
+	1 frame ({seconds} s)	1 snímek ({seconds} s)
+	Add Track	Přidat stopu
+	Audio Names	Názvy zvuku
+	Caption Export Settings	Nastavení exportu titulků
+	Center at Cut	Vycentrovat na střih
+	Change Sequence Settings	Změnit nastavení sekvence
+	Change the sequence to match the clip's settings?	Změnit sekvenci tak, aby odpovídala nastavení klipu?
+	Clip Mismatch Warning	Upozornění na nesoulad klipu
+	Clip: {settings}	Klip: {settings}
+	Custom Start	Vlastní začátek
+	Delete Track	Odstranit stopu
+	Duration (frames):	Doba trvání (snímky):
+	End at Cut	Ukončit na střihu
+	Enter a positive duration within the supported speed range.	Zadejte kladnou dobu trvání v podporovaném rozsahu rychlosti.
+	Exported {path} as {format}, from its file extension	Exportováno {path} jako {format} podle přípony souboru
+	Lantern Film Updates	Aktualizace Lantern Film
+	In:	Vstup:
+	Invalid duration: {error}	Neplatná doba trvání: {error}
+	Keep Existing Settings	Ponechat stávající nastavení
+	Marker Color:	Barva značky:
+	Options:	Možnosti:
+	Replace	Nahradit
+	Replace File	Nahradit soubor
+	Responsive Design – Time remaps the graphic's layer keyframes; clip effects like Opacity and Motion keep media time	Responzivní design – čas přemapuje klíčové snímky vrstev grafiky; efekty klipu jako Krytí a Pohyb si zachovají čas média
+	Select one clip (or a linked clip) in the Timeline, or one item in the Project panel, to rename	Pro přejmenování vyberte na časové ose jeden klip (nebo propojený klip) či jednu položku v panelu Projekt
+	Sequence: {settings}	Sekvence: {settings}
+	Set as Default Transition	Nastavit jako výchozí přechod
+	Show Audio Names	Zobrazit názvy zvuku
+	Show Video Names	Zobrazit názvy videa
+	Source In/Out is only 1 frame. Choose Entire Source to export the whole sequence.	Vstup/výstup zdroje má pouze 1 snímek. Pro export celé sekvence zvolte Celý zdroj.
+	Start at Cut	Začít na střihu
+	Strikethrough	Přeškrtnutí
+	The control server is disabled: LANTERN_FILM_CONTROL_TOKEN must contain 64 random hex characters (see docs/control-protocol.md)	Řídicí server je vypnutý: LANTERN_FILM_CONTROL_TOKEN musí obsahovat 64 náhodných hexadecimálních znaků (viz docs/control-protocol.md)
+	This clip does not match the sequence settings.	Tento klip neodpovídá nastavení sekvence.
+	Video Names	Názvy videa
+	When enabled, GIF transparency is on/off: alpha below 128 is transparent; 128 and above is opaque.	Je-li zapnuto, průhlednost GIF je zapnutá/vypnutá: alfa pod 128 je průhledná, 128 a výše je neprůhledná.
+	{frames} frames ({seconds} s)	{frames} snímků ({seconds} s)
+	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} už existuje, takže nic nebylo exportováno. Chcete-li jej nahradit, vyberte jej v dialogu pro uložení.
+	“{file}” already exists in “{folder}”. Do you want to replace it?	„{file}“ už existuje ve složce „{folder}“. Chcete jej nahradit?

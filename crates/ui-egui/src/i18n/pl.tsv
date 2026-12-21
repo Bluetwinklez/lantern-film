@@ -3638,3 +3638,118 @@
 	Show Speed Ramps	Pokaż krzywe prędkości
 	Import finished with warnings. See Events.	Import zakończony z ostrzeżeniami. Zobacz Zdarzenia.
 	Check for updates at startup	Sprawdzaj aktualizacje przy uruchomieniu
+	A range marker needs a positive duration	Znacznik zakresu wymaga dodatniego czasu trwania
+	Add Custom Color	Dodaj kolor niestandardowy
+	Add and apply	Dodaj i zastosuj
+	Add color	Dodaj kolor
+	Add custom color	Dodaj kolor niestandardowy
+	Add custom color…	Dodaj kolor niestandardowy…
+	Author	Autor
+	Chapter	Rozdział
+	Choose Color…	Wybierz kolor…
+	Choose color with system picker	Wybierz kolor systemowym selektorem
+	Color picker	Selektor kolorów
+	Color selected markers	Koloruj zaznaczone znaczniki
+	Custom Color…	Kolor niestandardowy…
+	Delete Marker	Usuń znacznik
+	Delete selected markers	Usuń zaznaczone znaczniki
+	Edit Custom Color	Edytuj kolor niestandardowy
+	Edit Marker	Edytuj znacznik
+	Edit Marker…	Edytuj znacznik…
+	Edit color	Edytuj kolor
+	Editing or removing a swatch leaves assigned colors unchanged.	Edycja lub usunięcie próbki nie zmienia przypisanych kolorów.
+	Enter six hex digits, for example FF80C0.	Wpisz sześć cyfr szesnastkowych, na przykład FF80C0.
+	Hex	Hex
+	Hex color	Kolor hex
+	Manage Colors	Zarządzaj kolorami
+	Manage Colors…	Zarządzaj kolorami…
+	Marker owner is unavailable	Właściciel znacznika jest niedostępny
+	No markers	Brak znaczników
+	No matching markers	Brak pasujących znaczników
+	No saved colors	Brak zapisanych kolorów
+	No sequence open	Brak otwartej sekwencji
+	No source clip open	Brak otwartego klipu źródłowego
+	Notes	Notatki
+	Project Colors	Kolory projektu
+	Range marker	Znacznik zakresu
+	Remove saved color	Usuń zapisany kolor
+	Save color	Zapisz kolor
+	Search markers	Szukaj znaczników
+	Search name, notes, author	Szukaj w nazwie, notatkach, autorze
+	Select all	Zaznacz wszystko
+	Select all visible markers	Zaznacz wszystkie widoczne znaczniki
+	Sequence: {name}	Sekwencja: {name}
+	Source: {name}	Źródło: {name}
+	Source: {name} (shared source markers)	Źródło: {name} (wspólne znaczniki źródła)
+	System color picker unavailable: {error}	Systemowy selektor kolorów jest niedostępny: {error}
+	Time is outside the supported range	Czas jest poza obsługiwanym zakresem
+	{count} selected	Zaznaczono: {count}
+	Remove Custom Color	Usuń kolor niestandardowy
+	Edit Markers	Edytuj znaczniki
+	Delete Markers	Usuń znaczniki
+	Marker changed or was removed. Reopen it to continue.	Znacznik został zmieniony lub usunięty. Otwórz go ponownie, aby kontynuować.
+	Comment Marker	Znacznik komentarza
+	Chapter Marker	Znacznik rozdziału
+	Segmentation Marker	Znacznik segmentacji
+	Web Link	Odnośnik internetowy
+	Flash Cue Point	Punkt Flash Cue
+	URL	URL
+	Open Link	Otwórz odnośnik
+	Opens this address in your web browser	Otwiera ten adres w przeglądarce internetowej
+	Enter a valid HTTP or HTTPS URL without credentials	Wpisz poprawny adres HTTP lub HTTPS bez danych logowania
+	Previous	Poprzedni
+	Next	Następny
+	Enter a valid HH:MM:SS:FF timecode	Wpisz poprawny kod czasowy HH:MM:SS:FF
+	Previous: {name}	Poprzedni: {name}
+	Next: {name}	Następny: {name}
+	Slip: {offset} frame	Przesunięcie: {offset} klatka
+	Slip: {offset} frames	Przesunięcie: {offset} klatek
+	at the media limit	na granicy materiału
+	Audio output failed: playing without sound (check Settings ▸ Audio Hardware)	Wyjście audio nie działa: odtwarzanie bez dźwięku (sprawdź Ustawienia ▸ Sprzęt audio)
+	Audio output is not responding: playing without sound (check Settings ▸ Audio Hardware)	Wyjście audio nie odpowiada: odtwarzanie bez dźwięku (sprawdź Ustawienia ▸ Sprzęt audio)
+	1 frame ({seconds} s)	1 klatka ({seconds} s)
+	Add Track	Dodaj ścieżkę
+	Audio Names	Nazwy audio
+	Caption Export Settings	Ustawienia eksportu napisów
+	Center at Cut	Wyśrodkuj na cięciu
+	Change Sequence Settings	Zmień ustawienia sekwencji
+	Change the sequence to match the clip's settings?	Zmienić sekwencję tak, aby odpowiadała ustawieniom klipu?
+	Check for Updates…	Sprawdź aktualizacje…
+	Checking for updates…	Sprawdzanie aktualizacji…
+	Clip Mismatch Warning	Ostrzeżenie o niezgodności klipu
+	Clip: {settings}	Klip: {settings}
+	Could not check for updates:\n{error}	Nie udało się sprawdzić aktualizacji:\n{error}
+	Custom Start	Własny początek
+	Delete Track	Usuń ścieżkę
+	Duration (frames):	Czas trwania (klatki):
+	End at Cut	Zakończ na cięciu
+	Enter a positive duration within the supported speed range.	Wpisz dodatni czas trwania w obsługiwanym zakresie prędkości.
+	Exported {path} as {format}, from its file extension	Wyeksportowano {path} jako {format}, na podstawie rozszerzenia pliku
+	Lantern Film Updates	Aktualizacje Lantern Film
+	Lantern Film {version} is currently the newest version available.	Lantern Film {version} to obecnie najnowsza dostępna wersja.
+	In:	Wejście:
+	Invalid duration: {error}	Nieprawidłowy czas trwania: {error}
+	Keep Existing Settings	Zachowaj istniejące ustawienia
+	Looks for a newer Lantern Film release and offers to update.	Szuka nowszej wersji Lantern Film i proponuje aktualizację.
+	Marker Color:	Kolor znacznika:
+	Options:	Opcje:
+	Replace	Zastąp
+	Replace File	Zastąp plik
+	Responsive Design – Time remaps the graphic's layer keyframes; clip effects like Opacity and Motion keep media time	Responsive Design – czas przemapowuje klatki kluczowe warstw grafiki; efekty klipu, takie jak Krycie i Ruch, zachowują czas materiału
+	Select one clip (or a linked clip) in the Timeline, or one item in the Project panel, to rename	Aby zmienić nazwę, zaznacz na osi czasu jeden klip (lub klip powiązany) albo jedną pozycję w panelu Projekt
+	Sequence: {settings}	Sekwencja: {settings}
+	Set Work Area Bar In Point	Ustaw punkt wejścia paska obszaru roboczego
+	Set Work Area Bar Out Point	Ustaw punkt wyjścia paska obszaru roboczego
+	Set as Default Transition	Ustaw jako domyślne przejście
+	Show Audio Names	Pokaż nazwy audio
+	Show Video Names	Pokaż nazwy wideo
+	Source In/Out is only 1 frame. Choose Entire Source to export the whole sequence.	Wejście/wyjście źródła ma tylko 1 klatkę. Wybierz Całe źródło, aby wyeksportować całą sekwencję.
+	Start at Cut	Zacznij na cięciu
+	Strikethrough	Przekreślenie
+	The control server is disabled: LANTERN_FILM_CONTROL_TOKEN must contain 64 random hex characters (see docs/control-protocol.md)	Serwer sterowania jest wyłączony: LANTERN_FILM_CONTROL_TOKEN musi zawierać 64 losowe znaki szesnastkowe (zob. docs/control-protocol.md)
+	This clip does not match the sequence settings.	Ten klip nie odpowiada ustawieniom sekwencji.
+	Video Names	Nazwy wideo
+	When enabled, GIF transparency is on/off: alpha below 128 is transparent; 128 and above is opaque.	Po włączeniu przezroczystość GIF jest włączona/wyłączona: alfa poniżej 128 jest przezroczysta, a 128 i więcej jest nieprzezroczyste.
+	{frames} frames ({seconds} s)	{frames} klatek ({seconds} s)
+	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} już istnieje, więc nic nie zostało wyeksportowane. Aby go zastąpić, wybierz go w oknie zapisu.
+	“{file}” already exists in “{folder}”. Do you want to replace it?	Plik „{file}” już istnieje w folderze „{folder}”. Czy chcesz go zastąpić?

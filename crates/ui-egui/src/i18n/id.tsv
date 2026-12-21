@@ -3690,3 +3690,79 @@
 	Show Speed Ramps	Tampilkan kurva kecepatan
 	Import finished with warnings. See Events.	Impor selesai dengan peringatan. Lihat Peristiwa.
 	Check for updates at startup	Periksa pembaruan saat memulai
+	More transport controls	Kontrol transpor lainnya
+	A file dialog is already open	Dialog berkas sudah terbuka
+	Hide Lantern Film	Sembunyikan Lantern Film
+	Hide Others	Sembunyikan Lainnya
+	FLAC 48 kHz 24-bit	FLAC 48 kHz 24-bit
+	FLAC, stereo 48 kHz 24-bit, lossless	FLAC, stereo 48 kHz 24-bit, tanpa kehilangan kualitas
+	FLAC (lossless)	FLAC (tanpa kehilangan kualitas)
+	Compression Level	Tingkat Kompresi
+	0 fastest, 8 smallest	0 tercepat, 8 terkecil
+	Audio output failed: playing without sound (check Settings ▸ Audio Hardware)	Output audio gagal: diputar tanpa suara (periksa Pengaturan ▸ Perangkat Keras Audio)
+	Audio output is not responding: playing without sound (check Settings ▸ Audio Hardware)	Output audio tidak merespons: diputar tanpa suara (periksa Pengaturan ▸ Perangkat Keras Audio)
+	Drag inward to round the corners	Seret ke dalam untuk membulatkan sudut
+	Dock Panel	Tempelkan Panel
+	Undock Panel	Lepas Panel
+	Docking Action	Aksi Penempelan
+	Resize floating panel	Ubah ukuran panel mengambang
+	Compression	Kompresi
+	ZIP (1 scan line)	ZIP (1 baris pindai)
+	ZIP (16 scan lines)	ZIP (16 baris pindai)
+	Safe graphics mode: {mode}	Mode grafis aman: {mode}
+	An earlier start failed with the default graphics. Updating the graphics driver usually fixes this.	Peluncuran sebelumnya gagal dengan grafis bawaan. Memperbarui driver grafis biasanya mengatasinya.
+	Use Default Graphics	Gunakan Grafis Bawaan
+	The default graphics are used from the next start.	Grafis bawaan digunakan mulai peluncuran berikutnya.
+	DirectX 12 only	Hanya DirectX 12
+	software rendering	rendering perangkat lunak
+	integrated GPU	GPU terintegrasi
+	Label Color Presets	Prasetel Warna Label
+	{name} (Modified)	{name} (Diubah)
+	Revert to the preset's colors and names	Kembalikan ke warna dan nama prasetel
+	Import a preset file…	Impor berkas prasetel…
+	Export the labels to a preset file…	Ekspor label ke berkas prasetel…
+	Show the presets folder	Tampilkan folder prasetel
+	Delete this preset	Hapus prasetel ini
+	Opens in your web browser: {url}	Dibuka di peramban web Anda: {url}
+	Saves this session's log and shows it in your file manager.	Menyimpan log sesi ini dan menampilkannya di pengelola berkas Anda.
+	Shows a report on this computer.	Menampilkan laporan di komputer ini.
+	Shows the version, community links and credits in a Lantern Film window.	Menampilkan versi, tautan komunitas, dan kredit di jendela Lantern Film.
+	Couldn't open your web browser	Tidak dapat membuka peramban web Anda
+	Open this address in your browser yourself:	Buka alamat ini di peramban Anda sendiri:
+	1 frame ({seconds} s)	1 bingkai ({seconds} s)
+	AV1 needs a hardware encoder; none was found on this machine, and Lantern Film has no software AV1 encoder yet.	AV1 memerlukan encoder perangkat keras; tidak ditemukan di komputer ini, dan Lantern Film belum memiliki encoder AV1 perangkat lunak.
+	Add Track	Tambah Trek
+	Caption Export Settings	Pengaturan Ekspor Takarir
+	Change Sequence Settings	Ubah Pengaturan Sekuens
+	Change the sequence to match the clip's settings?	Ubah sekuens agar sesuai dengan pengaturan klip?
+	Check for Updates…	Periksa Pembaruan…
+	Checking for updates…	Memeriksa pembaruan…
+	Clear History	Hapus Riwayat
+	Clip Mismatch Warning	Peringatan Ketidaksesuaian Klip
+	Clip: {settings}	Klip: {settings}
+	Could not check for updates:\n{error}	Tidak dapat memeriksa pembaruan:\n{error}
+	Delete Redoable Actions	Hapus Tindakan yang Bisa Diulang
+	Delete Track	Hapus Trek
+	Delete the dimmed actions after the current state? They cannot be redone.	Hapus tindakan yang redup setelah status saat ini? Tindakan tersebut tidak dapat diulang.
+	Duration (frames):	Durasi (bingkai):
+	Duration: {tc}	Durasi: {tc}
+	End: {tc}	Akhir: {tc}
+	Exported {path} as {format}, from its file extension	Diekspor {path} sebagai {format}, dari ekstensi berkasnya
+	Lantern Film Updates	Pembaruan Lantern Film
+	Lantern Film {version} is currently the newest version available.	Lantern Film {version} saat ini adalah versi terbaru yang tersedia.
+	H.265 (HEVC) needs a hardware encoder (NVENC on NVIDIA GPUs, VideoToolbox on macOS); none was found on this machine, and Lantern Film has no software H.265 encoder yet. Choose H.264 or ProRes instead.	H.265 (HEVC) memerlukan encoder perangkat keras (NVENC pada GPU NVIDIA, VideoToolbox pada macOS); tidak ditemukan di komputer ini, dan Lantern Film belum memiliki encoder H.265 perangkat lunak. Pilih H.264 atau ProRes sebagai gantinya.
+	Keep Existing Settings	Pertahankan Pengaturan yang Ada
+	Looks for a newer Lantern Film release and offers to update.	Mencari rilis Lantern Film yang lebih baru dan menawarkan pembaruan.
+	Responsive Design – Time remaps the graphic's layer keyframes; clip effects like Opacity and Motion keep media time	Responsive Design – Waktu memetakan ulang keyframe lapisan grafis; efek klip seperti Opasitas dan Gerak tetap menggunakan waktu media
+	Sequence: {settings}	Sekuens: {settings}
+	Set Work Area Bar In Point	Atur Titik Masuk Bilah Area Kerja
+	Set Work Area Bar Out Point	Atur Titik Keluar Bilah Area Kerja
+	Set as Default Transition	Jadikan Transisi Bawaan
+	Source In/Out is only 1 frame. Choose Entire Source to export the whole sequence.	Masuk/Keluar Sumber hanya 1 bingkai. Pilih Seluruh Sumber untuk mengekspor seluruh sekuens.
+	Start: {tc}	Mulai: {tc}
+	This clip does not match the sequence settings.	Klip ini tidak sesuai dengan pengaturan sekuens.
+	Transparency Grid	Kisi Transparansi
+	When enabled, GIF transparency is on/off: alpha below 128 is transparent; 128 and above is opaque.	Saat diaktifkan, transparansi GIF aktif/nonaktif: alfa di bawah 128 transparan; 128 ke atas buram.
+	Work Area Bar	Bilah Area Kerja
+	{frames} frames ({seconds} s)	{frames} bingkai ({seconds} s)
+	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} sudah ada, jadi tidak ada yang diekspor. Untuk menggantinya, pilih di dialog simpan.

@@ -3693,3 +3693,79 @@
 	Show Speed Ramps	Mostrar curvas de velocidade
 	Import finished with warnings. See Events.	Importação concluída com avisos. Consulte Eventos.
 	Check for updates at startup	Verificar atualizações ao iniciar
+	More transport controls	Mais controles de transporte
+	A file dialog is already open	Uma caixa de diálogo de arquivo já está aberta
+	Hide Lantern Film	Ocultar Lantern Film
+	Hide Others	Ocultar outros
+	FLAC 48 kHz 24-bit	FLAC 48 kHz 24 bits
+	FLAC, stereo 48 kHz 24-bit, lossless	FLAC, estéreo 48 kHz 24 bits, sem perdas
+	FLAC (lossless)	FLAC (sem perdas)
+	Compression Level	Nível de compressão
+	0 fastest, 8 smallest	0 mais rápido, 8 menor
+	Audio output failed: playing without sound (check Settings ▸ Audio Hardware)	Falha na saída de áudio: reproduzindo sem som (verifique Configurações ▸ Hardware de áudio)
+	Audio output is not responding: playing without sound (check Settings ▸ Audio Hardware)	A saída de áudio não responde: reproduzindo sem som (verifique Configurações ▸ Hardware de áudio)
+	Drag inward to round the corners	Arraste para dentro para arredondar os cantos
+	Dock Panel	Acoplar painel
+	Undock Panel	Desacoplar painel
+	Docking Action	Ação de acoplamento
+	Resize floating panel	Redimensionar painel flutuante
+	Compression	Compressão
+	ZIP (1 scan line)	ZIP (1 linha de varredura)
+	ZIP (16 scan lines)	ZIP (16 linhas de varredura)
+	Safe graphics mode: {mode}	Modo de gráficos seguro: {mode}
+	An earlier start failed with the default graphics. Updating the graphics driver usually fixes this.	Uma inicialização anterior falhou com os gráficos padrão. Atualizar o driver de vídeo geralmente resolve.
+	Use Default Graphics	Usar gráficos padrão
+	The default graphics are used from the next start.	Os gráficos padrão serão usados a partir da próxima inicialização.
+	DirectX 12 only	Somente DirectX 12
+	software rendering	renderização por software
+	integrated GPU	GPU integrada
+	Label Color Presets	Predefinições de cores de rótulos
+	{name} (Modified)	{name} (modificado)
+	Revert to the preset's colors and names	Reverter para as cores e nomes da predefinição
+	Import a preset file…	Importar um arquivo de predefinição…
+	Export the labels to a preset file…	Exportar os rótulos para um arquivo de predefinição…
+	Show the presets folder	Mostrar a pasta de predefinições
+	Delete this preset	Excluir esta predefinição
+	Opens in your web browser: {url}	Abre no seu navegador: {url}
+	Saves this session's log and shows it in your file manager.	Salva o registro desta sessão e o mostra no gerenciador de arquivos.
+	Shows a report on this computer.	Mostra um relatório neste computador.
+	Shows the version, community links and credits in a Lantern Film window.	Mostra a versão, os links da comunidade e os créditos em uma janela do Lantern Film.
+	Couldn't open your web browser	Não foi possível abrir seu navegador
+	Open this address in your browser yourself:	Abra este endereço no seu navegador:
+	1 frame ({seconds} s)	1 quadro ({seconds} s)
+	AV1 needs a hardware encoder; none was found on this machine, and Lantern Film has no software AV1 encoder yet.	O AV1 precisa de um codificador de hardware; nenhum foi encontrado neste computador, e o Lantern Film ainda não tem um codificador AV1 por software.
+	Add Track	Adicionar faixa
+	Caption Export Settings	Configurações de exportação de legendas
+	Change Sequence Settings	Alterar configurações da sequência
+	Change the sequence to match the clip's settings?	Alterar a sequência para corresponder às configurações do clipe?
+	Check for Updates…	Verificar atualizações…
+	Checking for updates…	Verificando atualizações…
+	Clear History	Limpar histórico
+	Clip Mismatch Warning	Aviso de incompatibilidade de clipe
+	Clip: {settings}	Clipe: {settings}
+	Could not check for updates:\n{error}	Não foi possível verificar atualizações:\n{error}
+	Delete Redoable Actions	Excluir ações refazíveis
+	Delete Track	Excluir faixa
+	Delete the dimmed actions after the current state? They cannot be redone.	Excluir as ações esmaecidas após o estado atual? Elas não poderão ser refeitas.
+	Duration (frames):	Duração (quadros):
+	Duration: {tc}	Duração: {tc}
+	End: {tc}	Fim: {tc}
+	Exported {path} as {format}, from its file extension	{path} exportado como {format}, com base na extensão do arquivo
+	Lantern Film Updates	Atualizações do Lantern Film
+	Lantern Film {version} is currently the newest version available.	O Lantern Film {version} é atualmente a versão mais recente disponível.
+	H.265 (HEVC) needs a hardware encoder (NVENC on NVIDIA GPUs, VideoToolbox on macOS); none was found on this machine, and Lantern Film has no software H.265 encoder yet. Choose H.264 or ProRes instead.	O H.265 (HEVC) precisa de um codificador de hardware (NVENC em GPUs NVIDIA, VideoToolbox no macOS); nenhum foi encontrado neste computador, e o Lantern Film ainda não tem um codificador H.265 por software. Escolha H.264 ou ProRes.
+	Keep Existing Settings	Manter configurações existentes
+	Looks for a newer Lantern Film release and offers to update.	Procura uma versão mais recente do Lantern Film e oferece a atualização.
+	Responsive Design – Time remaps the graphic's layer keyframes; clip effects like Opacity and Motion keep media time	Responsive Design – o tempo remapeia os quadros-chave das camadas do gráfico; efeitos de clipe como Opacidade e Movimento mantêm o tempo de mídia
+	Sequence: {settings}	Sequência: {settings}
+	Set Work Area Bar In Point	Definir ponto de entrada da barra de área de trabalho
+	Set Work Area Bar Out Point	Definir ponto de saída da barra de área de trabalho
+	Set as Default Transition	Definir como transição padrão
+	Source In/Out is only 1 frame. Choose Entire Source to export the whole sequence.	Entrada/saída da origem tem apenas 1 quadro. Escolha Origem inteira para exportar a sequência inteira.
+	Start: {tc}	Início: {tc}
+	This clip does not match the sequence settings.	Este clipe não corresponde às configurações da sequência.
+	Transparency Grid	Grade de transparência
+	When enabled, GIF transparency is on/off: alpha below 128 is transparent; 128 and above is opaque.	Quando ativado, a transparência do GIF fica ligada/desligada: alfa abaixo de 128 é transparente; 128 ou mais é opaco.
+	Work Area Bar	Barra de área de trabalho
+	{frames} frames ({seconds} s)	{frames} quadros ({seconds} s)
+	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} já existe, então nada foi exportado. Para substituí-lo, escolha-o na caixa de diálogo de salvar.

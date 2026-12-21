@@ -3705,3 +3705,64 @@
 	Show Speed Ramps	Geschwindigkeitskurven anzeigen
 	Import finished with warnings. See Events.	Import mit Warnungen abgeschlossen. Siehe Ereignisse.
 	Check for updates at startup	Beim Start nach Updates suchen
+	Animate zoom, scrolling and menus	Zoom, Scrollen und Menüs animieren
+	Audio output failed: playing without sound (check Settings ▸ Audio Hardware)	Audioausgabe fehlgeschlagen: Wiedergabe ohne Ton (prüfe Einstellungen ▸ Audiohardware)
+	Audio output is not responding: playing without sound (check Settings ▸ Audio Hardware)	Audioausgabe reagiert nicht: Wiedergabe ohne Ton (prüfe Einstellungen ▸ Audiohardware)
+	Reset Interface Zoom	Oberflächen-Zoom zurücksetzen
+	1 frame ({seconds} s)	1 Frame ({seconds} s)
+	AV1 needs a hardware encoder; none was found on this machine, and Lantern Film has no software AV1 encoder yet.	AV1 benötigt einen Hardware-Encoder; auf diesem Rechner wurde keiner gefunden, und Lantern Film hat noch keinen Software-AV1-Encoder.
+	Add Track	Spur hinzufügen
+	Audio Names	Audionamen
+	Caption Export Settings	Untertitel-Exporteinstellungen
+	Center at Cut	Am Schnitt zentrieren
+	Change Sequence Settings	Sequenzeinstellungen ändern
+	Change the sequence to match the clip's settings?	Sequenz an die Einstellungen des Clips anpassen?
+	Check for Updates…	Nach Updates suchen…
+	Checking for updates…	Suche nach Updates…
+	Clear History	Verlauf löschen
+	Clip Mismatch Warning	Warnung bei abweichendem Clip
+	Clip: {settings}	Clip: {settings}
+	Could not check for updates:\n{error}	Updates konnten nicht geprüft werden:\n{error}
+	Custom Start	Benutzerdefinierter Start
+	Delete Redoable Actions	Wiederholbare Aktionen löschen
+	Delete Track	Spur löschen
+	Delete the dimmed actions after the current state? They cannot be redone.	Die ausgegrauten Aktionen nach dem aktuellen Zustand löschen? Sie können nicht wiederhergestellt werden.
+	Duration (frames):	Dauer (Frames):
+	Duration: {tc}	Dauer: {tc}
+	End at Cut	Am Schnitt enden
+	End: {tc}	Ende: {tc}
+	Enter a positive duration within the supported speed range.	Gib eine positive Dauer innerhalb des unterstützten Geschwindigkeitsbereichs ein.
+	Exported {path} as {format}, from its file extension	{path} als {format} exportiert, anhand der Dateiendung
+	Lantern Film Updates	Lantern Film-Updates
+	Lantern Film {version} is currently the newest version available.	Lantern Film {version} ist derzeit die neueste verfügbare Version.
+	H.265 (HEVC) needs a hardware encoder (NVENC on NVIDIA GPUs, VideoToolbox on macOS); none was found on this machine, and Lantern Film has no software H.265 encoder yet. Choose H.264 or ProRes instead.	H.265 (HEVC) benötigt einen Hardware-Encoder (NVENC auf NVIDIA-GPUs, VideoToolbox unter macOS); auf diesem Rechner wurde keiner gefunden, und Lantern Film hat noch keinen Software-H.265-Encoder. Wähle stattdessen H.264 oder ProRes.
+	In:	Ein:
+	Invalid duration: {error}	Ungültige Dauer: {error}
+	Keep Existing Settings	Vorhandene Einstellungen beibehalten
+	Looks for a newer Lantern Film release and offers to update.	Sucht nach einer neueren Lantern Film-Version und bietet ein Update an.
+	Marker Color:	Markerfarbe:
+	No matching text.	Kein passender Text.
+	No text graphics in this sequence. Add text with the Type tool.	Keine Textgrafiken in dieser Sequenz. Füge Text mit dem Textwerkzeug hinzu.
+	Open a sequence to search its graphics	Öffne eine Sequenz, um in ihren Grafiken zu suchen
+	Options:	Optionen:
+	Replace	Ersetzen
+	Replace File	Datei ersetzen
+	Responsive Design – Time remaps the graphic's layer keyframes; clip effects like Opacity and Motion keep media time	Responsive Design – Zeit verschiebt die Keyframes der Ebenen der Grafik; Clip-Effekte wie Deckkraft und Bewegung behalten die Medienzeit
+	Sequence: {settings}	Sequenz: {settings}
+	Set Work Area Bar In Point	Arbeitsbereich-Anfang setzen
+	Set Work Area Bar Out Point	Arbeitsbereich-Ende setzen
+	Set as Default Transition	Als Standardübergang festlegen
+	Show Audio Names	Audionamen anzeigen
+	Show Video Names	Videonamen anzeigen
+	Source In/Out is only 1 frame. Choose Entire Source to export the whole sequence.	Quelle Ein/Aus umfasst nur 1 Frame. Wähle Gesamte Quelle, um die ganze Sequenz zu exportieren.
+	Start at Cut	Am Schnitt beginnen
+	Start: {tc}	Start: {tc}
+	This clip does not match the sequence settings.	Dieser Clip passt nicht zu den Sequenzeinstellungen.
+	Track Color	Spurfarbe
+	Transparency Grid	Transparenzraster
+	Video Names	Videonamen
+	When enabled, GIF transparency is on/off: alpha below 128 is transparent; 128 and above is opaque.	Wenn aktiviert, ist die GIF-Transparenz ein/aus: Alpha unter 128 ist transparent, 128 und darüber ist deckend.
+	Work Area Bar	Arbeitsbereichsleiste
+	{frames} frames ({seconds} s)	{frames} Frames ({seconds} s)
+	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} existiert bereits, daher wurde nichts exportiert. Zum Ersetzen wähle es im Speichern-Dialog aus.
+	“{file}” already exists in “{folder}”. Do you want to replace it?	„{file}“ existiert bereits in „{folder}“. Möchtest du sie ersetzen?
