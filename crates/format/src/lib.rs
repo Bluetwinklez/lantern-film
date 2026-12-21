@@ -164,6 +164,15 @@ pub fn encode_for_path(project: &Project, view: Option<&ProjectView>, pretty: bo
     try_encode_tagged(project, view, pretty, tag)
 }
 
+/// Check that `bytes` (just encoded) read back as a project, so a save never replaces a good file
+/// with one this build cannot open.
+pub fn verify_decodes(bytes: &[u8]) -> Result<(), FormatError> {
+    if bytes.is_empty() {
+        return Err(FormatError::Corrupt("the encoded project is empty".into()));
+    }
+    decode(bytes).map(|_| ())
+}
+
 fn encode_tagged(project: &Project, view: Option<&ProjectView>, pretty: bool, format: &'static str) -> Vec<u8> {
     try_encode_tagged(project, view, pretty, format).unwrap_or_default()
 }
@@ -338,6 +347,14 @@ fn validate_loaded(mut loaded: Loaded) -> Result<Loaded, FormatError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_was_encoded_verifies_and_garbage_does_not() {
+        let bytes = encode(&Project::new("Verify"), false);
+        assert!(verify_decodes(&bytes).is_ok());
+        assert!(verify_decodes(b"").is_err());
+        assert!(verify_decodes(b"{\"format\":\"lantern-film.project\"").is_err());
+    }
 
     #[test]
     fn saving_to_a_legacy_extension_keeps_the_legacy_tag() {
