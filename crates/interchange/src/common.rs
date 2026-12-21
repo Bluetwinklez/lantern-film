@@ -649,6 +649,16 @@ pub(crate) fn unscaled(d: Tick, speed: f64) -> Tick {
     if s == 1.0 { d } else { Tick((d.0 as f64 / s).round() as i64) }
 }
 
+/// `name` with a `_` in front when it (or its stem) is a device name Windows reserves (`CON`, `NUL`,
+/// `COM1`, ...), which cannot be created as a file there.
+pub(crate) fn avoid_device_name(name: &str) -> String {
+    let trimmed = name.trim();
+    let base = trimmed.split('.').next().unwrap_or(trimmed).trim_end().to_ascii_uppercase();
+    let reserved = matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ((base.starts_with("COM") || base.starts_with("LPT")) && base.len() == 4 && base.as_bytes()[3].is_ascii_digit() && base.as_bytes()[3] != b'0');
+    if reserved { format!("_{trimmed}") } else { trimmed.to_string() }
+}
+
 /// Overwrite `item` onto `track` (EDL record semantics): whatever was under it is trimmed/split.
 ///
 /// The track is kept sorted by start with no overlaps, so what the new item covers is one run of
@@ -1001,5 +1011,17 @@ mod tests {
         assert_eq!(base_item(&p, missing_parent), ItemId(123456789));
         assert_eq!(item_media(&p, missing_parent), None);
         assert_eq!(item_path(&p, missing_parent), None);
+    }
+}
+
+#[cfg(test)]
+mod device_name_tests {
+    use super::avoid_device_name;
+
+    #[test]
+    fn device_names_get_a_prefix() {
+        for (name, shown) in [("CON", "_CON"), ("nul.wav", "_nul.wav"), ("COM1", "_COM1"), ("lpt9", "_lpt9"), ("COM0", "COM0"), ("Console", "Console"), ("Take 1", "Take 1")] {
+            assert_eq!(avoid_device_name(name), shown);
+        }
     }
 }

@@ -106,6 +106,8 @@ pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
         .map(str::to_string)
         .or_else(|| s.path.as_deref().and_then(|x| Path::new(x).file_stem()).map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_else(|| s.project.name.clone());
+    // the name may come from the caller or from imported data: it is one file name, whatever it holds
+    let name = crate::project_tools::safe_file_stem(&name);
     let dest_dir = PathBuf::from(&dest);
     let project_path = dest_dir.join(format!("{name}.lfilm")).to_string_lossy().into_owned();
 

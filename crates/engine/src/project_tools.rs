@@ -654,6 +654,29 @@ fn save_as_template(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({"path": path, "name": name}))
 }
 
+/// Is `stem` a name Windows reserves for a device (`CON`, `NUL`, `COM1`, `LPT3`...), with or
+/// without an extension?
+pub(crate) fn is_reserved_device_name(stem: &str) -> bool {
+    let base = stem.split('.').next().unwrap_or(stem).trim_end().to_ascii_uppercase();
+    matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ((base.starts_with("COM") || base.starts_with("LPT")) && base.len() == 4 && base.as_bytes()[3].is_ascii_digit() && base.as_bytes()[3] != b'0')
+}
+
+/// A name that is safe as one file or folder name: separators and odd characters become `_`,
+/// leading and trailing dots and spaces go (`..` cannot climb out), a device name gets a `_` in
+/// front, and an empty result is `Project`.
+pub(crate) fn safe_file_stem(n: &str) -> String {
+    let cleaned = sanitize(n);
+    let cleaned = cleaned.trim_matches(|c| c == ' ' || c == '.');
+    if cleaned.is_empty() {
+        "Project".to_string()
+    } else if is_reserved_device_name(cleaned) {
+        format!("_{cleaned}")
+    } else {
+        cleaned.to_string()
+    }
+}
+
 fn sanitize(n: &str) -> String {
     n.chars().map(|c| if c.is_alphanumeric() || " -_().".contains(c) { c } else { '_' }).collect::<String>().trim().to_string()
 }
@@ -1461,3 +1484,24 @@ pub fn system_report() -> Value {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod safe_name_tests {
+    use super::safe_file_stem;
+
+    #[test]
+    fn a_project_name_is_one_safe_file_name() {
+        assert_eq!(safe_file_stem("../x"), "_x");
+        assert_eq!(safe_file_stem("..\\..\\evil"), "_.._evil");
+        assert_eq!(safe_file_stem("a/b"), "a_b");
+        assert_eq!(safe_file_stem("CON"), "_CON");
+        assert_eq!(safe_file_stem("nul.txt"), "_nul.txt");
+        assert_eq!(safe_file_stem(".."), "Project");
+        assert_eq!(safe_file_stem("  "), "Project");
+        assert_eq!(safe_file_stem("My Cut (v2)"), "My Cut (v2)");
+        for name in ["../x", "a/b", "..", "C:\\x"] {
+            let stem = safe_file_stem(name);
+            assert!(!stem.contains(['/', '\\', ':']) && stem != "..", "{name} -> {stem}");
+        }
+    }
+}

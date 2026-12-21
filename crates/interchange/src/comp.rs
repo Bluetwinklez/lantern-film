@@ -745,6 +745,7 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
                 // the channel in the file name, when every sound source of the item is that channel
                 let channel = srcs.iter().filter(|x| x.kind == CKind::Sound).map(|x| x.channel).reduce(|a, b| if a == b { a } else { None }).flatten();
                 let safe: String = first.name.chars().map(|c| if c.is_alphanumeric() || " -_.".contains(c) { c } else { '_' }).collect();
+                let safe = crate::common::avoid_device_name(&safe);
                 let base = format!("{doc_stem} Media/{}{}", safe.trim(), channel.map(|c| format!(" ch{}", c + 1)).unwrap_or_default());
                 let mut rel = format!("{base}.wav");
                 let mut n = 1;
@@ -831,7 +832,7 @@ pub(crate) fn to_project(doc: Document, opts: &ImportOptions, report: &mut Repor
 fn safe_path_component(name: &str) -> String {
     let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " -_.".contains(c) { c } else { '_' }).collect();
     let safe = safe.trim();
-    if safe.is_empty() || matches!(safe, "." | "..") { "Imported".into() } else { safe.into() }
+    if safe.is_empty() || matches!(safe, "." | "..") { "Imported".into() } else { crate::common::avoid_device_name(safe) }
 }
 
 fn build_sequence(
