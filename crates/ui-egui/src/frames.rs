@@ -1483,6 +1483,7 @@ mod tests {
     #[test]
     fn workers_past_the_first_two_wait_at_startup_but_a_dropped_server_releases_them() {
         use super::{FrameServer, STARTUP_HOLD, STARTUP_WORKERS, hold_for_startup};
+        use std::sync::atomic::Ordering;
         assert!(STARTUP_WORKERS >= 1 && STARTUP_HOLD.as_secs() >= 1);
         let s = lantern_film_engine::Session::default();
         let fs = FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
