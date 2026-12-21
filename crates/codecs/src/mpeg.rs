@@ -280,6 +280,9 @@ impl MpegSource {
 
     /// A raw MPEG-1/2 video elementary stream (no timestamps: GOP / temporal reference order).
     fn open_es(name: &str, bytes: crate::Src) -> crate::Result<Self> {
+        if bytes.0.len() > crate::MAX_ES_BYTES {
+            return Err(CodecError::Unsupported(format!("MPEG elementary stream over {} MiB: wrap it in a transport or program stream", crate::MAX_ES_BYTES >> 20)));
+        }
         let all: Arc<[u8]> = lantern_film_media::reader::read_range(&*bytes.0, 0, usize::try_from(bytes.0.len()).unwrap_or(usize::MAX))
             .map_err(|e| CodecError::Container(e.to_string()))?
             .into();

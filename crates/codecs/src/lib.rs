@@ -40,6 +40,18 @@ pub mod y4m;
 
 use std::sync::{Arc, RwLock};
 
+/// Most bytes a format probe reads from one sample or packet: headers sit at the start, and a
+/// container header can claim a sample of any size (up to 4 GiB).
+pub(crate) const PROBE_BYTES: usize = 64 * 1024;
+
+/// `len` bytes at `offset`, at most [`PROBE_BYTES`] of them.
+pub(crate) fn read_probe(reader: &dyn lantern_film_media::reader::ByteReader, offset: u64, len: usize) -> std::io::Result<Vec<u8>> {
+    lantern_film_media::reader::read_range(reader, offset, len.min(PROBE_BYTES))
+}
+
+/// Most bytes of a raw MPEG elementary stream opened into memory (it is read whole to index it).
+pub(crate) const MAX_ES_BYTES: u64 = 512 << 20;
+
 pub use apv::ApvSource;
 pub use audio::AudioFileSource;
 pub use avi::AviSource;
@@ -210,3 +222,41 @@ mod rounded_pts_tests;
 mod stream_color_tests;
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod probe_bound_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    /// A reader that claims 4 GiB and records the largest read asked of it.
+    struct Claim(AtomicUsize);
+
+    impl lantern_film_media::reader::ByteReader for Claim {
+        fn len(&self) -> u64 {
+            4 << 30
+        }
+        fn read_at(&self, _offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
+            self.0.fetch_max(buf.len(), Ordering::SeqCst);
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_header_claiming_a_4_gib_sample_reads_at_most_64_kib() {
+        let reader = Claim(AtomicUsize::new(0));
+        let got = read_probe(&reader, 0, 4 << 30).unwrap();
+        assert_eq!(got.len(), PROBE_BYTES);
+        assert_eq!(reader.0.load(Ordering::SeqCst), 64 * 1024);
+    }
+
+    #[test]
+    fn a_small_sample_is_read_whole() {
+        let reader = Claim(AtomicUsize::new(0));
+        assert_eq!(read_probe(&reader, 0, 100).unwrap().len(), 100);
+    }
+
+    #[test]
+    fn the_elementary_stream_cap_is_below_the_probe_hazard() {
+        assert!(MAX_ES_BYTES <= 1 << 30);
+    }
+}

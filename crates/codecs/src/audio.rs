@@ -713,14 +713,14 @@ pub(crate) fn cache_packet<P: PacketBytes>(packets: &mut HashMap<usize, Arc<P>>,
 const MAX_ADTS_SAMPLES: usize = 1 << 30;
 
 /// Most samples (all channels together) a standalone file or an Ogg Vorbis stream keeps decoded in
-/// memory: the same 4 GiB of f32 as [`MAX_ADTS_SAMPLES`]. A file that decodes to more is refused.
-pub(crate) const MAX_DECODED_SAMPLES: usize = MAX_ADTS_SAMPLES;
+/// memory: 1 GiB of f32, about 45 minutes of 48 kHz stereo. A file that decodes to more is refused.
+pub(crate) const MAX_DECODED_SAMPLES: usize = 1 << 28;
 
 /// Whether `retained` samples plus `add` more stay within [`MAX_DECODED_SAMPLES`] (compact packets
 /// can decode to blocks far larger than themselves, so a small file could otherwise exhaust memory).
 pub(crate) fn check_decoded_budget(retained: usize, add: usize) -> Result<()> {
     if retained.saturating_add(add) > MAX_DECODED_SAMPLES {
-        return Err(CodecError::Unsupported("audio too long to decode into memory (over 4 GiB decoded): shorten or transcode it".into()));
+        return Err(CodecError::Unsupported("audio too long to decode into memory (over 1 GiB decoded): shorten or transcode it".into()));
     }
     Ok(())
 }

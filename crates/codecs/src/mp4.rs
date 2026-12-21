@@ -118,7 +118,7 @@ fn audio_starts(file: &Mp4File, bytes: &crate::Src, ti: usize, rate: u32) -> Vec
             i64::try_from(at).unwrap_or(i64::MAX)
         })
         .collect();
-    let first = || file.read_sample(bytes, ti, 0).unwrap_or_default();
+    let first = || t.samples.first().and_then(|s| crate::read_probe(&*bytes.0, s.offset, s.size as usize).ok()).unwrap_or_default();
     let frame = match t.entries.first().map(|e| &e.codec) {
         Some(CodecConfig::Aac(a)) => fixed_packet_samples(FixedFrames::Aac(&a.asc), &[], rate),
         Some(CodecConfig::Mp3) => fixed_packet_samples(FixedFrames::MpegAudio, &first(), rate),
@@ -333,7 +333,7 @@ impl Mp4Source {
             if matches!(entry.codec, CodecConfig::Dnx { .. }) {
                 // the sample entry doesn't say which VC-3 compression ID it is: read the first frame header
                 let s0 = &t.samples[0];
-                if let Some(h) = lantern_film_media::reader::read_range(&*bytes.0, s0.offset, s0.size as usize).ok().and_then(|d| lantern_video::dnx::probe(&d).ok())
+                if let Some(h) = crate::read_probe(&*bytes.0, s0.offset, s0.size as usize).ok().and_then(|d| lantern_video::dnx::probe(&d).ok())
                 {
                     info.codec = lantern_video::dnx::cid_name(h.cid);
                     let sub = match h.chroma {
@@ -349,7 +349,7 @@ impl Mp4Source {
                 // a 4444 fourcc doesn't mean the frames carry alpha (alpha_channel_type does): read the first frame header
                 let s0 = &t.samples[0];
                 if let Some(h) =
-                    lantern_film_media::reader::read_range(&*bytes.0, s0.offset, s0.size as usize).ok().and_then(|d| lantern_video::prores::probe(&d).ok())
+                    crate::read_probe(&*bytes.0, s0.offset, s0.size as usize).ok().and_then(|d| lantern_video::prores::probe(&d).ok())
                 {
                     info.has_alpha = h.alpha != lantern_video::prores::AlphaType::None;
                     let sub = match h.chroma {
@@ -605,7 +605,7 @@ fn ac3_stream_info(t: &lantern_film_isobmff::Track, bytes: &crate::Src) -> Optio
     } {
         return Some((rate, channels));
     }
-    let data = t.samples.first().and_then(|s| lantern_film_media::reader::read_range(&*bytes.0, s.offset, s.size as usize).ok());
+    let data = t.samples.first().and_then(|s| crate::read_probe(&*bytes.0, s.offset, s.size as usize).ok());
     let h = lantern_audio::ac3::parse_header(data.as_deref()?).ok()?;
     // A dependent E-AC-3 substream doesn't describe the full program; report only if the first
     // packet is the primary independent substream.
