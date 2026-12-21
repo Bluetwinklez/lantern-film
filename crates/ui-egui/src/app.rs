@@ -214,7 +214,16 @@ impl LanternFilmApp {
     /// falls back to English as before.
     fn logic_theme(&mut self, ctx: &egui::Context) {
         if !self.styled {
-            theme::install(ctx, &self.tokens);
+            // Japanese, Chinese and Korean interfaces need their system face before the first
+            // frame; every other language starts without scanning the font folders, and the faces
+            // for document text in other scripts are found on a background thread.
+            let needs_system_font = matches!(self.ui.language, i18n::Language::Ja | i18n::Language::ZhCn | i18n::Language::Ko);
+            if needs_system_font {
+                theme::install(ctx, &self.tokens);
+            } else {
+                theme::install_deferred(ctx, &self.tokens);
+                crate::cjk::warm_up_in_background(ctx.clone());
+            }
             // theme::install replaces the fonts: add the system Japanese font back (or fall back to
             // English when a saved Japanese setting meets a system without one)
             // (likewise Chinese without a Chinese face, Korean without a Hangul one)
@@ -229,6 +238,13 @@ impl LanternFilmApp {
             ctx.request_repaint();
         } else {
             self.fonts_ready = true;
+            if crate::cjk::take_warmed() {
+                // the faces found in the background join every font family
+                theme::install(ctx, &self.tokens);
+                if self.ui.language == i18n::Language::Ja {
+                    i18n::install_japanese_font(ctx);
+                }
+            }
         }
     }
 

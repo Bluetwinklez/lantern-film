@@ -2,6 +2,8 @@
 //! Chinese fallback fonts for document text in the interface, independent of UI language.
 //! Optional lantern-fonts are preferred; native builds without them reuse one installed face.
 
+use std::cell::Cell;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use egui::{FontData, FontDefinitions, FontFamily};
@@ -34,9 +36,62 @@ const KOREAN_PREFERRED: &[&str] = &["Malgun Gothic", "Apple SD Gothic Neo", "Not
 const THAI_SAMPLE: &str = "ภาพถ่ายภาษาไทย";
 const THAI_PREFERRED: &[&str] = &["Noto Sans Thai", "Thonburi", "Leelawadee UI", "Leelawadee", "Tahoma", "Sarabun", "Noto Sans Thai UI"];
 
+thread_local! {
+    /// While set on this thread, the system font lookups below return what an earlier lookup found
+    /// (nothing yet when none ran) instead of scanning the font folders.
+    static DEFERRED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Whether this thread is installing fonts without scanning ([`defer_scans`]).
+pub(crate) fn deferred() -> bool {
+    DEFERRED.with(Cell::get)
+}
+
+/// Run `f` (a font installation) without any system font scan: scripts whose faces were not found
+/// yet are left out, and [`warm_up_in_background`] finds them off the UI thread.
+pub(crate) fn defer_scans<T>(f: impl FnOnce() -> T) -> T {
+    let before = DEFERRED.with(|d| d.replace(true));
+    let out = f();
+    DEFERRED.with(|d| d.set(before));
+    out
+}
+
+/// The value of a once-per-process lookup: computed on first use, or, on a deferring thread, only
+/// read when something else already computed it.
+pub(crate) fn lookup<T: Clone>(cell: &OnceLock<T>, find: impl FnOnce() -> T) -> Option<T> {
+    if deferred() { cell.get().cloned() } else { Some(cell.get_or_init(find).clone()) }
+}
+
+static WARMED: AtomicBool = AtomicBool::new(false);
+
+/// Find the system faces for the scripts the interface language did not need (Chinese, Hangul, Thai,
+/// Arabic, Hebrew, ...) on a thread of their own, then ask for a repaint: the next frame installs
+/// them ([`take_warmed`]). Reading font files used to hold up the first window.
+pub(crate) fn warm_up_in_background(ctx: egui::Context) {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let spawned = std::thread::Builder::new().name("lantern-film-fonts".into()).spawn(move || {
+            let _ = (system_font(), korean_font(), thai_font());
+            crate::rtl::warm_up();
+            WARMED.store(true, Ordering::Release);
+            ctx.request_repaint();
+        });
+        if let Err(e) = spawned {
+            log::warn!("font lookup thread: {e}");
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    let _ = ctx;
+}
+
+/// True once, after [`warm_up_in_background`] finished: the fonts should be installed again.
+pub(crate) fn take_warmed() -> bool {
+    WARMED.swap(false, Ordering::AcqRel)
+}
+
 fn system_font() -> Option<Arc<FontData>> {
     static FONT: OnceLock<Option<Arc<FontData>>> = OnceLock::new();
-    FONT.get_or_init(|| find_system_font(SAMPLE, PREFERRED)).clone()
+    lookup(&FONT, || find_system_font(SAMPLE, PREFERRED)).flatten()
 }
 
 /// The font-data name of the installed Hangul face [`install`] appends to every family.
@@ -44,7 +99,7 @@ pub(crate) const KOREAN_FACE: &str = "system-korean";
 
 fn korean_font() -> Option<Arc<FontData>> {
     static FONT: OnceLock<Option<Arc<FontData>>> = OnceLock::new();
-    FONT.get_or_init(|| find_system_font(KOREAN_SAMPLE, KOREAN_PREFERRED)).clone()
+    lookup(&FONT, || find_system_font(KOREAN_SAMPLE, KOREAN_PREFERRED)).flatten()
 }
 
 /// The font-data name of the installed Thai face [`install`] appends to every family when
@@ -57,7 +112,7 @@ pub(crate) fn thai_lantern_fonts() -> impl Iterator<Item = &'static lantern_film
 
 fn thai_font() -> Option<Arc<FontData>> {
     static FONT: OnceLock<Option<Arc<FontData>>> = OnceLock::new();
-    FONT.get_or_init(|| find_system_font(THAI_SAMPLE, THAI_PREFERRED)).clone()
+    lookup(&FONT, || find_system_font(THAI_SAMPLE, THAI_PREFERRED)).flatten()
 }
 
 /// Whether [`install`] has a Thai face to add: a lantern-fonts one, or an installed system face.
@@ -157,6 +212,25 @@ fn install_chinese(fonts: &mut FontDefinitions) {
 #[cfg(test)]
 mod font_blob_tests {
     use super::*;
+
+    /// A deferring install never runs the lookup (the font folder scan); a later normal one does,
+    /// once, and a deferring install after that sees the result.
+    #[test]
+    fn a_deferred_install_does_not_scan() {
+        let cell: OnceLock<u32> = OnceLock::new();
+        let scans = std::cell::Cell::new(0);
+        let find = || {
+            scans.set(scans.get() + 1);
+            7
+        };
+        assert_eq!(defer_scans(|| lookup(&cell, find)), None);
+        assert_eq!(scans.get(), 0, "the deferred lookup scanned");
+        assert!(!deferred(), "the deferral ended with the call");
+        assert_eq!(lookup(&cell, find), Some(7));
+        assert_eq!(lookup(&cell, find), Some(7));
+        assert_eq!(scans.get(), 1);
+        assert_eq!(defer_scans(|| lookup(&cell, find)), Some(7));
+    }
 
     /// `FontData::from_blob` retains the TTC face index when constructed from a shared blob.
     #[test]

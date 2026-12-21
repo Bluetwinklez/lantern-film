@@ -146,10 +146,61 @@ fn request_sequence_peaks(app: &mut LanternFilmApp, item: ItemId) -> Option<Arc<
         pending.lock().unwrap_or_else(|e| e.into_inner()).retain(|i| *i != pkey);
     };
     #[cfg(not(target_arch = "wasm32"))]
-    std::thread::spawn(run);
+    pool::submit(run);
     #[cfg(target_arch = "wasm32")]
     run();
     have
+}
+
+/// The threads waveform jobs run on. A project with hundreds of clips asks for hundreds of waveforms
+/// at once; each used to get a thread of its own, all reading media together.
+#[cfg(not(target_arch = "wasm32"))]
+mod pool {
+    use std::sync::mpsc::{Receiver, Sender, channel};
+    use std::sync::{Arc, Mutex, OnceLock};
+
+    type Job = Box<dyn FnOnce() + Send>;
+
+    /// Waveform worker threads in the application: enough to keep a few cores busy without taking
+    /// the machine from playback.
+    pub(super) const THREADS: usize = 3;
+
+    /// A fixed set of worker threads taking jobs in the order they were submitted.
+    pub(super) struct Pool {
+        jobs: Sender<Job>,
+    }
+
+    impl Pool {
+        pub(super) fn new(threads: usize, name: &str) -> Pool {
+            let (jobs, queue) = channel::<Job>();
+            let queue: Arc<Mutex<Receiver<Job>>> = Arc::new(Mutex::new(queue));
+            for n in 0..threads.max(1) {
+                let queue = queue.clone();
+                let spawned = std::thread::Builder::new().name(format!("{name}-{n}")).spawn(move || {
+                    loop {
+                        // the lock is held only while waiting for the next job, not while running it
+                        let next = queue.lock().unwrap_or_else(|e| e.into_inner()).recv();
+                        let Ok(job) = next else { break };
+                        // a panicking job must not take its worker with it
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job));
+                    }
+                });
+                if let Err(e) = spawned {
+                    log::warn!("waveform thread: {e}");
+                }
+            }
+            Pool { jobs }
+        }
+
+        pub(super) fn submit(&self, job: impl FnOnce() + Send + 'static) {
+            let _ = self.jobs.send(Box::new(job));
+        }
+    }
+
+    pub(super) fn submit(job: impl FnOnce() + Send + 'static) {
+        static POOL: OnceLock<Pool> = OnceLock::new();
+        POOL.get_or_init(|| Pool::new(THREADS, "lantern-film-waveform")).submit(job);
+    }
 }
 
 /// Most peaks one waveform keeps (16 Mi pairs, 128 MiB: over 24 hours of audio), and how many it
@@ -210,7 +261,7 @@ pub(crate) fn request_peaks(app: &mut LanternFilmApp, item: ItemId, stream: usiz
         pending.lock().unwrap_or_else(|e| e.into_inner()).retain(|i| *i != pkey);
     };
     #[cfg(not(target_arch = "wasm32"))]
-    std::thread::spawn(run);
+    pool::submit(run);
     #[cfg(target_arch = "wasm32")]
     run();
     None
@@ -222,6 +273,31 @@ mod tests {
     use lantern_film_media::Generator;
     use lantern_film_media::generators::GeneratorSource;
     use lantern_film_time::FrameRate;
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn waveform_requests_use_at_most_the_pool_size_in_threads() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::mpsc::channel;
+        let running = Arc::new(AtomicUsize::new(0));
+        let most = Arc::new(AtomicUsize::new(0));
+        let pool = pool::Pool::new(pool::THREADS, "waveform-test");
+        let (done, finished) = channel();
+        for _ in 0..40 {
+            let (running, most, done) = (running.clone(), most.clone(), done.clone());
+            pool.submit(move || {
+                let now = running.fetch_add(1, Ordering::SeqCst) + 1;
+                most.fetch_max(now, Ordering::SeqCst);
+                std::thread::sleep(std::time::Duration::from_millis(5));
+                running.fetch_sub(1, Ordering::SeqCst);
+                let _ = done.send(());
+            });
+        }
+        for _ in 0..40 {
+            finished.recv_timeout(std::time::Duration::from_secs(30)).expect("every job ran");
+        }
+        assert!(most.load(Ordering::SeqCst) <= pool::THREADS, "{} jobs ran at once", most.load(Ordering::SeqCst));
+    }
 
     #[test]
     fn a_source_claiming_an_absurd_duration_does_not_size_the_peak_buffer() {

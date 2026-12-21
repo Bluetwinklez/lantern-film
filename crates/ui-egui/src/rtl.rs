@@ -59,6 +59,10 @@ pub(crate) fn lantern_fonts() -> impl Iterator<Item = &'static LanternFont> {
 /// builds only). A face that covers several scripts (Segoe UI) is added once.
 fn system_fonts() -> &'static [(String, Arc<FontData>)] {
     static FONTS: OnceLock<Vec<(String, Arc<FontData>)>> = OnceLock::new();
+    // while fonts are installed without scanning, only what an earlier lookup found
+    if crate::cjk::deferred() {
+        return FONTS.get().map_or(&[][..], Vec::as_slice);
+    }
     FONTS.get_or_init(|| {
         if cfg!(target_arch = "wasm32") {
             return Vec::new();
@@ -91,6 +95,11 @@ fn system_fonts() -> &'static [(String, Arc<FontData>)] {
         }
         out
     })
+}
+
+/// Find the installed right-to-left faces now ([`crate::cjk::warm_up_in_background`]).
+pub(crate) fn warm_up() {
+    let _ = system_fonts();
 }
 
 /// Append the right-to-left faces (lantern-fonts, else installed ones) after the other fallbacks of

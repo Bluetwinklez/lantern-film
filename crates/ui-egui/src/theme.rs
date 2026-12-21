@@ -419,6 +419,17 @@ pub fn font_families() -> Vec<FontFamily> {
 /// lantern-fonts, Arabic and Hebrew fallbacks (lantern-fonts or installed faces, `crate::rtl`) and
 /// egui visuals. Document names keep their glyphs in every interface language.
 pub fn install(ctx: &egui::Context, t: &Tokens) {
+    install_fonts(ctx, t, false);
+}
+
+/// [`install`] for the first frame: no system font folder is scanned on the calling thread.
+/// Faces for scripts the interface does not need are added a frame or two later, when
+/// [`crate::cjk::warm_up_in_background`] has found them.
+pub fn install_deferred(ctx: &egui::Context, t: &Tokens) {
+    install_fonts(ctx, t, true);
+}
+
+fn install_fonts(ctx: &egui::Context, t: &Tokens, defer: bool) {
     let mut fonts = FontDefinitions::default();
     fonts.font_data.insert("inter".into(), Arc::new(FontData::from_static(lantern_film_text::fonts::INTER_REGULAR)));
     fonts.font_data.insert("inter-medium".into(), Arc::new(FontData::from_static(lantern_film_text::fonts::INTER_MEDIUM)));
@@ -431,8 +442,15 @@ pub fn install(ctx: &egui::Context, t: &Tokens) {
     // Japanese before Chinese: the two share code points, and Japanese text must keep Japanese
     // glyph forms; Chinese faces still cover the hanzi Japanese fonts lack
     add_lantern_fonts(&mut fonts);
-    crate::cjk::install(&mut fonts);
-    crate::rtl::install(&mut fonts);
+    let script_fonts = |fonts: &mut FontDefinitions| {
+        crate::cjk::install(fonts);
+        crate::rtl::install(fonts);
+    };
+    if defer {
+        crate::cjk::defer_scans(|| script_fonts(&mut fonts));
+    } else {
+        script_fonts(&mut fonts);
+    }
     lantern_ui::fonts::load(ctx, fonts);
     apply_visuals(ctx, t);
 }
