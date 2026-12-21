@@ -23,6 +23,8 @@ use crate::{Error, Format, ImportOptions, Imported, Report, Result};
 const MAX_DECOMPRESSED_BYTES: usize = 128 * 1024 * 1024;
 /// Maximum bin traversal depth to guard against cyclic `ObjectURef` graphs.
 const MAX_BIN_DEPTH: usize = 64;
+/// Most XML nodes a `.prproj` may hold; real projects are far smaller.
+const MAX_XML_NODES: u32 = 1_000_000;
 /// Maximum total number of bins created from one `.prproj` document.
 const MAX_IMPORTED_BINS: usize = 10_000;
 
@@ -82,7 +84,10 @@ fn decode_xml_bytes(bytes: &[u8]) -> Result<String> {
 /// Import a `.prproj` document (gzipped or plain XML) into a standalone project fragment.
 pub fn import(bytes: &[u8], opts: &ImportOptions, report: &mut Report) -> Result<Imported> {
     let xml = decode_xml_bytes(bytes)?;
-    let doc = Document::parse(&xml).map_err(|e| Error::parse(Format::Prproj, e.to_string()))?;
+    // Node ceiling (the parser also refuses documents nested past its own depth limit): a crafted
+    // project cannot make the importer walk millions of nodes.
+    let options = roxmltree::ParsingOptions { nodes_limit: MAX_XML_NODES, ..Default::default() };
+    let doc = Document::parse_with_options(&xml, options).map_err(|e| Error::parse(Format::Prproj, e.to_string()))?;
     let root = doc.root_element();
     if root.tag_name().name() != "PremiereData" {
         return Err(Error::parse(Format::Prproj, format!("expected <PremiereData>, found <{}>", root.tag_name().name())));
@@ -780,6 +785,14 @@ mod tests {
     use lantern_film_time::{FrameRate, TICKS_PER_SECOND, Tick};
 
     use crate::{Format, ImportOptions, Report, detect, import_with};
+
+    #[test]
+    fn deeply_nested_and_huge_documents_are_refused() {
+        let deep = format!("<PremiereData>{}{}</PremiereData>", "<a>".repeat(5000), "</a>".repeat(5000));
+        assert!(import_with(deep.as_bytes(), Format::Prproj, &ImportOptions::default()).is_err());
+        let wide = format!("<PremiereData>{}</PremiereData>", "<a/>".repeat(1_100_000));
+        assert!(import_with(wide.as_bytes(), Format::Prproj, &ImportOptions::default()).is_err());
+    }
 
     const SAMPLE_PRPROJ: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <PremiereData Version="3">

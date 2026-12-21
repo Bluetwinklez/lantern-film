@@ -846,8 +846,8 @@ fn build_sequence(
     seq.start_timecode = comp.start_tc;
     seq.markers = comp.markers.iter().map(|m| marker_in(b, m)).collect();
     for (n, t) in comp.tracks.iter().enumerate() {
-        if n >= crate::MAX_IMPORTED_TRACKS {
-            report.warn(format!("\"{}\" has {} tracks; only the first {} are imported", comp.name, comp.tracks.len(), crate::MAX_IMPORTED_TRACKS));
+        if n >= crate::common::MAX_IMPORTED_TRACKS {
+            report.warn(format!("\"{}\" has {} tracks; only the first {} are imported", comp.name, comp.tracks.len(), crate::common::MAX_IMPORTED_TRACKS));
             break;
         }
         let kind = if t.kind == CKind::Picture { TrackKind::Video } else { TrackKind::Audio };
