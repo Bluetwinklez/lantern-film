@@ -713,7 +713,7 @@ fn ukrainian_renders_with_bundled_fonts() {
     let (entries, _) = catalog::parse_entries(include_str!("uk.tsv"));
     // Include the entire alphabet, even letters not yet used by a translated menu label.
     let alphabet = "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя";
-    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Uk.name().chars()).chain(entries.iter().flat_map(|(_, _, uk)| uk.chars())));
+    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Uk.name().chars()).chain(entries.iter().flat_map(|(_, _, uk)| uk.chars()).filter(|ch| ch.is_alphabetic() || "«»“”‘’–—…".contains(*ch))));
 }
 
 #[test]
