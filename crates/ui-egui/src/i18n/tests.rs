@@ -713,7 +713,12 @@ fn ukrainian_renders_with_bundled_fonts() {
     let (entries, _) = catalog::parse_entries(include_str!("uk.tsv"));
     // Include the entire alphabet, even letters not yet used by a translated menu label.
     let alphabet = "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя";
-    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Uk.name().chars()).chain(entries.iter().flat_map(|(_, _, uk)| uk.chars()).filter(|ch| ch.is_alphabetic() || "«»“”‘’–—…".contains(*ch))));
+    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Uk.name().chars()).chain(entries.iter().flat_map(|(_, source, uk)| {
+        // Every character the translation itself brings must render. A symbol that the English
+        // source of the same entry already shows (● ✔ ✖ ✓ → × − · ↔, as in every catalog) is the
+        // app's own symbol, not something the translator added, so it is left to the English checks.
+        uk.chars().filter(move |ch| !source.contains(*ch))
+    })));
 }
 
 #[test]
