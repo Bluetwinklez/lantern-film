@@ -32,6 +32,7 @@ mod audio_in;
 #[cfg(test)]
 mod build_channel;
 mod build_flavor;
+mod child_process;
 mod control_server;
 #[cfg(target_os = "linux")]
 mod dev_icon;
@@ -455,7 +456,7 @@ fn relaunch(mode: graphics::Mode) -> std::io::Result<i32> {
         None => std::env::current_exe()?,
     };
     log::warn!("starting Lantern Film again in graphics mode {}", mode.name());
-    let status = std::process::Command::new(exe).args(relaunch_args(std::env::args_os().skip(1), mode)).env(RELAUNCHED, "1").status()?;
+    let status = child_process::own(exe).args(relaunch_args(std::env::args_os().skip(1), mode)).env(RELAUNCHED, "1").status()?;
     Ok(status.code().unwrap_or(1))
 }
 
@@ -761,14 +762,14 @@ fn clipboard_media() -> Option<lantern_film_ui_egui::ClipboardMedia> {
 /// Reveal Log Files).
 fn open_path(path: &str, reveal: bool) -> Result<(), String> {
     let mut cmd = if cfg!(target_os = "macos") {
-        let mut c = std::process::Command::new("open");
+        let mut c = child_process::external("open");
         if reveal {
             c.arg("-R");
         }
         c.arg(path);
         c
     } else if cfg!(target_os = "windows") {
-        let mut c = std::process::Command::new("explorer");
+        let mut c = child_process::external("explorer");
         if reveal {
             c.arg(format!("/select,{path}"));
         } else {
@@ -777,7 +778,7 @@ fn open_path(path: &str, reveal: bool) -> Result<(), String> {
         c
     } else {
         // Linux file managers have no select-file flag: open the parent folder instead.
-        let mut c = std::process::Command::new("xdg-open");
+        let mut c = child_process::external("xdg-open");
         let p = std::path::Path::new(path);
         c.arg(if reveal { p.parent().unwrap_or(p) } else { p });
         c

@@ -425,7 +425,7 @@ pub fn choose(start: &mut GraphicsStart, forced: bool, explicit_backend: bool, l
         }
     };
     choose_with(start, forced, log_file, &exe, &display_drivers(), |exe, mode| {
-        let mut cmd = Command::new(exe);
+        let mut cmd = crate::child_process::own(exe);
         cmd.arg(CHILD_ARG).arg(mode.name());
         // A Nightly start hands its private profile to the test child: the child refuses to run
         // without one (it is the same program with the same protocol), and its graphics record
