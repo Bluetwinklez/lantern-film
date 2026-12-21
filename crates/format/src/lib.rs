@@ -71,6 +71,37 @@ pub fn is_project_path(path: &Path) -> bool {
     path.extension().is_some_and(|ext| PROJECT_EXTENSIONS.iter().any(|&accepted| ext.eq_ignore_ascii_case(accepted)))
 }
 
+/// `<name> (schema vN backup).<extension>` beside `path`: where the original of a project written in
+/// an older schema is kept before the first save upgrades it.
+pub fn schema_backup_path(path: &Path, schema: u32) -> std::path::PathBuf {
+    let ext = if is_project_path(path) {
+        path.extension().and_then(|ext| ext.to_str()).unwrap_or(PROJECT_EXTENSION)
+    } else {
+        PROJECT_EXTENSION
+    };
+    let name = path.file_stem().and_then(|name| name.to_str()).unwrap_or("project");
+    path.with_file_name(format!("{name} (schema v{schema} backup).{ext}"))
+}
+
+/// Keep the file at `path` (written in schema `schema`) as its schema backup, once: nothing happens
+/// when the backup already exists or the file cannot be read. Every save path that overwrites an
+/// upgraded project calls this first. Returns the backup path when it was made now.
+pub fn backup_old_schema(path: &Path, schema: u32) -> Option<std::path::PathBuf> {
+    if schema >= SCHEMA_VERSION {
+        return None;
+    }
+    let backup = schema_backup_path(path, schema);
+    if backup.exists() {
+        return None;
+    }
+    let len = std::fs::metadata(path).ok()?.len();
+    if len > MAX_PROJECT_BYTES {
+        return None;
+    }
+    let old = std::fs::read(path).ok()?;
+    atomic_write_new(&backup, &old).ok().map(|()| backup)
+}
+
 /// Largest project file this build will read (256 MiB). Project JSON is read whole, so
 /// larger files would commit several times their size in memory before validation.
 pub const MAX_PROJECT_BYTES: u64 = 256 << 20;
@@ -284,6 +315,26 @@ fn validate_loaded(mut loaded: Loaded) -> Result<Loaded, FormatError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_schema_backup_is_made_once_from_the_original() {
+        let d = std::env::temp_dir().join(format!("lantern-film-schema-backup-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let file = d.join("old.lfilm");
+        std::fs::write(&file, b"original").unwrap();
+        let old = SCHEMA_VERSION - 1;
+        let backup = backup_old_schema(&file, old).expect("first call makes the backup");
+        assert_eq!(backup, d.join(format!("old (schema v{old} backup).lfilm")));
+        assert_eq!(std::fs::read(&backup).unwrap(), b"original");
+        // the file was upgraded in between: the second call must not replace the original
+        std::fs::write(&file, b"upgraded").unwrap();
+        assert!(backup_old_schema(&file, old).is_none());
+        assert_eq!(std::fs::read(&backup).unwrap(), b"original");
+        // a file already in the current schema needs none
+        assert!(backup_old_schema(&file, SCHEMA_VERSION).is_none());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn schema_version_matches_table() {

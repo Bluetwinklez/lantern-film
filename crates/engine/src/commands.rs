@@ -5511,14 +5511,7 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
 }
 
 fn schema_backup_path(path: &str, schema: u32) -> String {
-    let original = std::path::Path::new(path);
-    let ext = if lantern_film_format::is_project_path(original) {
-        original.extension().and_then(|ext| ext.to_str()).unwrap_or(lantern_film_format::PROJECT_EXTENSION)
-    } else {
-        lantern_film_format::PROJECT_EXTENSION
-    };
-    let name = original.file_stem().and_then(|name| name.to_str()).unwrap_or(path);
-    original.with_file_name(format!("{name} (schema v{schema} backup).{ext}")).to_string_lossy().into_owned()
+    lantern_film_format::schema_backup_path(std::path::Path::new(path), schema).to_string_lossy().into_owned()
 }
 
 /// Make `proj` the session's project (fresh history, media pool and editor state).

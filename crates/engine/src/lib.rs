@@ -821,7 +821,7 @@ impl Session {
             p.save_gate.lock().note(cur.path.as_deref(), cur.saved_revision);
         }
         if dirty {
-            p.send_dirty(self.project.clone(), self.media.clone(), self.revision, self.path.clone());
+            p.send_dirty_from(self.project.clone(), self.media.clone(), self.revision, self.path.clone(), self.loaded_schema);
         } else {
             p.send_clean();
         }

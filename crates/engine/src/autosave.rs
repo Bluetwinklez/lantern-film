@@ -711,6 +711,9 @@ struct Snapshot {
     media: Arc<crate::MediaPool>,
     revision: u64,
     path: Option<String>,
+    /// Schema the file at `path` was read in; older than the current one means the first save over
+    /// it must keep the original as a schema backup.
+    loaded_schema: u32,
 }
 
 enum Msg {
@@ -864,7 +867,11 @@ impl Persistence {
     }
 
     pub(crate) fn send_dirty(&self, project: Arc<Project>, media: Arc<crate::MediaPool>, revision: u64, path: Option<String>) {
-        self.send(Msg::Dirty(Snapshot { project, media, revision, path }));
+        self.send_dirty_from(project, media, revision, path, lantern_film_format::SCHEMA_VERSION);
+    }
+
+    pub(crate) fn send_dirty_from(&self, project: Arc<Project>, media: Arc<crate::MediaPool>, revision: u64, path: Option<String>, loaded_schema: u32) {
+        self.send(Msg::Dirty(Snapshot { project, media, revision, path, loaded_schema }));
     }
 
     pub(crate) fn send_clean(&self) {
@@ -1190,6 +1197,10 @@ impl Worker {
                     // Save As to another file, that got there first wins.
                     let mut mark = self.save_gate.lock();
                     if mark.allows(p, s.revision) {
+                        // The same schema backup a manual Save makes, before the file is upgraded.
+                        if let Some(backup) = lantern_film_format::backup_old_schema(Path::new(p), s.loaded_schema) {
+                            log::info!("auto-save: kept the schema v{} original as {}", s.loaded_schema, backup.display());
+                        }
                         match lantern_film_format::atomic_write(Path::new(p), &bytes) {
                             Ok(()) => {
                                 mark.note(Some(p.as_str()), s.revision);

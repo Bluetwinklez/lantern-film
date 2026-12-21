@@ -141,11 +141,19 @@ pub fn rotate(dir: &Path, name: &str, max: usize) -> io::Result<Vec<PathBuf>> {
     let all = list_auto_saves(dir, name);
     let n = all.len().saturating_sub(max.max(1));
     let mut gone = Vec::new();
+    let mut first_error = None;
     for p in all.into_iter().take(n) {
-        fs::remove_file(&p)?;
-        gone.push(p);
+        match fs::remove_file(&p) {
+            Ok(()) => gone.push(p),
+            Err(e) => {
+                first_error.get_or_insert(e);
+            }
+        }
     }
-    Ok(gone)
+    match first_error {
+        Some(e) if gone.is_empty() => Err(e),
+        _ => Ok(gone),
+    }
 }
 
 /// Write one auto-save (atomically) into `dir` and rotate. Returns the new file.
@@ -186,13 +194,31 @@ pub fn write_auto_save(dir: &Path, name: &str, unix: i64, offset_secs: i32, data
             Err(e) => return Err(e),
         }
     }
-    rotate(dir, name, max)?;
+    // The new file is on disk: a file that cannot be deleted (read-only, in use) is a warning, not
+    // a failure of this save, so the revision is still recorded and later saves keep pruning.
+    if let Err(e) = rotate(dir, name, max) {
+        log::warn!("auto-save rotation in {}: {e}", dir.display());
+    }
     Ok(path)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_rotation_does_not_fail_the_save() {
+        let d = std::env::temp_dir().join(format!("lantern-film-rotate-undeletable-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        // An "old auto-save" that cannot be removed with remove_file: a directory with content.
+        let stuck = d.join("Cut-2000-01-01_00-00-00-946684800.lfilm");
+        fs::create_dir_all(&stuck).unwrap();
+        fs::write(stuck.join("keep"), b"x").unwrap();
+        let new = write_auto_save(&d, "Cut", 1_792_900_100, 0, b"new", 1).unwrap();
+        assert_eq!(fs::read(&new).unwrap(), b"new");
+        assert!(stuck.exists());
+        fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn civil_dates() {
