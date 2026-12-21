@@ -70,6 +70,11 @@ pub struct MkvSource {
     audios: Vec<MkvAudio>,
 }
 
+/// Whether an indexed sample of `size` bytes is small enough to read just to look at its header.
+fn sample_fits_probe(size: u64) -> bool {
+    size <= crate::PROBE_BYTES as u64
+}
+
 /// Audio packet start positions in source sample frames.
 ///
 /// Block timestamps are quantised to `TimestampScale` (usually 1 ms), so they are only accurate to a
@@ -85,7 +90,11 @@ fn audio_starts(file: &MkvFile, bytes: &crate::Src, ti: usize, rate: i64) -> Vec
         return opus_starts(file, bytes, ti, &h, rate);
     }
     let at = stamp_to_samples(t, rate, codec_delay_samples(t, rate));
-    let first = || file.read_sample(bytes, ti, 0).unwrap_or_default();
+    // the size comes from the file's own index: an audio packet is small, so a huge one is not read
+    let first = || match t.samples.first() {
+        Some(s) if sample_fits_probe(u64::from(s.size)) => file.read_sample(bytes, ti, 0).unwrap_or_default(),
+        _ => Vec::new(),
+    };
     let out_rate = u32::try_from(rate).unwrap_or(0);
     let frame = match &t.codec {
         Codec::Aac { asc } => fixed_packet_samples(FixedFrames::Aac(asc), &[], out_rate),
@@ -113,7 +122,7 @@ fn opus_starts(file: &MkvFile, bytes: &crate::Src, ti: usize, head: &lantern_aud
     let packets = t.samples.iter().enumerate().map(|(i, s)| crate::audio::PacketTime {
         stamp: at(s.pts),
         stamped: own_stamp(s),
-        samples: file.read_sample(bytes, ti, i).ok().and_then(|p| crate::audio::opus_packet_samples(&p)).map(|k| k as i64),
+        samples: Some(s).filter(|s| sample_fits_probe(u64::from(s.size))).and_then(|_| file.read_sample(bytes, ti, i).ok()).and_then(|p| crate::audio::opus_packet_samples(&p)).map(|k| k as i64),
     });
     crate::audio::contiguous_starts(packets, stamp_tolerance(t, rate))
 }
@@ -724,6 +733,12 @@ fn clamped_pre_roll(ns: u128, rate: i64) -> i64 {
 
 #[cfg(test)]
 mod pre_roll_tests {
+    #[test]
+    fn only_small_samples_are_read_for_probing() {
+        assert!(super::sample_fits_probe(1_500));
+        assert!(!super::sample_fits_probe(u64::from(u32::MAX)));
+    }
+
     use super::clamped_pre_roll;
 
     #[test]
