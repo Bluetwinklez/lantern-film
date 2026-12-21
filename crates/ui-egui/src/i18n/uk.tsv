@@ -3504,8 +3504,8 @@
 	Commits	Коміти
 	% of all commits	% від усіх комітів
 	Lines +/−	Рядки +/−
-	Audio output failed: playing without sound (check Settings ▸ Audio Hardware)	Збій виведення звуку: відтворення без звуку (див. Налаштування ▸ Аудіообладнання)
-	Audio output is not responding: playing without sound (check Settings ▸ Audio Hardware)	Виведення звуку не відповідає: відтворення без звуку (див. Налаштування ▸ Аудіообладнання)
+	Audio output failed: playing without sound (check Settings ▸ Audio Hardware)	Збій виведення звуку: відтворення без звуку (див. Налаштування > Аудіообладнання)
+	Audio output is not responding: playing without sound (check Settings ▸ Audio Hardware)	Виведення звуку не відповідає: відтворення без звуку (див. Налаштування > Аудіообладнання)
 	Clip Speed / Duration	Швидкість і тривалість кліпу
 	Speed:	Швидкість:
 	Reverse Speed	Зворотна швидкість

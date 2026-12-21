@@ -117,6 +117,10 @@ fn request_sequence_peaks(app: &mut LanternFilmApp, item: ItemId) -> Option<Arc<
     let project = app.session.project.clone();
     let provider = app.session.media.provider(project.clone(), app.session.services.clone());
     let run = move || {
+        // the timeline that asked is gone: nothing will read the mix
+        if Arc::strong_count(&pending) <= 1 {
+            return;
+        }
         // a panic in the mix must not take the app down with it, nor leave the item pending for good
         let mixed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let seq = project.sequence(item)?;
@@ -127,7 +131,7 @@ fn request_sequence_peaks(app: &mut LanternFilmApp, item: ItemId) -> Option<Arc<
             let chunk = (bucket * 750).max(1);
             let mut out = Vec::with_capacity((total / bucket + 1).min(INITIAL_PEAKS));
             let mut s = 0usize;
-            while s < total {
+            while s < total && Arc::strong_count(&pending) > 1 {
                 let n = chunk.min(total - s);
                 let buf = lantern_film_render::audio::mix_sequence(&project, seq, s as i64, n, &provider);
                 let ch = buf.channels.first()?;
@@ -163,7 +167,7 @@ mod pool {
 
     /// Waveform worker threads in the application: enough to keep a few cores busy without taking
     /// the machine from playback.
-    pub(super) const THREADS: usize = 3;
+    pub(super) const THREADS: usize = 4;
 
     /// A fixed set of worker threads taking jobs in the order they were submitted.
     pub(super) struct Pool {
@@ -211,13 +215,18 @@ const INITIAL_PEAKS: usize = 1 << 16;
 
 /// Min/max peaks (one per 256 samples at 48 kHz) of audio stream `stream` of `src`, `dur` long.
 pub(super) fn source_peaks(src: &dyn lantern_film_media::MediaSource, stream: usize, dur: Tick) -> Vec<(f32, f32)> {
+    source_peaks_while(src, stream, dur, || true)
+}
+
+/// [`source_peaks`] that stops, keeping what it has, once `wanted` says nobody will use the result.
+fn source_peaks_while(src: &dyn lantern_film_media::MediaSource, stream: usize, dur: Tick, wanted: impl Fn() -> bool) -> Vec<(f32, f32)> {
     let sr = 48_000u32;
     // clamp in i64 before narrowing, and saturate so the limit itself fits a 32-bit usize
     let total = dur.to_units_floor(sr as i64).max(0).min(MAX_PEAKS.saturating_mul(256) as i64) as usize;
     let mut out = Vec::with_capacity((total / 256 + 1).min(INITIAL_PEAKS));
     let chunk = 48_000 * 4;
     let mut s = 0usize;
-    while s < total {
+    while s < total && wanted() {
         let n = chunk.min(total - s);
         match src.audio_stream(stream, s as i64, n, sr) {
             Ok(buf) => {
@@ -256,7 +265,15 @@ pub(crate) fn request_peaks(app: &mut LanternFilmApp, item: ItemId, stream: usiz
     let pending = app.tl.peaks_pending.clone();
     let dur = src.info().duration;
     let run = move || {
-        let out = source_peaks(&*src, stream, dur);
+        // the timeline that asked is gone (its project was closed): nothing will read the peaks
+        let wanted = || Arc::strong_count(&pending) > 1;
+        if !wanted() {
+            return;
+        }
+        let out = source_peaks_while(&*src, stream, dur, wanted);
+        if !wanted() {
+            return;
+        }
         peaks.lock().unwrap_or_else(|e| e.into_inner()).insert(pkey, Arc::new(out));
         pending.lock().unwrap_or_else(|e| e.into_inner()).retain(|i| *i != pkey);
     };

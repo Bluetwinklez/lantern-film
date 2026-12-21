@@ -605,8 +605,9 @@ fn lock_is_stale(dir: &Path) -> bool {
     let f = match File::options().read(true).write(true).open(dir.join(LOCK)) {
         Ok(f) => f,
         // No lock file: a session that has not made it yet (its folder is new) or one that never
-        // had it. Only a folder that has been there a while is a leftover.
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return dir_is_old(dir),
+        // had it. Only a folder that has been there a while, or one that already holds a snapshot (a
+        // running session makes its lock first), is a leftover.
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return dir_is_old(dir) || dir.join(SNAPSHOT).is_file(),
         // Any other failure (permissions, a sharing violation) means we cannot tell: in use.
         Err(_) => return false,
     };
