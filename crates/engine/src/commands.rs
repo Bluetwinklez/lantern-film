@@ -5485,6 +5485,19 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
     // land after this one, and after Save As it no longer writes the old path (F3).
     let gate = s.persistence.as_ref().map(|p| p.save_gate.clone());
     let mut mark = gate.as_ref().map(|g| g.lock());
+    // The file changed since this session read or wrote it (another window, a command-line run, a
+    // sync tool): say so once and keep the edits unsaved; Save again overwrites it, Save As keeps both.
+    if adopt && s.path.as_deref() == Some(path) && !s.stamp_warned {
+        let seen = mark.as_ref().and_then(|m| m.stamp()).or(s.file_stamp);
+        if let Some(seen) = seen
+            && crate::project_lock::FileStamp::of(path).is_some_and(|now| now != seen)
+        {
+            s.stamp_warned = true;
+            return Err(EngineError::Other(format!(
+                "{path} changed on disk since it was opened. Save again to overwrite it, or use Save As to keep both"
+            )));
+        }
+    }
     let mut backup = None;
     if adopt && s.path.as_deref() == Some(path) && s.loaded_schema < lantern_film_format::SCHEMA_VERSION {
         let b = schema_backup_path(path, s.loaded_schema);
@@ -5506,8 +5519,30 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
         s.note_recent_project();
         s.saved_revision = s.revision;
         s.loaded_schema = lantern_film_format::SCHEMA_VERSION;
+        s.file_stamp = crate::project_lock::FileStamp::of(path);
+        s.stamp_warned = false;
+        if let Some(gate) = &gate {
+            gate.lock().note_stamp(s.file_stamp);
+        }
+        if s.project_lock.as_ref().is_none_or(|(held, _)| held != path) {
+            take_project_lock(s, path);
+        }
     }
     Ok(json!({"path": path, "bytes": bytes.len(), "ms": t0.elapsed().as_secs_f64() * 1000.0, "backup": backup}))
+}
+
+/// Hold the editor lock on the project at `path` (releasing the one on the project it replaces).
+/// Returns true when another window or run holds it.
+fn take_project_lock(s: &mut Session, path: &str) -> bool {
+    s.project_lock = None;
+    match crate::project_lock::lock_for_open(std::path::Path::new(path)) {
+        crate::project_lock::OpenLock::Held(file) => {
+            s.project_lock = Some((path.to_string(), file));
+            false
+        }
+        crate::project_lock::OpenLock::InUse => true,
+        crate::project_lock::OpenLock::Unavailable => false,
+    }
 }
 
 fn schema_backup_path(path: &str, schema: u32) -> String {
@@ -5586,6 +5621,9 @@ fn install_prepared_project(
     if let Some(previews) = scratch.previews {
         s.previews.install_directory(previews);
     }
+    s.project_lock = None;
+    s.file_stamp = None;
+    s.stamp_warned = false;
     s.path = path;
     s.revision += 1;
     // A recovered project is unsaved: its saved revision is one that never existed.
@@ -5644,8 +5682,15 @@ fn finish_open_project(s: &mut Session, path: &str, prepared: PreparedProject) -
     if migrated {
         s.toast(format!("Upgraded project from schema v{from} to v{}; the original is kept as a backup when you save", lantern_film_format::SCHEMA_VERSION));
     }
+    s.file_stamp = crate::project_lock::FileStamp::of(path);
+    let in_use = take_project_lock(s, path);
+    if in_use {
+        s.toast(format!(
+            "{path} is in use by another Lantern Film window or a command-line save. Saving from both can lose edits"
+        ));
+    }
     let missing = crate::relink::apply_open_scan(s, missing);
-    json!({"path": path, "schemaVersion": from, "migrated": migrated, "missingMedia": missing})
+    json!({"path": path, "schemaVersion": from, "migrated": migrated, "missingMedia": missing, "inUse": in_use})
 }
 
 /// A native project read started by the editor. The headless command remains synchronous.

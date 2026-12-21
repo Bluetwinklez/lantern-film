@@ -312,3 +312,44 @@ fn open_demo_project_clears_saved_path_so_save_does_not_overwrite() {
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn a_second_editor_opening_the_same_project_is_told_it_is_in_use() {
+    let d = temp_dir("in-use");
+    let path = d.join("p.lfilm").to_string_lossy().to_string();
+    let mut first = demo();
+    first.execute("file.saveAs", json!({"path": path})).unwrap();
+    let mut second = Session::default();
+    let r = second.execute("file.open", json!({"path": path})).unwrap();
+    assert_eq!(r["inUse"], true);
+    assert!(second.drain_events().iter().any(|e| matches!(e, Event::Toast { message, .. } if message.contains("in use"))));
+    // letting go of the project frees it
+    drop(first);
+    let mut third = Session::default();
+    assert_eq!(third.execute("file.open", json!({"path": path})).unwrap()["inUse"], false);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn saving_over_a_file_that_changed_since_it_was_opened_asks_first() {
+    let d = temp_dir("changed-stamp");
+    let path = d.join("p.lfilm").to_string_lossy().to_string();
+    let mut s = demo();
+    s.execute("file.saveAs", json!({"path": path})).unwrap();
+    s.execute("sequence.addEdit", json!({"seconds": 1.0})).unwrap();
+    // somebody else rewrites the file (a different size is enough to change the stamp)
+    let mut bytes = std::fs::read(&path).unwrap();
+    bytes.extend_from_slice(b"\n\n\n");
+    std::fs::write(&path, &bytes).unwrap();
+    let error = s.execute("file.save", json!({})).unwrap_err().to_string();
+    assert!(error.contains("changed on disk"), "{error}");
+    assert!(s.is_dirty(), "the edits stay unsaved");
+    assert_eq!(std::fs::read(&path).unwrap(), bytes, "nothing was written");
+    // the second Save is the answer "overwrite"
+    s.execute("file.save", json!({})).unwrap();
+    assert!(!s.is_dirty());
+    // and an ordinary Save afterwards does not ask again
+    s.execute("sequence.addEdit", json!({"seconds": 2.0})).unwrap();
+    s.execute("file.save", json!({})).unwrap();
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -12,16 +12,8 @@
 
 use crate::args::Args;
 use std::fs::{File, TryLockError};
-use std::path::{Path, PathBuf};
-
-/// Most bytes of the project's file name kept in the lock's name; the rest of the 255-byte limit
-/// is left for the leading dot and `.lock`.
-const MAX_NAME_BYTES: usize = 200;
-
-fn lock_path(project: &Path) -> PathBuf {
-    let name = project.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    project.with_file_name(format!(".{}.lock", &name[..name.floor_char_boundary(MAX_NAME_BYTES)]))
-}
+use lantern_film_engine::project_lock::lock_path;
+use std::path::Path;
 
 /// Do two paths name one existing file?
 fn same_file(a: &str, b: &str) -> bool {
@@ -131,15 +123,5 @@ mod tests {
     fn the_lock_sits_next_to_the_project() {
         assert_eq!(lock_path(Path::new("/a/b/p.fcproj")), Path::new("/a/b/.p.fcproj.lock"));
         assert_eq!(lock_path(Path::new("p.fcproj")), Path::new(".p.fcproj.lock"));
-    }
-
-    #[test]
-    fn a_long_project_name_still_gets_a_lock_name_the_file_system_takes() {
-        for name in ["a".repeat(255), "é".repeat(127)] {
-            let lock = lock_path(Path::new(&name));
-            let lock = lock.to_str().unwrap();
-            assert!(lock.len() <= 255, "{} bytes", lock.len());
-            assert!(lock.ends_with(".lock"));
-        }
     }
 }

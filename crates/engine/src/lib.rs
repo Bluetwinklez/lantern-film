@@ -44,6 +44,7 @@ pub mod perf;
 pub mod presets;
 pub mod previews;
 pub mod prfpset;
+pub mod project_lock;
 pub mod project_manager;
 pub mod project_panel;
 pub mod project_tools;
@@ -559,6 +560,13 @@ pub struct Session {
     /// Schema version of the file at `path` as found on disk (older = upgraded on load; the first
     /// save over it keeps a backup of the original).
     pub loaded_schema: u32,
+    /// The editor's lock on the project file while it is open ([`project_lock`]).
+    project_lock: Option<(String, std::fs::File)>,
+    /// The project file as this session last read or wrote it: a different stamp at the next Save
+    /// means something else changed the file.
+    file_stamp: Option<project_lock::FileStamp>,
+    /// The "changed on disk" warning has been shown for this stamp; Save again to overwrite.
+    stamp_warned: bool,
     /// Render preview files + render-bar segments (shared with the frontend's frame workers).
     pub previews: Arc<previews::PreviewStore>,
     /// Audio Track Mixer automation pass in progress.
@@ -687,6 +695,9 @@ impl Session {
             prefs_path: None,
             persistence: None,
             loaded_schema: lantern_film_format::SCHEMA_VERSION,
+            project_lock: None,
+            file_stamp: None,
+            stamp_warned: false,
             previews: Arc::new(previews::PreviewStore::temp()),
             mixrec: Default::default(),
             mcrec: Default::default(),

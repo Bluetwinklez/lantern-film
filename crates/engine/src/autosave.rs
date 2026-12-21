@@ -688,6 +688,9 @@ pub(crate) struct SaveMark {
     path: Option<String>,
     /// Newest revision saved or made clean (revisions only grow within a session).
     saved: u64,
+    /// The project file as the last write through this gate left it (the session's own Save or the
+    /// worker's background save), so neither reads the other's write as somebody else's change.
+    stamp: Option<crate::project_lock::FileStamp>,
 }
 
 impl SaveMark {
@@ -695,8 +698,19 @@ impl SaveMark {
     pub(crate) fn note(&mut self, path: Option<&str>, saved: u64) {
         if self.path.as_deref() != path {
             self.path = path.map(str::to_string);
+            self.stamp = None;
         }
         self.saved = self.saved.max(saved);
+    }
+
+    /// The file at the gate's path now looks like this (we just wrote it).
+    pub(crate) fn note_stamp(&mut self, stamp: Option<crate::project_lock::FileStamp>) {
+        self.stamp = stamp;
+    }
+
+    /// The stamp the last write through this gate left, if it was for the current path.
+    pub(crate) fn stamp(&self) -> Option<crate::project_lock::FileStamp> {
+        self.stamp
     }
 
     /// May a background save write `revision` to `path`?
@@ -1204,6 +1218,7 @@ impl Worker {
                         match lantern_film_format::atomic_write(Path::new(p), &bytes) {
                             Ok(()) => {
                                 mark.note(Some(p.as_str()), s.revision);
+                                mark.note_stamp(crate::project_lock::FileStamp::of(p));
                                 drop(mark);
                                 let _ = self.events.send(WorkerEvent::SavedProject { path: p.clone(), revision: s.revision });
                             }
