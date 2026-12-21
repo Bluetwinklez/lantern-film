@@ -146,6 +146,23 @@ pub fn encode(project: &Project, pretty: bool) -> Vec<u8> {
 /// outside the schema's promises: builds that do not know it ignore it, and it is dropped rather
 /// than migrated when it cannot be read.
 pub fn encode_with_view(project: &Project, view: Option<&ProjectView>, pretty: bool) -> Vec<u8> {
+    encode_tagged(project, view, pretty, FORMAT_ID)
+}
+
+/// True for a file with the legacy `.fcproj` extension.
+pub fn is_legacy_project_path(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case(LEGACY_PROJECT_EXTENSION))
+}
+
+/// [`encode_with_view`] for a file at `path`: a legacy `.fcproj` keeps the format tag it was
+/// created with, so builds from before the rename still recognise the file; every other path gets
+/// the current tag.
+pub fn encode_for_path(project: &Project, view: Option<&ProjectView>, pretty: bool, path: &Path) -> Vec<u8> {
+    let tag = if is_legacy_project_path(path) { lantern_fcproj_format::FORMAT_ID } else { FORMAT_ID };
+    encode_tagged(project, view, pretty, tag)
+}
+
+fn encode_tagged(project: &Project, view: Option<&ProjectView>, pretty: bool, format: &'static str) -> Vec<u8> {
     #[derive(Serialize)]
     struct Envelope<'a> {
         format: &'static str,
@@ -155,7 +172,7 @@ pub fn encode_with_view(project: &Project, view: Option<&ProjectView>, pretty: b
         #[serde(skip_serializing_if = "Option::is_none")]
         view: Option<&'a ProjectView>,
     }
-    let envelope = Envelope { format: FORMAT_ID, schema_version: SCHEMA_VERSION, generator: generator(), project, view };
+    let envelope = Envelope { format, schema_version: SCHEMA_VERSION, generator: generator(), project, view };
     let result = if pretty { serde_json::to_vec_pretty(&envelope) } else { serde_json::to_vec(&envelope) };
     result.unwrap_or_default()
 }
@@ -315,6 +332,18 @@ fn validate_loaded(mut loaded: Loaded) -> Result<Loaded, FormatError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saving_to_a_legacy_extension_keeps_the_legacy_tag() {
+        let p = Project::new("Legacy");
+        let old = encode_for_path(&p, None, false, Path::new("a/old.fcproj"));
+        let new = encode_for_path(&p, None, false, Path::new("a/new.lfilm"));
+        let tag = |bytes: &[u8]| serde_json::from_slice::<Value>(bytes).unwrap()["format"].as_str().unwrap().to_string();
+        assert_eq!(tag(&old), "filmcraft.project");
+        assert_eq!(tag(&new), FORMAT_ID);
+        assert!(decode(&old).is_ok());
+        assert!(decode(&new).is_ok());
+    }
 
     #[test]
     fn the_schema_backup_is_made_once_from_the_original() {

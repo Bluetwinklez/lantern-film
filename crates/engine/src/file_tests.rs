@@ -103,7 +103,7 @@ fn legacy_tag_saves_to_a_lantern_project_and_round_trips() {
     let saved = session.execute("file.save", json!({})).unwrap();
     assert_eq!(saved["path"], legacy.to_str().unwrap());
     let saved: Value = serde_json::from_slice(&std::fs::read(&legacy).unwrap()).unwrap();
-    assert_eq!(saved["format"], "lantern-film.project");
+    assert_eq!(saved["format"], "filmcraft.project");
     reopened.execute("file.open", json!({"path": legacy.to_str().unwrap()})).unwrap();
     assert_eq!(reopened.project, session.project);
     let _ = std::fs::remove_dir_all(&dir);

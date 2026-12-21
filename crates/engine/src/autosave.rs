@@ -1192,7 +1192,7 @@ impl Worker {
                     && let Some(p) = &s.path
                 {
                     let stored = crate::doc_path::project_for_document(&s.project, Some(p.as_str()), |x| s.media.follow(x));
-                    let bytes = lantern_film_format::encode(&stored, false);
+                    let bytes = lantern_film_format::encode_for_path(&stored, None, false, Path::new(p));
                     // Check and write under the save lock: a manual Save of a newer revision, or a
                     // Save As to another file, that got there first wins.
                     let mut mark = self.save_gate.lock();
