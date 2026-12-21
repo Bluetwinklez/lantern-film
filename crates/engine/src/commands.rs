@@ -5486,7 +5486,8 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
     let stored = crate::doc_path::project_for_document(&s.project, Some(path), |p| s.media.follow(p));
     let bytes = lantern_film_format::encode_for_path(&stored, Some(&view), false, std::path::Path::new(path)).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     // never replace a good file with bytes this build cannot read back
-    lantern_film_format::verify_decodes(&bytes).map_err(|e| EngineError::Other(format!("{path}: not saved, the project does not read back: {e}")))?;
+    // (a NaN or infinite number, which JSON writes as null, is saved as 0 instead of failing to open)
+    let bytes = lantern_film_format::sanitize_non_finite(bytes).map_err(|e| EngineError::Other(format!("{path}: not saved, the project does not read back: {e}")))?;
     // One save lock with the auto-save worker: its background save of an older snapshot cannot
     // land after this one, and after Save As it no longer writes the old path (F3).
     let gate = s.persistence.as_ref().map(|p| p.save_gate.clone());

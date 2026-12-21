@@ -353,3 +353,21 @@ fn saving_over_a_file_that_changed_since_it_was_opened_asks_first() {
     s.execute("file.save", json!({})).unwrap();
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn a_nan_in_the_project_saves_as_zero_and_the_file_reopens() {
+    let d = temp_dir("nan-save");
+    let path = d.join("nan.lfilm").to_string_lossy().to_string();
+    let mut s = demo();
+    let seq = s.state.active_sequence.unwrap();
+    {
+        let p = std::sync::Arc::make_mut(&mut s.project);
+        p.sequence_mut(seq).unwrap().video_tracks[0].items[0].gain_db = f64::NAN;
+    }
+    s.execute("file.saveAs", json!({"path": path})).unwrap();
+    let mut t = Session::default();
+    t.execute("file.open", json!({"path": path})).unwrap();
+    let reopened = t.project.sequence(seq).unwrap().video_tracks[0].items[0].gain_db;
+    assert!(reopened.is_finite());
+    let _ = std::fs::remove_dir_all(&d);
+}

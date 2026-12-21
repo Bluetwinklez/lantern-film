@@ -173,6 +173,44 @@ pub fn verify_decodes(bytes: &[u8]) -> Result<(), FormatError> {
     decode(bytes).map(|_| ())
 }
 
+/// Most non-finite numbers repaired in one save; a project with more is refused, not rewritten.
+const MAX_NON_FINITE_REPAIRS: usize = 256;
+
+/// `bytes` (just encoded) made to read back. A NaN or infinite number is written as JSON `null`,
+/// which a number field cannot read; each such `null` is replaced by `0`, found from the position
+/// the reader names, so the save succeeds and the file opens. Anything else that fails to read back
+/// is an error, and so is a project with more than [`MAX_NON_FINITE_REPAIRS`] such numbers.
+pub fn sanitize_non_finite(mut bytes: Vec<u8>) -> Result<Vec<u8>, FormatError> {
+    for _ in 0..=MAX_NON_FINITE_REPAIRS {
+        let err = match verify_decodes(&bytes) {
+            Ok(()) => return Ok(bytes),
+            Err(e) => e,
+        };
+        let message = err.to_string();
+        let Some(end) = null_end(&message, &bytes) else { return Err(err) };
+        drop(bytes.splice(end - 4..end, *b"0"));
+    }
+    Err(FormatError::Corrupt("the project holds too many numbers that are not finite to save".into()))
+}
+
+/// Byte offset just past the `null` that a reader error "invalid type: null, ... at line L column C"
+/// points at, when that is what the bytes hold there.
+fn null_end(message: &str, bytes: &[u8]) -> Option<usize> {
+    if !message.contains("invalid type: null") {
+        return None;
+    }
+    let tail = message.rsplit_once(" at line ")?.1;
+    let (line, column) = tail.split_once(" column ")?;
+    let line: usize = line.trim().parse().ok()?;
+    let column: usize = column.trim().trim_end_matches(|c: char| !c.is_ascii_digit()).parse().ok()?;
+    let mut line_start = 0usize;
+    for _ in 1..line {
+        line_start += bytes[line_start..].iter().position(|&b| b == b'\n')? + 1;
+    }
+    let end = line_start.checked_add(column)?;
+    (end >= 4 && end <= bytes.len() && &bytes[end - 4..end] == b"null").then_some(end)
+}
+
 fn encode_tagged(project: &Project, view: Option<&ProjectView>, pretty: bool, format: &'static str) -> Vec<u8> {
     try_encode_tagged(project, view, pretty, format).unwrap_or_default()
 }
@@ -354,6 +392,21 @@ mod tests {
         assert!(verify_decodes(&bytes).is_ok());
         assert!(verify_decodes(b"").is_err());
         assert!(verify_decodes(b"{\"format\":\"lantern-film.project\"").is_err());
+    }
+
+    #[test]
+    fn the_null_a_reader_names_is_found_by_line_and_column() {
+        assert_eq!(null_end("invalid type: null, expected f64 at line 1 column 9", b"{\"a\":null,\"b\":1}"), Some(9));
+        assert_eq!(null_end("invalid type: null, expected f64 at line 2 column 10", b"{\n  \"a\":null}"), Some(12));
+        assert_eq!(null_end("invalid type: null, expected f64 at line 1 column 3", b"{\"a\":null}"), None);
+        assert_eq!(null_end("missing field `x` at line 1 column 3", b"null"), None);
+    }
+
+    #[test]
+    fn sanitizing_leaves_a_good_project_alone_and_refuses_garbage() {
+        let bytes = encode(&Project::new("Same"), false);
+        assert_eq!(sanitize_non_finite(bytes.clone()).unwrap(), bytes);
+        assert!(sanitize_non_finite(b"not json".to_vec()).is_err());
     }
 
     #[test]
