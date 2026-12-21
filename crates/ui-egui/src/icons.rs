@@ -806,7 +806,30 @@ pub fn button(ui: &mut egui::Ui, icon: Icon, size: f32, active: bool, t: &crate:
         t.icon
     };
     paint(ui.painter(), rect.shrink(size * 0.2), icon, col);
+    // keyboard focus is visible, and screen readers get the tooltip as the button's name
+    if resp.has_focus() {
+        ui.painter().rect_stroke(rect, t.radius_sm, egui::Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
+    }
+    let enabled = ui.is_enabled();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, tooltip));
     if tooltip.is_empty() { resp } else { resp.on_hover_text(tooltip) }
+}
+
+#[cfg(test)]
+mod button_name_tests {
+    use super::*;
+    use egui_kittest::{Harness, kittest::Queryable};
+
+    #[test]
+    fn icon_buttons_are_named_by_their_tooltip() {
+        let tokens = crate::theme::Tokens::for_kind(crate::theme::ThemeKind::default());
+        let harness = Harness::builder().with_size(egui::vec2(200.0, 100.0)).build_ui(move |ui| {
+            button(ui, Icon::Razor, 24.0, false, &tokens, "Razor tool");
+            button(ui, Icon::Slip, 24.0, true, &tokens, "Slip tool");
+        });
+        assert!(harness.query_by_label("Razor tool").is_some());
+        assert!(harness.query_by_label("Slip tool").is_some());
+    }
 }
 
 #[cfg(test)]
