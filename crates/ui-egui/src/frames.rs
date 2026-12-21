@@ -482,6 +482,22 @@ struct FrameRequest<'a> {
     view: u32,
 }
 
+/// Workers that start at once; the others wait [`STARTUP_HOLD`] so the first seconds of the app
+/// (window, fonts, first frames, thumbnails and prefetch of the opened project) do not take every core.
+#[cfg(not(target_arch = "wasm32"))]
+const STARTUP_WORKERS: usize = 2;
+#[cfg(not(target_arch = "wasm32"))]
+const STARTUP_HOLD: Duration = Duration::from_secs(3);
+
+/// Wait up to `hold`, returning early when the server is dropped.
+#[cfg(not(target_arch = "wasm32"))]
+fn hold_for_startup(shared: &Shared, hold: Duration) {
+    let until = Instant::now() + hold;
+    while Instant::now() < until && !shared.stop.load(Ordering::Relaxed) {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
 /// Frames queued ahead of the playhead while playing (and how far ahead a queued job may be
 /// before it is dropped as stale).
 pub fn prefetch_depth(speed: f64) -> i64 {
@@ -652,7 +668,16 @@ impl FrameServer {
             let services = services.clone();
             let rp = repaint.clone();
             let pv = previews.clone();
-            std::thread::Builder::new().name(format!("lantern-film-frames-{i}")).spawn(move || worker(sh, pool, services, pv, rp)).ok();
+            std::thread::Builder::new()
+                .name(format!("lantern-film-frames-{i}"))
+                .spawn(move || {
+                    // at startup the window, the fonts and the first frames come first
+                    if i >= STARTUP_WORKERS {
+                        hold_for_startup(&sh, STARTUP_HOLD);
+                    }
+                    worker(sh, pool, services, pv, rp)
+                })
+                .ok();
         }
         #[cfg(target_arch = "wasm32")]
         let _ = workers;
@@ -1452,6 +1477,19 @@ mod tests {
         assert!(!running.load(Ordering::Relaxed), "the incoming picture's request cancelled the outgoing one's decode");
         fs.request_in_view(key(119), Tick::ZERO, 1.0, &s.project, 1);
         assert!(running.load(Ordering::Relaxed), "a newer frame in its own view replaces it");
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn workers_past_the_first_two_wait_at_startup_but_a_dropped_server_releases_them() {
+        use super::{FrameServer, STARTUP_HOLD, STARTUP_WORKERS, hold_for_startup};
+        assert!(STARTUP_WORKERS >= 1 && STARTUP_HOLD.as_secs() >= 1);
+        let s = lantern_film_engine::Session::default();
+        let fs = FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
+        fs.shared.stop.store(true, Ordering::Relaxed);
+        let t0 = std::time::Instant::now();
+        hold_for_startup(&fs.shared, std::time::Duration::from_secs(30));
+        assert!(t0.elapsed().as_secs() < 5, "the hold ignored the stop flag");
     }
 
     #[test]
