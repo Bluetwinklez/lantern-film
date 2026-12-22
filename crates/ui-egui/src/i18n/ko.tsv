@@ -3712,3 +3712,5 @@
 	Show Speed Ramps	속도 곡선 표시
 	Import finished with warnings. See Events.	경고와 함께 가져오기가 완료되었습니다. 이벤트를 확인하세요.
 	Check for updates at startup	시작 시 업데이트 확인
+	Hardware Encoding	하드웨어 인코딩
+	Use the hardware encoder when available	사용 가능한 경우 하드웨어 인코더 사용

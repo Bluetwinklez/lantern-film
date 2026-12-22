@@ -3754,3 +3754,5 @@
 	{frames} frames ({seconds} s)	{frames} kare ({seconds} sn)
 	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} zaten var, bu yüzden hiçbir şey dışa aktarılmadı. Değiştirmek için kaydetme penceresinde onu seçin.
 	“{file}” already exists in “{folder}”. Do you want to replace it?	„{file}“ dosyası „{folder}“ klasöründe zaten var. Değiştirmek istiyor musunuz?
+	Hardware Encoding	Donanım Kodlama
+	Use the hardware encoder when available	Varsa donanım kodlayıcıyı kullan

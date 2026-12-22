@@ -3756,3 +3756,5 @@
 	{frames} frames ({seconds} s)	{frames} snímků ({seconds} s)
 	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} už existuje, takže nic nebylo exportováno. Chcete-li jej nahradit, vyberte jej v dialogu pro uložení.
 	“{file}” already exists in “{folder}”. Do you want to replace it?	„{file}“ už existuje ve složce „{folder}“. Chcete jej nahradit?
+	Hardware Encoding	Hardwarové kódování
+	Use the hardware encoder when available	Použít hardwarový kodér, je-li k dispozici

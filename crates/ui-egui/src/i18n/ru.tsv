@@ -3746,3 +3746,5 @@
 	Show Speed Ramps	Показать кривые скорости
 	Import finished with warnings. See Events.	Импорт завершён с предупреждениями. Смотрите «События».
 	Check for updates at startup	Проверять обновления при запуске
+	Hardware Encoding	Аппаратное кодирование
+	Use the hardware encoder when available	Использовать аппаратный кодировщик, если он доступен

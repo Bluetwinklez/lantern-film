@@ -3753,3 +3753,5 @@
 	{frames} frames ({seconds} s)	{frames} klatek ({seconds} s)
 	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} już istnieje, więc nic nie zostało wyeksportowane. Aby go zastąpić, wybierz go w oknie zapisu.
 	“{file}” already exists in “{folder}”. Do you want to replace it?	Plik „{file}” już istnieje w folderze „{folder}”. Czy chcesz go zastąpić?
+	Hardware Encoding	Kodowanie sprzętowe
+	Use the hardware encoder when available	Używaj kodera sprzętowego, gdy jest dostępny

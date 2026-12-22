@@ -3769,3 +3769,5 @@
 	Work Area Bar	Barra de área de trabalho
 	{frames} frames ({seconds} s)	{frames} quadros ({seconds} s)
 	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} já existe, então nada foi exportado. Para substituí-lo, escolha-o na caixa de diálogo de salvar.
+	Hardware Encoding	Codificação por hardware
+	Use the hardware encoder when available	Usar o codificador de hardware quando disponível

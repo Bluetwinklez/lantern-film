@@ -359,6 +359,6 @@ pub(super) fn draw_transition(p: &egui::Painter, r: Rect, trn: &lantern_film_pro
         let name = trn.effect.def().map(|d| d.name).unwrap_or(&trn.effect.effect);
         let tr = Rect::from_min_size(r.min + vec2(2.0, 2.0), vec2((r.width() - 4.0).min(80.0), 13.0));
         cp.rect_filled(tr, 0.0, Color32::from_black_alpha(170));
-        cp.text(pos2(tr.min.x + 3.0, tr.center().y), Align2::LEFT_CENTER, name, Tokens::ui(10.5), Color32::from_rgb(0xd9, 0xd9, 0xd9));
+        cp.text(pos2(tr.min.x + 3.0, tr.center().y), Align2::LEFT_CENTER, crate::i18n::t(name), Tokens::ui(10.5), Color32::from_rgb(0xd9, 0xd9, 0xd9));
     }
 }

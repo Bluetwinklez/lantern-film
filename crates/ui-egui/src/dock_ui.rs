@@ -100,6 +100,9 @@ const PANEL_COMMANDS: [&str; 9] = [
 #[derive(Clone, Debug, Default, PartialEq, lantern_ui::contract::PlainData)]
 pub(crate) struct FilmSpecs {
     timeline_title: Option<String>,
+    /// The interface language the tab titles are translated into. The dock reads specs only when
+    /// this model's revision moves, so a language switch has to edit the model.
+    language: String,
 }
 
 impl PanelSpecs<PanelKind> for FilmSpecs {
@@ -407,6 +410,10 @@ impl LanternFilmApp {
         let timeline_title = seqs.open.is_empty().then(|| seqs.label());
         if self.dock_specs.timeline_title != timeline_title {
             self.dock_specs.edit(|specs| specs.timeline_title = timeline_title);
+        }
+        let language = self.ui.language.code();
+        if self.dock_specs.language != language {
+            self.dock_specs.edit(|specs| specs.language = language.to_string());
         }
         self.sync_live();
         // The app moved its panel focus itself since the last pass (Source after `source.open`, a

@@ -225,7 +225,7 @@ pub(super) fn draw_headers(app: &mut LanternFilmApp, ui: &mut egui::Ui, seq: &Se
             }
         } else if tall {
             let hit = name_rect.intersect(visible);
-            p.with_clip_rect(hit).text(pos2(name_rect.min.x, name_rect.center().y), Align2::LEFT_CENTER, &tr.name, Tokens::ui(11.0), t.text_dim);
+            p.with_clip_rect(hit).text(pos2(name_rect.min.x, name_rect.center().y), Align2::LEFT_CENTER, &crate::i18n::track_name(&tr.name), Tokens::ui(11.0), t.text_dim);
             let name = ui.interact(hit, rename_id.with(("name", r.track.0)), Sense::click()).on_hover_text(tl!("Rename Track"));
             app.auto.add(&format!("timeline.track.{label}.name"), hit, tl!("Rename Track"));
             if name.double_clicked() {

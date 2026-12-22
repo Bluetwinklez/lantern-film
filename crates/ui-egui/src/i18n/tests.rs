@@ -121,6 +121,34 @@ fn the_current_language_is_per_thread() {
     assert_eq!(t(&en), en);
 }
 
+/// The names new tracks get are stored in English and shown in the interface language; a name the
+/// user typed is shown as typed.
+#[test]
+fn default_track_names_are_shown_in_the_interface_language() {
+    set_current(Language::Tr);
+    assert_eq!(track_name("Audio 1"), "Ses 1");
+    assert_eq!(track_name("Video 2"), "Video 2");
+    assert_eq!(track_name("Audio mix"), "Audio mix");
+    assert_eq!(track_name("Audio "), "Audio ");
+    assert_eq!(track_name("Dialogue 1"), "Dialogue 1");
+    set_current(Language::En);
+    assert_eq!(track_name("Audio 1"), "Audio 1");
+}
+
+/// The interface text of the export dialog's video section and the timeline's transition label
+/// are in the catalogs of every language.
+#[test]
+fn hardware_encoding_labels_and_transition_names_are_translated() {
+    for l in Language::ALL {
+        if l == Language::En {
+            continue;
+        }
+        for s in ["Hardware Encoding", "Use the hardware encoder when available", "Cross Dissolve"] {
+            assert!(l.has(s), "{}: {s:?} is translated", l.code());
+        }
+    }
+}
+
 #[test]
 fn template_values_are_not_interpreted_as_placeholders() {
     assert_eq!(fmt("{name}: {n}", &[("name", "Vídeo {n}.mp4"), ("n", "3")]), "Vídeo {n}.mp4: 3");

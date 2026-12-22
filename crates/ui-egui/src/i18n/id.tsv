@@ -3766,3 +3766,5 @@
 	Work Area Bar	Bilah Area Kerja
 	{frames} frames ({seconds} s)	{frames} bingkai ({seconds} s)
 	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	{name} sudah ada, jadi tidak ada yang diekspor. Untuk menggantinya, pilih di dialog simpan.
+	Hardware Encoding	Pengodean Perangkat Keras
+	Use the hardware encoder when available	Gunakan encoder perangkat keras bila tersedia

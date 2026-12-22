@@ -3751,3 +3751,5 @@
 	Show Speed Ramps	Visa hastighetskurvor
 	Import finished with warnings. See Events.	Importen slutfördes med varningar. Se Händelser.
 	Check for updates at startup	Sök efter uppdateringar vid start
+	Hardware Encoding	Hårdvarukodning
+	Use the hardware encoder when available	Använd hårdvarukodaren när den finns

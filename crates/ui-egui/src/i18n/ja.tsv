@@ -3768,3 +3768,5 @@
 	Show Speed Ramps	速度カーブを表示
 	Import finished with warnings. See Events.	警告付きでインポートが完了しました。イベントを確認してください。
 	Check for updates at startup	起動時にアップデートを確認
+	Hardware Encoding	ハードウェアエンコード
+	Use the hardware encoder when available	利用可能な場合はハードウェアエンコーダーを使用

@@ -330,6 +330,21 @@ pub fn t(text: &str) -> &str {
     current().tr(text)
 }
 
+/// A track's name as shown. The names Lantern Film gives new tracks ("Video 1", "Audio 2") are
+/// stored in the project in English and stay so on disk; they are shown with the word in the
+/// interface language. A name the user typed is shown as it is.
+pub fn track_name(name: &str) -> std::borrow::Cow<'_, str> {
+    for word in ["Video", "Audio"] {
+        if let Some(number) = name.strip_prefix(word).and_then(|rest| rest.strip_prefix(' '))
+            && !number.is_empty()
+            && number.bytes().all(|b| b.is_ascii_digit())
+        {
+            return std::borrow::Cow::Owned(format!("{} {number}", t(word)));
+        }
+    }
+    std::borrow::Cow::Borrowed(name)
+}
+
 /// Uppercase `text` in the current interface language (with Turkish-aware casing when the
 /// language is Turkish).
 pub fn to_uppercase(text: &str) -> String {

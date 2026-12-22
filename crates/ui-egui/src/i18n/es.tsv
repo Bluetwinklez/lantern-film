@@ -3760,3 +3760,5 @@
 	Show Speed Ramps	Mostrar curvas de velocidad
 	Import finished with warnings. See Events.	La importación terminó con advertencias. Consulta Eventos.
 	Check for updates at startup	Buscar actualizaciones al iniciar
+	Hardware Encoding	Codificación por hardware
+	Use the hardware encoder when available	Usar el codificador por hardware si está disponible
