@@ -91,6 +91,7 @@ impl LanternFilmApp {
             test_now: None,
             value_press: None,
             escape_cancel: false,
+            shortcuts_after_click: Vec::new(),
             loudness: None,
             status_seen: (String::new(), 0.0),
             shots: capture::Shots::default(),
@@ -427,6 +428,7 @@ impl LanternFilmApp {
             self.ui_error = Some(crash::take_last().unwrap_or_else(|| "unknown error".into()));
             self.playback.playing = false;
         }
+        self.fire_shortcuts_after_click(&ctx);
         if !ctx.will_discard() {
             self.cancel_value_drag(&ctx);
         }

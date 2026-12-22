@@ -76,7 +76,28 @@ impl LanternFilmApp {
         // A focused dock divider or floating-window grip takes the arrow keys to nudge it, but no
         // other key: Space and the other shortcuts keep working (#1482).
         let divider_focused = crate::dock_ui::divider_focused(ctx);
+        let after_click = ctx.input(|i| release_before_keys(&i.events));
         let fire = ctx.input_mut(|i| self.match_shortcuts(i, text_focused, divider_focused, label_selected));
+        if after_click && !fire.is_empty() {
+            self.shortcuts_after_click = fire;
+        } else {
+            self.fire_shortcuts(ctx, fire);
+        }
+    }
+
+    /// Runs the shortcuts `handle_shortcuts` held back for the click or drag that ended before them in the same pass, now
+    /// that the panels have handled it: on a slow machine a click on a clip and the Delete after it share a frame, and the
+    /// Delete is for the clicked clip. A dialog the click opened keeps its keys, as it would in the next frame.
+    pub(super) fn fire_shortcuts_after_click(&mut self, ctx: &egui::Context) {
+        let fire = std::mem::take(&mut self.shortcuts_after_click);
+        if fire.is_empty() {
+            return;
+        }
+        ctx.request_repaint();
+        if self.dialog == Some(Dialog::Shortcuts) || self.ui.clip_dialog.is_some() {
+            self.pasted_image = None;
+            return;
+        }
         self.fire_shortcuts(ctx, fire);
     }
 
@@ -215,6 +236,16 @@ impl LanternFilmApp {
         // Only the paste action of this pass may consume the event's image.
         self.pasted_image = None;
     }
+}
+
+/// Whether a mouse button came up before the first key press among a pass's events. The framework ends a pass at a press,
+/// so a click's release and the keys pressed after it come together in a later pass than the click's press.
+fn release_before_keys(events: &[egui::Event]) -> bool {
+    use egui::Event;
+    let key = |e: &Event| matches!(e, Event::Key { pressed: true, .. } | Event::Copy | Event::Cut | Event::Paste(_) | Event::PasteImage(_));
+    let released = events.iter().position(|e| matches!(e, Event::PointerButton { pressed: false, .. }));
+    let pressed = events.iter().position(key);
+    released.zip(pressed).is_some_and(|(released, pressed)| released < pressed)
 }
 
 /// The windowing layer (egui-winit, and egui's web backend) reports the clipboard shortcuts as

@@ -46,6 +46,34 @@ fn empty_timeline_space_below_the_tracks_deselects_and_starts_a_marquee() {
     assert!(!d.app().session.state.selection.is_empty(), "the box from below the tracks selected clips");
 }
 
+/// On a slow machine a click on a clip and the Delete right after it arrive in one frame: the Delete is for the clicked clip,
+/// not for what was selected before it.
+#[test]
+fn delete_in_the_frame_of_a_click_deletes_the_clicked_clip() {
+    let mut d = Driver::demo();
+    let seq = d.exec("sequence.inspect", json!({}));
+    let clip = seq["video"][0]["items"][0]["clip"].as_u64().unwrap();
+    d.exec("timeline.select", json!({"clips": []}));
+    d.frames(3);
+    let [x, y, w, h] = d.rect(&format!("timeline.clip.{clip}"));
+    let pos = egui::pos2((x + w / 2.0) as f32, (y + h / 2.0) as f32);
+    let modifiers = egui::Modifiers::NONE;
+    let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers };
+    let delete = |pressed| egui::Event::Key { key: egui::Key::Delete, physical_key: None, pressed, repeat: false, modifiers };
+    d.harness.input_mut().events.extend([egui::Event::PointerMoved(pos), button(true), button(false), delete(true), delete(false)]);
+    d.frames(5);
+    let gone = |d: &Driver| d.harness.state().session.active_sequence().unwrap().find_item(lantern_film_project::ClipId(clip)).is_none();
+    assert!(gone(&d), "the clicked clip is deleted: {}", d.harness.state().ui.status);
+    // Undo, then the keys before the click in the frame: they act on the empty selection, and the click selects.
+    d.exec("edit.undo", json!({}));
+    d.exec("timeline.select", json!({"clips": []}));
+    d.frames(3);
+    d.harness.input_mut().events.extend([egui::Event::PointerMoved(pos), delete(true), delete(false), button(true), button(false)]);
+    d.frames(5);
+    assert!(!gone(&d), "a Delete pressed before the click deletes nothing");
+    assert!(d.app().session.state.selection.contains(&lantern_film_project::ClipId(clip)), "the click selected the clip");
+}
+
 /// A text layer being edited stops being edited when another panel is clicked (its keys went into
 /// the text before, #227); working in Properties, which styles the text, keeps the edit.
 #[test]

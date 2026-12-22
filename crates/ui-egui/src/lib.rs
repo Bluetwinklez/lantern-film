@@ -338,6 +338,9 @@ pub struct LanternFilmApp {
     /// Escape was pressed during the current press in pass 0; apply the rollback after the final
     /// non-discarded UI pass (pass 1+ has no key event to re-read).
     escape_cancel: bool,
+    /// The shortcuts pressed after a button release in the same pass: they run once the panels have handled the click
+    /// that release ends (`fire_shortcuts_after_click`).
+    shortcuts_after_click: Vec<String>,
     /// BS.1770 loudness of the programme as it plays, and the next sample position to feed.
     pub(crate) loudness: Option<(lantern_film_audio_dsp::LoudnessMeter, i64)>,
     /// Status message last shown and when it first appeared (messages expire after a few seconds).
