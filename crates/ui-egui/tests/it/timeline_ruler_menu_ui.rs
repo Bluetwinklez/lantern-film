@@ -32,7 +32,7 @@ fn right_clicking_the_ruler_opens_the_ruler_menu_not_a_stale_clip_menu() {
     d.frames(2);
     // a right-click on the ruler, away from the markers, opens the ruler's menu
     let (x, y) = d.centre("timeline.ruler");
-    d.ok("ui.click", json!({"x": x + 300.0, "y": y, "button": "right"}));
+    d.ok("ui.click", json!({"x": x + 240.0, "y": y, "button": "right"}));
     assert!(d.has("timeline.rulerMenu.markers.markIn"), "Mark In is offered");
     assert!(d.has("timeline.rulerMenu.markers.markSelection"), "Mark Selection is offered");
     assert!(!d.has("timeline.clipMenu.edit.cut"), "and not the clip menu");
@@ -67,7 +67,7 @@ fn mark_selection_in_the_ruler_menu_marks_the_selected_clips() {
     d.ok("engine.execute", json!({"command": "playhead.set", "params": {"seconds": 7.0}}));
     d.frames(2);
     let (x, y) = d.centre("timeline.ruler");
-    d.ok("ui.click", json!({"x": x + 300.0, "y": y, "button": "right"}));
+    d.ok("ui.click", json!({"x": x + 240.0, "y": y, "button": "right"}));
     d.ok("ui.click", json!({"id": "timeline.rulerMenu.markers.markSelection"}));
     let frame = d.harness.state().session.sequence_rate().frame_duration();
     let q = d.harness.state().session.active_sequence().unwrap();

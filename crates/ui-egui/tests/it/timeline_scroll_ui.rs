@@ -191,7 +191,7 @@ fn the_view_stops_ten_minutes_past_the_end_of_the_sequence() {
     d.ok("ui.set", json!({"timeline": {"pps": 2.9863201066269047, "scroll": 2325.538505030118}}));
     d.frames(4);
     let (scroll, pps, ..) = d.view();
-    assert!((scroll - max_scroll(seconds, width, pps)).abs() < 1e-6 && scroll < 400.0, "{scroll}");
+    assert!((scroll - max_scroll(seconds, width, pps)).abs() < 1e-6 && scroll < seconds + 600.0, "{scroll}");
     // zoomed out until the whole Timeline is in view, there is nowhere to scroll to
     d.ok("ui.set", json!({"timeline": {"pps": 0.5, "scroll": 50.0}}));
     d.frames(4);

@@ -638,6 +638,9 @@ impl MediaSource for UnsupportedAsSlate {
     fn audio_stream(&self, stream: usize, start: i64, frames: usize, sample_rate: u32) -> lantern_film_media::Result<AudioBuffer> {
         self.inner.audio_stream(stream, start, frames, sample_rate)
     }
+    fn data_shortfall(&self) -> Option<(u64, u64)> {
+        self.inner.data_shortfall()
+    }
 }
 
 /// Consecutive failed video frames after which a monitor treats a source as damaged. A single
