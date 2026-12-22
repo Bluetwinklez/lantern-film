@@ -1206,6 +1206,30 @@ fn add_edit_cuts_only_the_selected_clips() {
     assert!(r["cuts"].as_u64().unwrap() > 1, "{r}");
 }
 
+/// A cut asked for in seconds goes to the nearest frame, the rule a placement follows (#1101): a
+/// time inside a frame (3.0 s is frame 71.93 at 23.976 fps) neither floors to 71 nor leaves a piece
+/// starting between frames. Ticks are taken as given.
+#[test]
+fn a_cut_in_seconds_lands_on_the_nearest_frame() {
+    let mut s = demo();
+    let rate = s.sequence_rate();
+    let first = v1(&s)[0].clone();
+    let mid = Tick(first.start.0 + first.duration.0 / 2);
+    // a little past a frame boundary or a half frame, never on a frame
+    let secs = mid.seconds() + 0.007;
+    let raw = Tick::from_seconds_f64(secs);
+    assert_ne!(rate.snap_nearest(raw), raw, "the asked time is between frames");
+    s.execute("timeline.razor", json!({"seconds": secs, "track": "V1"})).unwrap();
+    let starts: Vec<Tick> = v1(&s).iter().map(|c| c.start).collect();
+    assert!(starts.contains(&rate.snap_nearest(raw)), "a piece starts on the nearest frame {:?}: {starts:?}", rate.snap_nearest(raw));
+    assert!(!starts.contains(&raw), "no piece starts between frames: {starts:?}");
+    assert!(v1(&s).iter().all(|c| rate.snap_nearest(c.start) == c.start), "every V1 clip starts on a frame");
+    // Ticks stay exact.
+    s.execute("edit.undo", json!({})).unwrap();
+    s.execute("timeline.razor", json!({"time": raw.0, "track": "V1"})).unwrap();
+    assert!(v1(&s).iter().any(|c| c.start == raw), "a cut asked for in ticks is at those ticks");
+}
+
 #[test]
 fn linked_slip_keeps_picture_and_sound_aligned_at_unequal_media_limits() {
     let mut s = Session::default();

@@ -367,6 +367,17 @@ pub(crate) fn source_mark_time(s: &Session, p: &Value, item: ItemId) -> Tick {
     time_p_at(p, "", rate, df, s.state.source_playhead).unwrap_or(s.state.source_playhead)
 }
 
+/// The time of a cut (`sequence.addEdit`, `sequence.addEditAllTracks`, `timeline.razor`): like a
+/// clip's placement, a time given in `seconds` goes to the nearest frame, so the edit point is on a
+/// frame and the cut never leaves a piece that starts between frames (#1101). 3.0 s at 23.976
+/// fps is frame 72 (71.93), as `timeline.place` puts a clip asked for at 3.0 s. Ticks (`time`)
+/// and frames (`frame`) are taken as given, and the playhead is on a frame already.
+fn cut_time_p(s: &Session, p: &Value) -> Tick {
+    let t = time_p(s, p, "").unwrap_or(s.playhead());
+    let in_seconds = p.get("time").and_then(Value::as_i64).is_none() && p.get("frame").and_then(Value::as_i64).is_none() && p.get("seconds").is_some();
+    if in_seconds { s.sequence_rate().snap_nearest(t) } else { t }
+}
+
 /// Sequence time from params. Times before 0 are unreachable in the GUI and cut off on export.
 pub(crate) fn sequence_time_p(s: &Session, p: &Value, prefix: &str, cmd: &str) -> Result<Option<Tick>> {
     let Some(t) = time_p(s, p, prefix) else { return Ok(None) };
@@ -2779,7 +2790,7 @@ fn build() -> Vec<CommandSpec> {
             Ok(json!({"index": to}))
         }),
         cmd!("sequence.addEdit", "Add Edit", ["Sequence"], Some("Cmd+K"), r#"{"time":ticks?}"#, has_seq, |s, p| {
-            let t = time_p(s, p, "").unwrap_or(s.playhead());
+            let t = cut_time_p(s, p);
             // Like Premiere: selected clips under the playhead are cut, and only they (#164);
             // with none, the targeted tracks are.
             let sel = s.state.selection.clone();
@@ -2794,7 +2805,7 @@ fn build() -> Vec<CommandSpec> {
             Ok(json!({"cuts": n.len()}))
         }),
         cmd!("sequence.addEditAllTracks", "Add Edit to All Tracks", ["Sequence"], Some("Cmd+Shift+K"), r#"{"time":ticks?}"#, has_seq, |s, p| {
-            let t = time_p(s, p, "").unwrap_or(s.playhead());
+            let t = cut_time_p(s, p);
             let n = s.edit_sequence("Add Edit to All Tracks", |q, ctx, _| {
                 let mut n = edit::razor(q, &[], t, ctx);
                 n.extend(edit::captions::split_captions_at(q, &[], t, ctx));
@@ -3684,7 +3695,7 @@ fn build() -> Vec<CommandSpec> {
             Ok(json!({"speed": sp}))
         }),
         cmd!("timeline.razor", "Razor", [], None, r#"{"time":ticks,"track":"V1"|id?,"clip":id?}"#, has_seq, |s, p| {
-            let t = time_p(s, p, "").unwrap_or(s.playhead());
+            let t = cut_time_p(s, p);
             let tr = track_p(s, p, "track", "timeline.razor")?;
             let clip = clip_p(p, "clip");
             let n = if let Some(c) = clip {
