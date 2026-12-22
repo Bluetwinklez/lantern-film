@@ -590,8 +590,13 @@ mod legacy {
 
 /// The width of the Tools panel in the built-in workspaces, in points.
 const TOOLS_WIDTH: f32 = 64.0;
-/// The width of the Audio Meters in the built-in workspaces, in points.
-const METERS_WIDTH: f32 = 116.0;
+/// The width of the Audio Meters in the built-in workspaces, in points. Wide enough for the tab
+/// "Audio Meters" and the group's menu button, which the panel tabs would otherwise clip ("Aud").
+const METERS_WIDTH: f32 = 152.0;
+/// The share of the bottom row the Project group (seven tabs, "Media Browser" the longest) takes in
+/// the Editing and All Panels workspaces: about 540 pt at a 1600 pt window, where the tabs show
+/// whole instead of shrinking to "Librar" and "Histor".
+const PROJECT_GROUP_SHARE: f32 = 0.34;
 
 /// The default layout of a named workspace.
 pub fn workspace(name: &str) -> Layout {
@@ -686,7 +691,7 @@ fn workspace_root(name: &str) -> Node<PanelKind> {
                 tabs(&[Source, EffectControls, AudioClipMixer, Metadata, LumetriScopes, Text], 0),
                 hsplit(Ratio(0.6), tabs(&[Program], 0), tabs(&[LumetriColor, EssentialGraphics, EssentialSound, TextToSpeech, Properties, AudioTrackMixer], 0)),
             ),
-            hsplit(Ratio(0.26), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
+            hsplit(Ratio(PROJECT_GROUP_SHARE), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
         ),
         // Editing (default), Learning, Review — Premiere 26 factory layout:
         // top: Source group | Program | Properties; bottom: Project group | Tools | Timeline | Meters.
@@ -697,7 +702,7 @@ fn workspace_root(name: &str) -> Node<PanelKind> {
                 hsplit(Ratio(0.5), tabs(&[Source, EffectControls, AudioClipMixer, Metadata], 0), tabs(&[Program], 0)),
                 tabs(&[Properties, EssentialGraphics, Text], 0),
             ),
-            hsplit(Ratio(0.29), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
+            hsplit(Ratio(PROJECT_GROUP_SHARE), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
         ),
     }
 }
@@ -1030,6 +1035,26 @@ mod tests {
             let layout = workspace(w);
             let fixed = layout.root.as_ref().map(fixed_splits).unwrap_or_default();
             assert_eq!(fixed, vec![SplitSize::FixedFirst(TOOLS_WIDTH), SplitSize::FixedSecond(METERS_WIDTH)], "{w}");
+        }
+    }
+
+    /// At a 1600 pt window the Project group and the Audio Meters column are as wide as their tab
+    /// strips need, so no tab is cut to "Librar" or "Aud".
+    #[test]
+    fn default_tab_groups_fit_their_tab_titles_at_1600() {
+        assert!(PROJECT_GROUP_SHARE * (1600.0 - 2.0) >= 530.0);
+        assert!(METERS_WIDTH >= 150.0);
+        for w in ["Editing", "All Panels"] {
+            let layout = workspace(w);
+            let root = layout.root.as_ref().unwrap();
+            fn ratio_of_project_group(n: &Node<PanelKind>) -> Option<f32> {
+                let Node::Split { size, first, second, .. } = n else { return None };
+                if matches!(&**first, Node::Tabs { panels, .. } if panels.contains(&PanelKind::MediaBrowser) && panels.contains(&PanelKind::Libraries)) {
+                    return if let SplitSize::Ratio(r) = size { Some(*r) } else { None };
+                }
+                ratio_of_project_group(first).or_else(|| ratio_of_project_group(second))
+            }
+            assert_eq!(ratio_of_project_group(root), Some(PROJECT_GROUP_SHARE), "{w}");
         }
     }
 
