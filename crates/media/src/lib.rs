@@ -267,6 +267,12 @@ pub trait MediaSource: Send + Sync {
     fn audio_stream(&self, stream: usize, start: i64, frames: usize, sample_rate: u32) -> Result<AudioBuffer> {
         if stream == 0 { self.audio(start, frames, sample_rate) } else { Err(MediaError::NoStream("audio")) }
     }
+    /// For a container whose index says the media data is longer than the file (a download that
+    /// stopped early): `(bytes the file has, bytes its index needs)`. Such a file still opens and
+    /// plays up to the cut; the importer warns about it. Sources that cannot tell report `None`.
+    fn data_shortfall(&self) -> Option<(u64, u64)> {
+        None
+    }
 }
 
 pub type SharedSource = Arc<dyn MediaSource>;

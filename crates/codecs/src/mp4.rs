@@ -506,6 +506,13 @@ impl MediaSource for Mp4Source {
         &self.info
     }
 
+    /// The end of the last sample the index points at, against the file's length.
+    fn data_shortfall(&self) -> Option<(u64, u64)> {
+        let have = self.bytes.0.len();
+        let needed = self.file.tracks.iter().flat_map(|t| t.samples.iter()).map(|s| s.offset.saturating_add(u64::from(s.size))).max()?;
+        (needed > have).then_some((have, needed))
+    }
+
     fn video_frame(&self, req: FrameRequest) -> Result<Arc<VideoFrame>, MediaError> {
         let f = self.video_at(req.time.max(Tick::ZERO))?;
         Ok(f)

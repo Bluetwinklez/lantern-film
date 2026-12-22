@@ -66,6 +66,8 @@ impl LanternFilmApp {
                             && !errs.is_empty()
                         {
                             app.ui.status = errs.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("; ");
+                        } else if let Some(warnings) = v.get("warnings").and_then(Value::as_array).filter(|w| !w.is_empty()) {
+                            app.ui.status = warnings.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("; ");
                         } else if v.get("documents").and_then(Value::as_array).is_some_and(|docs| {
                             docs.iter().any(|doc| doc["format"] == "PRPROJ" && doc["report"].as_array().is_some_and(|notes| !notes.is_empty()))
                         }) {

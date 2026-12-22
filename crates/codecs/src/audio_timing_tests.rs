@@ -210,3 +210,26 @@ fn matroska_codec_delay_is_trimmed_to_the_sample() {
         assert_eq!(n, 0, "{rate} Hz: {n} samples differ from the decode with the priming trimmed, first (channel, sample) {first:?}");
     }
 }
+
+/// A file cut short after its index (a download that stopped early) opens and says its media data is
+/// shorter than the index promises; the whole file says nothing.
+#[test]
+fn a_truncated_faststart_mp4_reports_the_missing_data() {
+    let rate = 48_000;
+    let (asc, units) = aac(rate);
+    let mut w = Mp4Writer::new(Cursor::new(Vec::new()), WriterOptions::new(Brand::Mp4)).unwrap();
+    let t = w.add_track(TrackConfig::new(SampleEntry::aac(asc, 2, rate), rate)).unwrap();
+    for u in &units {
+        w.write_sample(t, WriteSample { data: u, duration: 1024, composition_offset: 0, is_sync: true }).unwrap();
+    }
+    let whole: Arc<[u8]> = w.finish_faststart().unwrap().into_inner().into();
+    let src = Mp4Source::open("whole.mp4", whole.clone()).unwrap();
+    assert_eq!(src.data_shortfall(), None, "a complete file has nothing missing");
+    // Cut inside the media data, which follows the index in a faststart file.
+    let mdat = whole.windows(4).position(|w| w == b"mdat").unwrap();
+    let cut = mdat + 8 + (whole.len() - mdat - 8) / 2;
+    let src = Mp4Source::open("cut.mp4", whole[..cut].to_vec().into()).unwrap();
+    let (have, needed) = src.data_shortfall().expect("the cut file reports its shortfall");
+    assert_eq!(have, cut as u64);
+    assert!(needed > have && needed <= whole.len() as u64, "the index reaches past the cut, not past the original file: {needed}");
+}

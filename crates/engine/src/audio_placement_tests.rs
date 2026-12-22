@@ -217,6 +217,39 @@ fn import_keeps_every_audio_stream_and_places_linked_clips() {
     assert!(a.link.is_some());
 }
 
+/// A movie cut short after its index imports as before and the result carries a warning; a
+/// complete one carries none.
+#[test]
+fn importing_a_truncated_movie_warns_without_refusing_it() {
+    use lantern_film_isobmff::{Brand, Mp4Writer, PcmConfig, SampleEntry, TrackConfig, WriteSample, WriterOptions};
+    let mut mux = Mp4Writer::new(std::io::Cursor::new(Vec::new()), WriterOptions::new(Brand::Mov)).unwrap();
+    let entry = SampleEntry::pcm(PcmConfig { bits: 16, float: false, big_endian: false, signed: true, channels: 1, sample_rate: 48_000.0 });
+    let track = mux.add_track(TrackConfig::new(entry, 48_000)).unwrap();
+    for _ in 0..10 {
+        let data: Vec<u8> = (0..4_800).flat_map(|_| 1000i16.to_le_bytes()).collect();
+        mux.write_sample(track, WriteSample { data: &data, duration: 4_800, composition_offset: 0, is_sync: true }).unwrap();
+    }
+    let whole = mux.finish_faststart().unwrap().into_inner();
+    let mdat = whole.windows(4).position(|w| w == b"mdat").unwrap();
+    let cut = &whole[..mdat + 8 + (whole.len() - mdat - 8) / 4];
+    let dir = std::env::temp_dir().join(format!("lantern-film-truncated-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (full_path, cut_path) = (dir.join("whole.mov"), dir.join("cut.mov"));
+    std::fs::write(&full_path, &whole).unwrap();
+    std::fs::write(&cut_path, cut).unwrap();
+    let mut s = Session::default();
+    let r = s.execute("file.import", json!({"paths": [full_path.to_string_lossy()]})).unwrap();
+    assert_eq!(r["items"].as_array().map(Vec::len), Some(1), "{r}");
+    assert!(r.get("warnings").is_none(), "a complete file has no warning: {r}");
+    let r = s.execute("file.import", json!({"paths": [cut_path.to_string_lossy()]})).unwrap();
+    assert_eq!(r["items"].as_array().map(Vec::len), Some(1), "the cut file is still imported: {r}");
+    assert!(r["errors"].as_array().is_some_and(Vec::is_empty), "{r}");
+    let warnings = r["warnings"].as_array().expect("a warning for the cut file");
+    assert_eq!(warnings.len(), 1, "{r}");
+    assert!(warnings[0].as_str().unwrap().starts_with("cut.mov: the file is shorter than its index says"), "{r}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn hostile_track_counts_are_an_error_not_a_crash() {
     let s = demo();

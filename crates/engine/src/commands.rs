@@ -1072,6 +1072,14 @@ pub fn import_image_sequence(s: &mut Session, path: &str, bin: Option<lantern_fi
     Ok((id, frames.len(), missing))
 }
 
+/// A warning for an imported file whose container index promises more media data than the file
+/// holds (a download that stopped early). The file is still imported: it plays up to the cut.
+fn truncated_media_warning(s: &Session, id: ItemId, path: &str) -> Option<String> {
+    let (have, needed) = s.media.cached(id)?.data_shortfall()?;
+    let name = std::path::Path::new(path).file_name().map_or_else(|| path.to_string(), |n| n.to_string_lossy().to_string());
+    Some(format!("{name}: the file is shorter than its index says ({have} of {needed} bytes); it is probably an incomplete copy and will play only partly"))
+}
+
 /// Settings ▸ Media ▸ Import image sequences: a single numbered still with later frames beside it.
 fn detect_image_sequence(s: &Session, path: &str) -> bool {
     lantern_film_media::sequence::Numbered::parse(path).is_some() && crate::media_pool::image_sequence_frames(path, &*s.services).is_ok_and(|f| f.len() > 1)
@@ -1863,6 +1871,7 @@ fn build() -> Vec<CommandSpec> {
             }
             let mut ids = Vec::new();
             let mut errors = Vec::new();
+            let mut warnings: Vec<String> = Vec::new();
             let mut sequences = Vec::new();
             let mut reports = Vec::new();
             let mut image_sequences = Vec::new();
@@ -1887,7 +1896,10 @@ fn build() -> Vec<CommandSpec> {
                 let read = if streamed { Ok(Vec::new()) } else { s.services.read_file_bounded(&path, crate::interchange::MAX_DOCUMENT_BYTES) };
                 match read {
                     Ok(_) if streamed => match import_streamed(s, &path, bin) {
-                        Ok(id) => ids.push(id.0),
+                        Ok(id) => {
+                            warnings.extend(truncated_media_warning(s, id, &path));
+                            ids.push(id.0);
+                        }
                         Err(e) => errors.push(format!("{path}: {e}")),
                     },
                     Ok(b) => {
@@ -1916,7 +1928,10 @@ fn build() -> Vec<CommandSpec> {
                             }
                         } else {
                             match import_bytes(s, &path, b.into(), bin) {
-                                Ok(id) => ids.push(id.0),
+                                Ok(id) => {
+                                    warnings.extend(truncated_media_warning(s, id, &path));
+                                    ids.push(id.0);
+                                }
                                 Err(e) => errors.push(format!("{path}: {e}")),
                             }
                         }
@@ -1965,6 +1980,9 @@ fn build() -> Vec<CommandSpec> {
             };
             if !image_sequences.is_empty() {
                 out["imageSequences"] = json!(image_sequences);
+            }
+            if !warnings.is_empty() {
+                out["warnings"] = json!(warnings);
             }
             if !preset_names.is_empty() {
                 out["presets"] = json!(preset_names);
