@@ -276,6 +276,14 @@ fn a_slip_far_past_the_media_stops_at_its_end_and_commits_that() {
 fn a_fast_slip_keeps_one_decode_per_picture_waiting() {
     let mut d = Driver::demo_snap_off();
     let (_, at) = d.middle_clip();
+    // the first draw queues the timeline's and the Project panel's thumbnails; on a slow machine
+    // they are still waiting here and would be counted as the drag's
+    let t0 = std::time::Instant::now();
+    while d.app().frames.queue_len() > 0 {
+        assert!(t0.elapsed() < std::time::Duration::from_secs(60), "the first draw's frame jobs never finished");
+        d.frames(1);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
     d.key(egui::Key::Y);
     d.press(at);
     // big jumps every frame: each refresh asks for new In and Out frames

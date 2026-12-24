@@ -299,7 +299,8 @@ mod tests {
         drop(w);
         let _ = tx.send(());
         let t0 = Instant::now();
-        while shared.strong_count() > 0 && t0.elapsed() < Duration::from_secs(10) {
+        // the last reference is counted down before the state it held (and the queued job) is dropped
+        while (shared.strong_count() > 0 || Arc::strong_count(&queued) > 1) && t0.elapsed() < Duration::from_secs(10) {
             std::thread::sleep(Duration::from_millis(2));
         }
         assert_eq!(shared.strong_count(), 0, "the worker thread still holds its state");
