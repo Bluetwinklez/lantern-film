@@ -29,8 +29,8 @@ so, whether the problem also occurs on the latest release.
 ## Regression samples
 
 A regression fixture must be minimized, legally redistributable, free of private
-content, and documented with the expected safe failure. Follow [AGENTS.md](AGENTS.md)
-for clean-room implementation, asset attribution and the no-crash rules. Large media
+content, and documented with the expected safe failure. Follow
+[docs/contributing.md](docs/contributing.md) for asset licences, attribution and the no-crash rules. Large media
 fixtures belong in the project's approved corpus workflow rather than ordinary PRs.
 
 Ordinary feature requests, editing problems and usage questions should use the
