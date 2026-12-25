@@ -1,7 +1,6 @@
 # Contributing
 
-Read AGENTS.md first: the shared rules and the facts about this repository. Then read [architecture.md](architecture.md) and the README
-of the crate you will change.
+Read [architecture.md](architecture.md) first, then the README of the crate you will change.
 
 ## 1. Setup
 
@@ -132,8 +131,7 @@ Run them with `LANTERN_FONTS_DIR` set too when you change font code ([lantern-fo
 
 ### Never crash
 
-Production code must never crash: a crash loses someone's work, so this outranks feature work. The rules
-are rule 13 of AGENTS.md. In short: return `Result<T, E>` instead of `unwrap()` / `expect()` /
+Production code must never crash: a crash loses someone's work, so this outranks feature work. In short: return `Result<T, E>` instead of `unwrap()` / `expect()` /
 `panic!` / `unreachable!` / `todo!` / `unimplemented!`; no `unsafe` outside `crates/platform`; use `get()`, `checked_*` /
 `saturating_*` and validated bounds on anything that came from a file, a command parameter or the UI;
 bound recursion; tolerate lock poisoning; catch panics in background threads and report them as errors.
@@ -148,7 +146,6 @@ comes with a regression test; parsers, decoders and commands get fuzz / hostile-
   ROADMAP.md. If your change has no task id, use the area: `docs: …`,
   `README: …`, `ROADMAP: …`.
 - When a milestone lands, update its row in [roadmap.md](roadmap.md) (status, what's done, estimates), the summary in `ROADMAP.md`, and the parity doc and [gaps.md](gaps.md) entry it moves, with their "Last updated" lines and revision history.
-- AI agents end commit messages with the attribution line their environment requires.
 
 ## 5. Parallel work (several agents or worktrees)
 
